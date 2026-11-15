@@ -1,9 +1,9 @@
 import type { PrototypeCard_Type } from "./prototypeMatchStuffTypes";
 
 export const prototypeCards: Record<number, PrototypeCard_Type> = {
-    1: { id: 1, name: "Heaven", category: "heros", family: "WingsOfDestiny", type: "vent", stars: 8, baseAtk: 3000, baseDef: 2500, collection: "Wings of Destiny" },
+    1: { id: 1, name: "Heaven, héros de la destinée", category: "heros", family: "WingsOfDestiny", type: "vent", stars: 8, baseAtk: 3000, baseDef: 2500, collection: "Wings of Destiny" },
     2: { id: 2, name: "Mouton Légendaire", category: "artefact", family: "SheepSheep", type: "vent", stars: 4, collection: "Wings of Destiny" },
-    3: { id: 3, name: "Épée Démoniaque", category: "artefact", family: "", type: "force", stars: 1, collection: "Wings of Destiny" },
+    3: { id: 3, name: "Épée Démoniaque", category: "artefact", family: "", type: "force", stars: 1, description: "COMBAT : +300 ATK", collection: "Wings of Destiny" },
     4: { id: 4, name: "Guerrier de la Nuit", category: "artefact", family: "", type: "force", stars: 3, collection: "Wings of Destiny" },
     5: { id: 5, name: "Cité Perdue", category: "terrain", family: "Atlantis", type: "eau", stars: 5, collection: "Wings of Destiny" },
     6: { id: 6, name: "Aerial Assault", category: "artefact", family: "WingsOfDestiny", type: "vent", stars: 6, collection: "Wings of Destiny" },
@@ -31,7 +31,8 @@ export const prototypeCards: Record<number, PrototypeCard_Type> = {
     28: { id: 28, name: "Millenium", category: "darkHeros", family: "AstresNoirs", type: "magie", stars: 7, baseAtk: 2700, baseDef: 2400, collection: "Wings of Destiny" },
     29: { id: 29, name: "Mouton Nuage", category: "artefact", family: "SheepSheep", type: "vent", stars: 3, collection: "Wings of Destiny" },
     30: { id: 30, name: "Astre Noir", category: "artefact", family: "AstresNoirs", type: "magie", stars: 6, collection: "Wings of Destiny" },
-    31: { id: 31, name: "Petit Mouton", category: "combattant", family: "SheepSheep", type: "force", stars: 2, baseAtk: 100, baseDef: 0, collection: "Wings of Destiny" },
+    31: {
+        id: 31, name: "Petit Mouton", category: "combattant", family: "SheepSheep", type: "force", stars: 2, baseAtk: 100, baseDef: 0, description: "COMBAT : +100 ATK/DEF", collection: "Wings of Destiny" },
     32: { id: 32, name: "MoutMouton", category: "artefact", family: "SheepSheep", type: "force", stars: 4, collection: "Wings of Destiny" },
     33: { id: 33, name: "Mouton Bouffi Gris", category: "combattant", family: "SheepSheep", type: "force", stars: 5, baseAtk: 400, baseDef: 200, collection: "Wings of Destiny" },
     34: { id: 34, name: "Loukine IV", category: "heros", family: "SheepSheep", type: "vent", stars: 6, baseAtk: 2400, baseDef: 2000, collection: "Wings of Destiny" },
@@ -124,7 +125,7 @@ export const prototypeCards: Record<number, PrototypeCard_Type> = {
     121: { id: 121, name: "Phantom Seagulls", category: "artefact", family: "PhantomSkulls", type: "vent", stars: 3, collection: "Wings of Destiny" },
     122: { id: 122, name: "Esprit de l'Aigle", category: "combattant", family: "Totam", type: "vent", stars: 4, baseAtk: 400, baseDef: 300, collection: "Wings of Destiny" },
     123: { id: 123, name: "Île Fantôme", category: "terrain", family: "PhantomSkulls", type: "plante", stars: 2, collection: "Wings of Destiny" },
-    124: { id: 124, name: "Jack Stubborn", category: "demiHeros", family: "PhantomSkulls", type: "eau", stars: 3, baseAtk: 1500, baseDef: 1200, collection: "Wings of Destiny" },
+    124: { id: 124, name: "Jack Stubborn, Mercenaire aux Deux Dagues", category: "demiHeros", family: "PhantomSkulls", type: "eau", stars: 3, baseAtk: 1500, baseDef: 1200, collection: "Wings of Destiny" },
     125: { id: 125, name: "Plume du Héros", category: "artefact", family: "WingsOfDestiny", type: "vent", stars: 2, collection: "Wings of Destiny" },
     126: { id: 126, name: "Crikinou V", category: "demiHeros", family: "SheepSheep", type: "vent", stars: 6, baseAtk: 2000, baseDef: 2500, collection: "Wings of Destiny" },
     127: { id: 127, name: "Anatheos", category: "multiHeros", family: "Rainbowgeddon", type: "magie", stars: 8, baseAtk: 3200, baseDef: 2800, collection: "Rainbowgeddon" },

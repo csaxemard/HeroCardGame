@@ -5,11 +5,10 @@
     --starsColor: #991604;
 
     position: relative;
-    aspect-ratio: 2142 / 2992;
+    aspect-ratio: 5 / 7;
+    /* Aspect ratio des cartes pokémon : 5 / 7 */
     height: 100%;
-    /* width: 100%; */
     max-height: 100%;
-    max-width: 100%;
     overflow: hidden;
 
     background-color: var(--typeBgColor, #555);
@@ -98,10 +97,12 @@
                 position: absolute;
                 left: 4%;
                 transform-origin: left center;
-                transform: scale(var(--cardNameXScale), 1.4);
+                /* transform: scale(var(--cardNameXScale), 1.4); */
+                transform: scale(var(--cardNameXScale), 1.1);
 
                 white-space: nowrap;
-                font-size: calc(var(--cardCurrentWidth) / 17.5);
+                /* font-size: calc(var(--cardCurrentWidth) / 17.5); */
+                font-size: calc(var(--cardCurrentWidth) / 14);
 
                 color: black;
                 text-transform: uppercase;
@@ -193,14 +194,80 @@
         /* font-family: cursive; */
     }
 
-    .bottomInfos {
+    .description {
         width: 92%;
         justify-self: center;
         padding: calc(var(--cardCurrentWidth) / 70);
         background-color: #fff6;
         border: var(--bordersWidth) solid var(--typeBorderColor);
+        display: flex;
+        flex-direction: column;
+        
+        .fighterInfos {
+            width: 100%;
+            height: 52.5%;
+            margin-bottom: calc(var(--cardCurrentWidth) / 75.7);
+            padding: calc(var(--cardCurrentWidth) / 75.7);
+            padding-bottom: calc(var(--cardCurrentWidth) / 378.5);
 
-        .description {
+            box-shadow: calc(var(--cardCurrentWidth) / -126.2) calc(var(--cardCurrentWidth) / 126.2) calc(var(--cardCurrentWidth) / 63) #0003;
+            border-top: calc(var(--cardCurrentWidth) / 126.2) solid #fff6;
+            border-right: calc(var(--cardCurrentWidth) / 126.2) solid #fff3;
+            border-left: calc(var(--cardCurrentWidth) / 126.2) solid #0003;
+            border-bottom: calc(var(--cardCurrentWidth) / 126.2) solid #0006;
+            color: black;
+            font-family: Candara;
+            font-weight: bold;
+            font-size: calc(var(--cardCurrentWidth) / 15.7);
+
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+
+            .fighterLabel {
+                margin-bottom: 1%;
+                text-align: center;
+                text-box: trim-both cap alphabetic;
+            }
+
+            .stats {
+                justify-self: center;
+                width: 96%;
+                display: flex;
+                justify-content: space-between;
+
+                > div {
+                    display: flex;
+                    align-items: center;
+                    gap: 7%;
+                }
+
+                .stat {
+                    display: inline-block;
+                    width: calc(var(--cardCurrentWidth) / 6);
+                    padding-top: calc(var(--cardCurrentWidth) / 94.6);
+                    padding-bottom: calc(var(--cardCurrentWidth) / 75.7);
+
+                    border-radius: calc(var(--cardCurrentWidth) / 189.3);
+                    background-color: var(--typeBorderColor);
+                    color: white;
+                    font-family: Calibri, Candara;
+                    text-box: trim-both cap alphabetic;
+                    text-align: center;
+
+                    &.atk {
+                        border-bottom-right-radius: calc(var(--cardCurrentWidth) / 25.2);
+                    }
+
+                    &.def {
+                        border-top-left-radius: calc(var(--cardCurrentWidth) / 25.2);
+                    }
+                }
+            }
+        }
+
+        .effects {
             height: 100%;
             max-height: 100%;
             font-size: calc(var(--cardCurrentWidth) / 37);

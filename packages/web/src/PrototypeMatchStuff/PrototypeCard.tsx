@@ -59,8 +59,7 @@ export default function PrototypeCard({ card, canDescriptionOverflow = true }: {
         set_cardNameXScale(Math.min(containerWidth / textWidth, 1));
     }, [card.name, cardCurrentWidth]);
 
-    // const artefactCardDesign_JSX = <></>;
-
+    // "Artefact" | "Champion" | "Combattant" | "Dark Héros" | "Demi Héros" | "Héros" | "Multi Héros" | "Terrain"
 
     return (
         <div ref={prototypeCard_ref} className={"prototypeCard"} style={{
@@ -88,20 +87,28 @@ export default function PrototypeCard({ card, canDescriptionOverflow = true }: {
                     </div>
                 </div>
 
-                <span className="family">/{card.family}</span>
+                <span className="family">{card.family ? "/" : ""}{card.family}</span>
 
-                <div className="bottomInfos">
-                    {(["artefact", "demiHeros", "combattant", "multiHeros", "terrain", "darkHeros"] as PrototypeCardCategories_Type[]).includes(card.category) &&
-                        <p className="description" style={{ overflow: canDescriptionOverflow ? "auto" : "hidden" }}>
-                            {card.description}
-                        </p>
-                    }
+                <div className="description">
                     {card.category == "combattant" &&
-                        <>
-                            <span className="atk">Atk : {card.baseAtk}</span>
-                            <span className="def">Def : {card.baseDef}</span>
-                        </>
+                        <div className="fighterInfos">
+                            <p className="fighterLabel">COMBATTANT</p>
+                            <div className="stats">
+                                <div>
+                                    <span className="label">ATK</span>
+                                    <span className="stat atk">{card.baseAtk}</span>
+                                </div>
+                                <div>
+                                    <span className="stat def">{card.baseDef}</span>
+                                    <span className="label">DEF</span>
+                                </div>
+                            </div>
+                        </div>
                     }
+
+                    <p className="effects" style={{ overflow: canDescriptionOverflow ? "auto" : "hidden" }}>
+                        {card.description}
+                    </p>
                 </div>
 
                 <div className="footerInfos">
@@ -109,8 +116,6 @@ export default function PrototypeCard({ card, canDescriptionOverflow = true }: {
                     <span className="copyright">&copy; 2020 Gricha </span>
                 </div>
             </div>
-
-            {/* "Artefact" | "Champion" | "Combattant" | "Dark Héros" | "Demi Héros" | "Héros" | "Multi Héros" | "Terrain" */}
         </div>
     )
 }

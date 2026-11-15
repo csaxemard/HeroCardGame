@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.3
+v0.3.4
 
 
 ## Concept
@@ -15,13 +15,19 @@ Plateformes cibles : Web et mobile
 <details><summary><h2 style="display: inline-block; width: 90%;">Liste de tâches</h2></summary>
 
 ### Actuelles
-- 🔹 (PrototypeMatch) fix: Le texte des cartes ne s'adapte pas à leur taille
-    - + Change style pour ressembler plus à l'original
-    - Je viens de reprendre le projet, après une pause depuis la présentation pour mon projet de fin de licence.
-    - Mon but actuel c'est de refaire une vraie partie simple. Donc je fais sans les images mais avec les bonnes données et interactions
+- 🔹 (PrototypeMatch) Traduire en JSX le design des cartes combattants
 
 ### Suivantes
-- (PrototypeMatch) Traduire en JSX les autres designs de cartes (types, categories)
+- (PrototypeMatch) Traduire en JSX le design des cartes héros normaux
+    - + Add the true type icons to card designs
+- (PrototypeMatch) Fix le layout qui break quand on resize la window.
+    - A la manière de dueling book, un div.content qui a un scale et des margin calculées au resize
+    - Je pense le faire d'abord pour la page match, pas tout le site
+    - Et ajouter le bouton qui collapse le header
+- (PrototypeMatch) Faire un deck, avec juste 3 héros et 30 combattants / artefacts sans leurs effets
+- (PrototypeMatch) Faire un match simple. Juste attaque et défense, on se tape dessus, une invocation normale par tour
+- (PrototypeMatch) Ajouter effet simple : Combat + ou - atk def
+
 
 ### Idées
 - Bugs

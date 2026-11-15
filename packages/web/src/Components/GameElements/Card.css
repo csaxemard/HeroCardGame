@@ -7,16 +7,6 @@
     
     user-select: none;
 
-    @media (max-width: 1000px) {
-        max-width: 90%;
-        max-height: 70vh;
-    }
-
-    @media (max-width: 600px) {
-        max-width: 95%;
-        max-height: 60vh;
-    }
-
     &.isFaceDown {
         aspect-ratio: revert-rule;
     }

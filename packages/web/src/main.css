@@ -5,6 +5,11 @@
     src: url(/fonts/Candara.ttf);
 }
 
+@font-face {
+    font-family: Calibri;
+    src: url(/fonts/calibri-regular.ttf);
+}
+
 
 /* Vars */
 
