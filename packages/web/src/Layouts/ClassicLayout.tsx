@@ -18,6 +18,8 @@ interface Props {
  * ### ClassicLayout
  * - Un layout pour une page simple avec un header, du contenu et un footer
  * - Children : Le contenu de la page
+ *     - Commence par `<main>` si c'est une View  
+ *     - Classes : centered (centré sur la page), fullheight (height: 100vh - headerHeight)
  * - Props :
  *    - `hideFooter?: boolean = false` : Supprime le footer
  * 

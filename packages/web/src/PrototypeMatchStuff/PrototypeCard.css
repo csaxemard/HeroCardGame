@@ -1,296 +1,794 @@
 .prototypeCard {
-    /* --bordersWidth: 4px; */
+
+    /* Notes :
+      --bordersWidth: 4px;
+      --bordersWidth: calc(var(--cardCurrentWidth) / 87.5);
+      Pour trouver le 87.5 il faut faire cardCurrentWidth / 4 (le 4px désiré)
+
+      Aspect ratio des cartes pokémon : 5 / 7
+    */
+
+
+
+    --adaptive_-1px: calc(var(--cardCurrentWidth) / -378);
+    --adaptive_5px: calc(var(--cardCurrentWidth) / 687.3);
+    --adaptive1px: calc(var(--cardCurrentWidth) / 378);
+    --adaptive1_5px: calc(var(--cardCurrentWidth) / 252);
+    --adaptive2px: calc(var(--cardCurrentWidth) / 189);
+    --adaptive3px: calc(var(--cardCurrentWidth) / 126);
+    --adaptive4px: calc(var(--cardCurrentWidth) / 94.5);
+    --adaptive5px: calc(var(--cardCurrentWidth) / 75.6);
+    --adaptive5_4px: calc(var(--cardCurrentWidth) / 70);
+    --adaptive6px: calc(var(--cardCurrentWidth) / 63);
+    --adaptive7px: calc(var(--cardCurrentWidth) / 54);
+    --adaptive8px: calc(var(--cardCurrentWidth) / 47.25);
+    --adaptive8_6px: calc(var(--cardCurrentWidth) / 44);
+    --adaptive9px: calc(var(--cardCurrentWidth) / 42);
+    --adaptive10px: calc(var(--cardCurrentWidth) / 37.8);
+    --adaptive10_2px: calc(var(--cardCurrentWidth) / 37);
+    --adaptive10_8px: calc(var(--cardCurrentWidth) / 35);
+    --adaptive11px: calc(var(--cardCurrentWidth) / 34.4);
+    --adaptive12px: calc(var(--cardCurrentWidth) / 31.5);
+    --adaptive13px: calc(var(--cardCurrentWidth) / 29);
+    --adaptive14px: calc(var(--cardCurrentWidth) / 27);
+    --adaptive15px: calc(var(--cardCurrentWidth) / 25.2);
+    --adaptive17_8px: calc(var(--cardCurrentWidth) / 21.2);
+    --adaptive18_6px: calc(var(--cardCurrentWidth) / 20.25);
+    --adaptive19px: calc(var(--cardCurrentWidth) / 19.9);
+    --adaptive20_1px: calc(var(--cardCurrentWidth) / 18.8);
+    --adaptive24_8px: calc(var(--cardCurrentWidth) / 15.2);
+    --adaptive24_1px: calc(var(--cardCurrentWidth) / 15.7);
+    --adaptive24_1px: calc(var(--cardCurrentWidth) / 16.7);
+    --adaptive25_9px: calc(var(--cardCurrentWidth) / 14.6);
+    --adaptive30px: calc(var(--cardCurrentWidth) / 12.6);
+    --adaptive30_7px: calc(var(--cardCurrentWidth) / 12.3);
+    --adaptive75_6px: calc(var(--cardCurrentWidth) / 5);
+    --adaptive102_1px: calc(var(--cardCurrentWidth) / 3.7);
+
     --bordersWidth: calc(var(--cardCurrentWidth) / 87.5);
-    /* Pour trouver le 87.5 il faut faire cardCurrentWidth / 4 (le 4px désiré) */
-    --starsColor: #991604;
+    /* --starsColor: #991604; */
+
+
 
     position: relative;
     aspect-ratio: 5 / 7;
-    /* Aspect ratio des cartes pokémon : 5 / 7 */
     height: 100%;
     max-height: 100%;
     overflow: hidden;
 
-    background-color: var(--typeBgColor, #555);
-    border-radius: calc(var(--cardCurrentWidth) / 35);
+    border-radius: var(--adaptive10_8px);
 
-    padding: calc(var(--cardCurrentWidth) / 23.3);
 
-    font-size: .9em;
 
-    p, span, img {
-        user-select: none;
-        -webkit-user-drag: none;
-    }
+    /* All categories  */
 
-    .innerBackground {
-        position: relative;
-        height: 100%;
-        max-height: 100%;
-        max-width: 100%;
+    &.artefact,
+    &.field,
+    &.fighter,
+    &.hero,
+    &.darkHero,
+    &.halfHero,
+    &.multiHero {
+        .topInfos {
+            position: relative;
+            width: 100%;
+            padding: var(--adaptive5_4px);
 
-        background-image: linear-gradient(135deg, var(--typeInnerBgColorGradientStart), var(--typeInnerBgColorGradientEnd) 110%);
+            .nameContainer {
+                position: relative;
+                height: 100%;
 
-        display: grid;
-        grid-template-rows: 9% 56% 4% 27% 4%;
-        /* Pour trouver ces pourcentages, j'ai juste mis la carte
-           cote à cote avec mon prototype et j' ai mis les pourcentage à l'oeil
-           Avant je mesurais (avec powertoys ruler),
-           sur une photo w600 (déferlante divine atalante),
-           la taille de chaque élément, et je la divisais par la taille totale. */
-        /* Sur une carte, le ratio de la photo est de 1,13 */
+                display: flex;
+                align-items: center;
+
+                .name {
+                    position: absolute;
+                    display: inline-block;
+                    transform-origin: left center;
+                    transform: scale(var(--cardNameXScale), 1.1);
+
+                    white-space: nowrap;
+                    font-size: calc(var(--cardCurrentWidth) / 14);
+
+                    color: black;
+                    text-box: trim-both cap alphabetic;
+                    text-transform: uppercase;
+                    font-family: Candara;
+                }
+            }
+
+            .typeIcon {
+                position: absolute;
+                top: -5%;
+                right: -2%;
+                aspect-ratio: 1 / 1;
+                width: 11%;
+                font-size: var(--adaptive18_6px);
+                flex-shrink: 0;
+                z-index: 3;
+
+                border-radius: 100%;
+
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            }
+
+        }
 
         &::before {
             /* Hide top right corner behind type */
             content: "";
             position: absolute;
-            top: 0;
-            right: 0;
+            top: var(--adaptive_-1px);
+            right: var(--adaptive_-1px);
             height: 5%;
-            width: 5%;
+            width: 7%;
 
             pointer-events: none;
-            background-color: var(--typeBgColor);
+            background-color: var(--outerBgColor);
+            z-index: 2;
         }
-    }
 
-    .topInfos {
-        position: relative;
-        width: 100%;
-        padding: calc(var(--cardCurrentWidth) / 70);
-        z-index: 1;
+        .family {
+            z-index: 1;
+            font-size: var(--adaptive14px);
 
-        &::before {
-            /* border top */
-            content: "";
+            color: black;
+            text-shadow: 0 0 var(--adaptive3px) #fff;
+        }
+
+        .categoryIcon {
             position: absolute;
-            top: 0;
-            left: 0;
-            height: var(--bordersWidth);
-            width: 30%;
-            background-image: linear-gradient(to right, var(--typeBorderColor), #fff0 100%);
-        }
-
-        &::after {
-            /* border left and bottom */
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            height: 100%;
-            width: 30%;
-
-            border-bottom: var(--bordersWidth) solid var(--typeBorderColor);
-            border-left: var(--bordersWidth) solid var(--typeBorderColor);
-        }
-
-        .nameContainer {
-            position: relative;
-            width: 88%;
-            max-width: 88%;
-            height: 100%;
-
-            display: flex;
-            align-items: center;
-
-            .name {
-                position: absolute;
-                left: 4%;
-                transform-origin: left center;
-                /* transform: scale(var(--cardNameXScale), 1.4); */
-                transform: scale(var(--cardNameXScale), 1.1);
-
-                white-space: nowrap;
-                /* font-size: calc(var(--cardCurrentWidth) / 17.5); */
-                font-size: calc(var(--cardCurrentWidth) / 14);
-
-                color: black;
-                text-transform: uppercase;
-                font-family: Candara;
-            }
-        }
-
-        .type {
-            position: absolute;
-            top: -5%;
-            right: -2%;
+            top: 38%;
+            right: 3%;
             aspect-ratio: 1 / 1;
-            width: 11%;
-            font-size: calc(var(--cardCurrentWidth) / 20.25);
+            width: 7%;
+            font-size: var(--adaptive14px);
             flex-shrink: 0;
+            z-index: 6;
 
             border-radius: 100%;
-            background-color: #fff;
-            box-shadow: inset 0 0 3px var(--typeBorderColor);
+            background-color: var(--typeMainAccentColor);
+            box-shadow: inset 0 0 var(--adaptive6px) #000a;
 
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
         }
-    }
-
-    .imageArea {
-        position: relative;
-        width: 92%;
-        justify-self: center;
-
-        img {
-            aspect-ratio: 1 / 1;
-            max-width: 100%;
-            width: 100%;
-            max-height: 100%;
-            object-fit: cover;
-
-            box-shadow: 0 0 5px #0009;
-            border: var(--bordersWidth) solid var(--typeBorderColor);
-            clip-path: inset(-.3px -10px -10px -10px);
-        }
 
         .starsContainer {
-            position: relative;
-            top: -7%;
-            padding-right: 3%;
-
+            position: absolute;
+            bottom: 15%;
+            width: 54%;
             display: flex;
-            flex-direction: row-reverse;
-            align-items: center;
-            justify-content: end;
-            gap: 2%;
-
-            font-size: calc(var(--cardCurrentWidth) / 13.5);
+            align-items: end;
+            justify-content: start;
+            gap: .3%;
 
             .star {
+                position: relative;
                 aspect-ratio: 1 / 1;
-                width: 10%;
-
-                background-image: url(/cardDesignElements/star.png);
-                background-repeat: no-repeat;
-                background-size: contain;
                 border-radius: 100%;
-                box-shadow: 0 0 5px #0009, inset 0 0 3px 2px #0004;
+
+                display: flex;
+                justify-content: center;
+                align-items: center;
+
+                &::before {
+                    content: "";
+                    position: absolute;
+                    height: 100%;
+                    width: 100%;
+
+                    pointer-events: none;
+                    border-radius: 100%;
+                    box-shadow: inset 0 0 var(--adaptive1px) var(--adaptive2px) #0003;
+                    z-index: 1;
+                }
 
                 &:nth-child(2) {
-                    width: 8%;
+                    height: var(--adaptive24_8px);
                 }
 
                 &:nth-child(n+3) {
-                    width: 6%;
+                    height: var(--adaptive17_8px);
                 }
+
+                img {
+                    position: relative;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: contain;
+                    border-radius: 100%;
+                }
+
+            }
+
+        }
+
+        .description {
+            padding: var(--adaptive5_4px);
+            background-color: #fff6;
+            border: var(--bordersWidth) solid var(--typeMainAccentColor);
+            display: flex;
+            flex-direction: column;
+
+            .effects {
+                height: 100%;
+                max-height: 100%;
+                padding-top: 1%;
+                font-size: var(--adaptive10_2px);
+                line-height: 1;
+
+                color: black;
+                white-space: pre-line !important;
+                display: inline-block;
+                text-box: trim-both cap alphabetic;
+
+                scrollbar-width: thin;
             }
         }
     }
 
-    .family {
-        z-index: 1;
-        justify-self: center;
-        width: 92%;
-        font-size: calc(var(--cardCurrentWidth) / 27);
-        align-self: center;
 
-        color: black;
-        text-shadow: 0px 0px 3px #fff;
-        /* -webkit-text-stroke: .1px white; */
-        /* font-family: cursive; */
-    }
 
-    .description {
-        width: 92%;
-        justify-self: center;
-        padding: calc(var(--cardCurrentWidth) / 70);
-        background-color: #fff6;
-        border: var(--bordersWidth) solid var(--typeBorderColor);
-        display: flex;
-        flex-direction: column;
-        
-        .fighterInfos {
-            width: 100%;
-            height: 52.5%;
-            margin-bottom: calc(var(--cardCurrentWidth) / 75.7);
-            padding: calc(var(--cardCurrentWidth) / 75.7);
-            padding-bottom: calc(var(--cardCurrentWidth) / 378.5);
+    /* Monstres categories */
 
-            box-shadow: calc(var(--cardCurrentWidth) / -126.2) calc(var(--cardCurrentWidth) / 126.2) calc(var(--cardCurrentWidth) / 63) #0003;
-            border-top: calc(var(--cardCurrentWidth) / 126.2) solid #fff6;
-            border-right: calc(var(--cardCurrentWidth) / 126.2) solid #fff3;
-            border-left: calc(var(--cardCurrentWidth) / 126.2) solid #0003;
-            border-bottom: calc(var(--cardCurrentWidth) / 126.2) solid #0006;
-            color: black;
-            font-family: Candara;
-            font-weight: bold;
-            font-size: calc(var(--cardCurrentWidth) / 15.7);
+    &.artefact,
+    &.field,
+    &.fighter {
+        padding: 4.6%;
+        background-color: var(--outerBgColor, #555);
+
+        .innerBg {
+            position: relative;
+            height: 100%;
+            max-height: 100%;
+            max-width: 100%;
+
+            background-image: linear-gradient(135deg, var(--innerBgColorGradientStart), var(--innerBgColorGradientEnd) 110%);
+
+            display: grid;
+            grid-template-rows: 9% 56% 4% 27% 4%;
+            /* Pour trouver ces pourcentages, j'ai juste mis la carte
+                cote à cote avec mon prototype et j' ai mis les pourcentage à l'oeil
+                Avant je mesurais (avec powertoys ruler),
+                sur une photo w600 (déferlante divine atalante),
+                la taille de chaque élément, et je la divisais par la taille totale. */
+            /* Sur une carte, le ratio de la photo est de 1,13 */
+
+        }
+
+        .topInfos {
+            &::before {
+                /* border top */
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                height: var(--bordersWidth);
+                width: 30%;
+                background-image: linear-gradient(to right, var(--typeMainAccentColor), #fff0 100%);
+            }
+
+            &::after {
+                /* border left and bottom */
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                height: 100%;
+                width: 30%;
+
+                border-bottom: var(--bordersWidth) solid var(--typeMainAccentColor);
+                border-left: var(--bordersWidth) solid var(--typeMainAccentColor);
+            }
+
+            .nameContainer {
+                max-width: 87%;
+
+                .name {
+                    left: 4%;
+                }
+            }
+
+            .typeIcon {
+                background-color: #fff;
+                background-color: var(--typeMainAccentColor);
+                box-shadow: inset 0 0 var(--adaptive6px) #000;
+            }
+
+            .categoryIcon {
+                background-color: #fff;
+                color: black;
+                box-shadow: inset 0 0 var(--adaptive10px) #000;
+            }
+        }
+
+        .imgArea {
+            position: relative;
+            width: 92%;
+            justify-self: center;
+
+            .artwork {
+                aspect-ratio: 1 / 1;
+                max-height: 100%;
+                width: 100%;
+                max-height: 100%;
+                object-fit: cover;
+                border: var(--adaptive1px) solid red;
+
+                box-shadow: 0 0 var(--adaptive5px) #0009;
+                border: var(--bordersWidth) solid var(--typeMainAccentColor);
+                clip-path: inset(-.3px -10px -10px -10px);
+            }
+
+            .starsContainer {
+                width: 100%;
+                bottom: calc(var(--adaptive11px) * -1);
+                padding-right: 3%;
+
+                display: flex;
+                align-items: center;
+                justify-content: end;
+                flex-direction: row-reverse;
+                gap: 2%;
+
+                .star {
+                    height: var(--adaptive30_7px);
+
+                    &:nth-child(2) {
+                        height: var(--adaptive24_8px);
+                    }
+
+                    &:nth-child(n+3) {
+                        height: var(--adaptive19px);
+                    }
+                }
+            }
+        }
+
+        .family {
+            width: 92%;
+            justify-self: center;
+            align-self: end;
+        }
+
+        .descriptionContainer {
+            display: grid;
+
+            .description {
+                width: 92%;
+                justify-self: center;
+
+                .fighterInfos {
+                    width: 100%;
+                    height: 52.5%;
+                    margin-bottom: var(--adaptive5px);
+                    padding: var(--adaptive5px);
+                    padding-bottom: var(--adaptive1px);
+
+                    box-shadow: calc(var(--adaptive3px) * -1) var(--adaptive3px) var(--adaptive6px) #0003;
+                    border-top: var(--adaptive3px) solid #fff6;
+                    border-right: var(--adaptive3px) solid #fff3;
+                    border-left: var(--adaptive3px) solid #0003;
+                    border-bottom: var(--adaptive3px) solid #0006;
+                    color: black;
+                    font-family: Candara;
+                    font-weight: bold;
+                    font-size: var(--adaptive24_1px);
+
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    align-items: center;
+
+                    .fighterLabel {
+                        margin-bottom: 1%;
+                        text-align: center;
+                        text-box: trim-both cap alphabetic;
+                    }
+
+                    .stats {
+                        justify-self: center;
+                        width: 96%;
+                        display: flex;
+                        justify-content: space-between;
+
+                        > div {
+                            display: flex;
+                            align-items: center;
+                            gap: 7%;
+                        }
+
+                        .stat {
+                            display: inline-block;
+                            width: var(--adaptive75_6px);
+                            padding-top: var(--adaptive4px);
+                            padding-bottom: var(--adaptive5px);
+
+                            border-radius: var(--adaptive2px);
+                            background-color: var(--typeMainAccentColor);
+                            color: white;
+                            font-family: Calibri, Candara;
+                            text-box: trim-both cap alphabetic;
+                            text-align: center;
+
+                            &.atk {
+                                border-bottom-right-radius: var(--adaptive15px);
+                            }
+
+                            &.def {
+                                border-top-left-radius: var(--adaptive15px);
+                            }
+                        }
+                    }
+                }
+
+
+            }
+        }
+
+        .technicalMetadata {
+            width: 92%;
+            justify-self: center;
+            padding: 0 var(--adaptive3px);
+
+            font-size: var(--adaptive8_6px);
+            color: #fff9;
 
             display: flex;
-            flex-direction: column;
             justify-content: space-between;
             align-items: center;
+        }
+    }
 
-            .fighterLabel {
-                margin-bottom: 1%;
-                text-align: center;
-                text-box: trim-both cap alphabetic;
+
+
+    /* Heroes categories */
+
+    &.hero,
+    &.darkHero,
+    &.halfHero,
+    &.multiHero {
+        --heroCategoriesThinBorderWidth: var(--adaptive1_5px);
+
+        --heroCategoryPaddingWidth: var(--adaptive12px);
+        /* --heroCategoryPaddingWidth: calc(var(--heroCategoryPaddingWidthWithoutPercent) * 1%); */
+        /* --heroCategoryPaddingWidthWithoutPercent: calc(12 / 378.5615234375 * 100); */
+        /* --heroCategoryPaddingWidthInPx: calc(var(--heroCategoryPaddingWidthWithoutPercent) / 100 * var(--cardCurrentWidth)); */
+        /* --heroCategoryPaddingWidthInPx: var(--adaptive12px); */
+        padding: var(--heroCategoryPaddingWidth);
+
+        display: grid;
+        --heroestopInfosHeightRatio: 10%;
+        --halfHeroImgHeightRatio: 55%;
+        /* --halfHeroDescriptionHeightRatio: 24%; */
+        --halfHeroBottomInfosHeightRatio: 35%;
+        /* --heroesStatsHeightRatio: 11%; */
+        grid-template-rows: var(--heroestopInfosHeightRatio) var(--halfHeroImgHeightRatio) var(--halfHeroBottomInfosHeightRatio);
+
+        .topInfos {
+            background-image: linear-gradient(135deg, var(--innerBgColorGradientStart), var(--innerBgColorGradientEnd) 150%);
+            border: var(--heroCategoriesThinBorderWidth) solid var(--typeSecondAccentColor);
+
+            .nameContainer {
+                max-width: 89%;
+
+                .name {
+                    left: 1%;
+                    color: white;
+                }
+            }
+
+            .family {
+                position: absolute;
+                left: 0;
+                top: 105%;
+                scale: .9;
+            }
+
+        }
+
+        .imgArea {
+            position: relative;
+
+            &::before {
+                content: "";
+                position: absolute;
+                height: 100%;
+                width: 100%;
+                box-shadow: inset 0 0 var(--adaptive6px) var(--adaptive1px) #0009;
+                pointer-events: none;
+                z-index: 2;
+                clip-path: inset(calc(var(--adaptive1px) * -1) var(--adaptive1px) var(--adaptive1px) var(--adaptive1px));
+                /* clip-path: inset(calc(var(--heroCategoriesThinBorderWidth) * -1) var(--heroCategoriesThinBorderWidth) var(--heroCategoriesThinBorderWidth) var(--heroCategoriesThinBorderWidth));
+                clip-path: inset(calc(var(--heroCategoriesThinBorderWidth) * -1) calc(var(--heroCategoriesThinBorderWidth) - var(--adaptive_5px)) calc(var(--heroCategoriesThinBorderWidth) - var(--adaptive_5px)) calc(var(--heroCategoriesThinBorderWidth) - var(--adaptive_5px))); */
+                }
+
+            .artwork {
+                width: 100%;
+                height: 100%;
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: cover;
+
+                border-left: var(--heroCategoriesThinBorderWidth) solid var(--typeSecondAccentColor);
+                border-right: var(--heroCategoriesThinBorderWidth) solid var(--typeSecondAccentColor);
+                border-bottom: var(--heroCategoriesThinBorderWidth) solid var(--typeSecondAccentColor);
+            }
+
+            .technicalMetadata {
+                position: absolute;
+                width: 100%;
+                right: 5%;
+                text-align: right;
+
+                font-size: var(--adaptive8_6px);
+                color: black;
+                text-shadow: 0 0 var(--adaptive2px) #fff;
+                filter: drop-shadow(0 0 var(--adaptive3px) #fff);
+
+                display: flex;
+                flex-direction: column;
+                justify-content: end;
+                align-items: end;
+
+                .copyright {
+                    font-size: var(--adaptive5_4px);
+                }
+            }
+        }
+
+        .statsAndStars {
+            position: absolute;
+            height: 10%;
+            width: 100%;
+            bottom: var(--heroCategoryPaddingWidth);
+            width: calc(100% - var(--heroCategoryPaddingWidth) - var(--heroCategoryPaddingWidth));
+            justify-self: center;
+
+            .starsContainer {
+                left: 23%;
+                width: 54%;
+                gap: .3%;
+
+                .star {
+                    height: var(--adaptive25_9px);
+
+                    border-radius: 100%;
+
+                    &::before {
+                        content: "";
+                        position: absolute;
+                        height: 100%;
+                        width: 100%;
+
+                        pointer-events: none;
+                        border-radius: 100%;
+                        box-shadow: inset 0 0 var(--adaptive1px) var(--adaptive2px) #0003;
+                        z-index: 1;
+                    }
+
+                    img {
+                        box-shadow: 0 0 var(--adaptive6px) #fff;
+                    }
+
+                    &:nth-child(2) {
+                        height: var(--adaptive20_1px);
+                    }
+
+                    &:nth-child(n+3) {
+                        height: var(--adaptive17_8px);
+                    }
+                }
+
             }
 
             .stats {
-                justify-self: center;
-                width: 96%;
+                width: 100%;
+                height: 100%;
+
+                font-family: Candara;
+
                 display: flex;
                 justify-content: space-between;
 
-                > div {
+                .statContainer {
+                    height: 100%;
+                    width: 28%;
+
+                    color: var(--typeSecondAccentColor);
+                    font-size: var(--adaptive18_6px);
+                    font-weight: bold;
+
                     display: flex;
-                    align-items: center;
+                    flex-direction: column;
+                    justify-content: center;
                     gap: 7%;
-                }
-
-                .stat {
-                    display: inline-block;
-                    width: calc(var(--cardCurrentWidth) / 6);
-                    padding-top: calc(var(--cardCurrentWidth) / 94.6);
-                    padding-bottom: calc(var(--cardCurrentWidth) / 75.7);
-
-                    border-radius: calc(var(--cardCurrentWidth) / 189.3);
-                    background-color: var(--typeBorderColor);
-                    color: white;
-                    font-family: Calibri, Candara;
-                    text-box: trim-both cap alphabetic;
-                    text-align: center;
+                    border: var(--heroCategoriesThinBorderWidth) solid var(--typeSecondAccentColor);
 
                     &.atk {
-                        border-bottom-right-radius: calc(var(--cardCurrentWidth) / 25.2);
+                        padding-left: 3.5%;
+                        align-items: start;
+                        border-top-right-radius: var(--adaptive102_1px);
                     }
 
                     &.def {
-                        border-top-left-radius: calc(var(--cardCurrentWidth) / 25.2);
+                        padding-right: 3.5%;
+                        align-items: end;
+                        border-top-left-radius: var(--adaptive102_1px);
+                    }
+
+                    .label {
+                        display: inline-block;
+                        text-box: trim-both cap alphabetic;
+                    }
+
+                    .stat {
+                        display: inline-block;
+                        font-family: Calibri, Candara;
+                        text-box: trim-both cap alphabetic;
+                        font-size: var(--adaptive30px);
                     }
                 }
             }
         }
+    }
 
-        .effects {
-            height: 100%;
-            max-height: 100%;
-            font-size: calc(var(--cardCurrentWidth) / 37);
-            overflow: auto;
-            line-height: 1;
-
-            color: black;
-            white-space: pre-line !important;
-
-            scrollbar-width: thin;
+    &.hero,
+    &.halfHero,
+    &.multiHero {
+        .stats .label {
+            filter: brightness(.8);
         }
     }
 
-    .footerInfos {
-        width: 92%;
-        justify-self: center;
-        padding: 0 3px;
+    &.hero,
+    &.darkHero {
+        background-color: var(--outerBgColor);
 
-        font-size: calc(var(--cardCurrentWidth) / 44);
-        color: #fff9;
+        .imgArea {
+            grid-row: span 2;
+        }
 
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+        .technicalMetadata {
+            position: absolute;
+            left: 91%;
+            bottom: 13%;
+
+            transform: rotate(180deg);
+            writing-mode: vertical-lr;
+        }
+
+        .statContainer {
+            background-color: var(--innerBgColor);
+        }
+    }
+
+    &.halfHero,
+    &.multiHero {
+        background-color: var(--outerBgColor);
+
+        .topInfos::before {
+            background-color: var(--outerBgColor);
+        }
+
+        .typeIcon {
+            background-color: var(--outerBgColor);
+            box-shadow: inset 0 0 var(--adaptive6px) #000;
+        }
+
+        .descriptionContainer {
+            position: relative;
+            background-image: linear-gradient(135deg, var(--innerBgColorGradientStart), var(--innerBgColorGradientEnd) 100%);
+            padding: var(--adaptive7px);
+            border: var(--heroCategoriesThinBorderWidth) solid var(--typeSecondAccentColor);
+
+            .description {
+                width: 93.5%;
+                justify-self: center;
+                height: 66%;
+                border-width: var(--adaptive3px);
+            }
+        }
+
+        .technicalMetadata {
+            bottom: 2%;
+        }
+
+        .statsAndStars .statContainer {
+            background-color: var(--innerBgColorGradientStart);
+            border-bottom: var(--heroCategoriesThinBorderWidth) solid var(--typeMainAccentColor);
+
+            &.atk {
+                border-left: var(--heroCategoriesThinBorderWidth) solid var(--typeSecondAccentColor);
+                box-shadow: inset calc(var(--adaptive3px) * -1) var(--adaptive1px) var(--adaptive3px) #fff9, var(--adaptive3px) calc(var(--adaptive2px) * -1) var(--adaptive5px) #0003;
+
+            }
+
+            &.def {
+                border-right: var(--heroCategoriesThinBorderWidth) solid var(--typeSecondAccentColor);
+                box-shadow: inset 0 var(--adaptive4px) var(--adaptive3px) #fff9, calc(var(--adaptive3px) * -1) calc(var(--adaptive1px) * -1) var(--adaptive5px) #0003;
+            }
+
+            .stat {
+                color: white;
+            }
+        }
+    }
+
+    &.hero {
+        .topInfos {
+            background-color: var(--innerBgColor);
+
+            .nameContainer {
+                .name {
+                    color: black;
+                }
+            }
+
+            .typeIcon {
+                background-color: #ccc;
+                box-shadow: inset 0 0 var(--adaptive6px) #000;
+            }
+        }
+
+        .statContainer {
+
+            &.atk {
+                box-shadow: inset calc(var(--adaptive3px) * -1) var(--adaptive1px) var(--adaptive3px) #fff9;
+            }
+
+            &.def {
+                box-shadow: inset 0 var(--adaptive4px) var(--adaptive3px) #fff9;
+            }
+
+            .stat {
+                color: black;
+            }
+        }
+    }
+
+    &.darkHero {
+        .typeIcon {
+            background-color: var(--innerBgColor);
+        }
+
+        .label {
+            color: var(--typeMainAccentColor);
+        }
+
+        .statContainer {
+            &.atk {
+                box-shadow: var(--adaptive2px) calc(var(--adaptive2px) * -1) var(--adaptive3px) #fff9;
+            }
+
+            &.def {
+                box-shadow: calc(var(--adaptive3px) * -1) calc(var(--adaptive2px) * -1) var(--adaptive3px) #fff9;
+            }
+
+            .label {
+                filter: brightness(1.4);
+            }
+
+            .stat {
+                color: white;
+            }
+        }
+    }
+
+    &.multiHero {
+        --outerBgColor: #ccc;
+    }
+
+
+
+    p, span, img {
+        user-select: none;
+        -webkit-user-drag: none;
     }
 }

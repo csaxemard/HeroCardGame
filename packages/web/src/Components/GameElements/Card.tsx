@@ -81,8 +81,8 @@ export default function Card({
             {!isFaceDown ?
                 <img src={card.img.replace("215/", `${imgResolution}/`)} alt={card.name} />
                 : isExtra ?
-                    <img src="/extraCardBack.png" alt="cardBack" />
-                    : <img src="/cardBack.png" alt="cardBack" />
+                    <img src="/cardDesignElements/extraCardBack.png" alt="cardBack" />
+                    : <img src="/cardDesignElements/cardBack.png" alt="cardBack" />
             }
         </motion.div >
     )

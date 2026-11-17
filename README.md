@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.4
+v0.3.5
 
 
 ## Concept
@@ -15,12 +15,10 @@ Plateformes cibles : Web et mobile
 <details><summary><h2 style="display: inline-block; width: 90%;">Liste de tâches</h2></summary>
 
 ### Actuelles
-- 🔹 (PrototypeMatch) Traduire en JSX le design des cartes combattants
+- 🔹 (PrototypeMatch) Traduire en JSX le design des héros normaux
 
 ### Suivantes
-- (PrototypeMatch) Traduire en JSX le design des cartes héros normaux
-    - + Add the true type icons to card designs
-- (PrototypeMatch) Fix le layout qui break quand on resize la window.
+- (PrototypeMatch) Fix le layout du match qui break quand on resize la window.
     - A la manière de dueling book, un div.content qui a un scale et des margin calculées au resize
     - Je pense le faire d'abord pour la page match, pas tout le site
     - Et ajouter le bouton qui collapse le header
@@ -33,7 +31,7 @@ Plateformes cibles : Web et mobile
 - Bugs
     - (web/Card) fix: removeEventListener("keydown", handleEscape) not working in ModalCardFullscreen
     - (web/PrototypeMatch) fix : card flickering on first rendering (because it waits for correct cardCurrentWidth to be computed).
-        - Maybee organize card layout via absolute and left: px like duelingbook instead of percentages
+        - Maybe organize card layout via absolute and left: px like duelingbook instead of percentages
 - Config
     - (web/Board) refactor: Deck et Graveyard doivent render des Card (avec isFaceDown si besoin), pas juste des img
         - Peut-être faire un composant FaceDownCard ?
@@ -80,6 +78,8 @@ Plateformes cibles : Web et mobile
     - Choisir sleeves deck (main deck et extra deck) + Upload custom sleeves
 - Paramètres
     - Proposer une option pour afficher un chiffre indiquant le nombre d'étoiles sur les cartes, pour les gens qui perdent le fil
+- Cartes
+    - Replace prototype card designs with the real ones
 </details>
 
 <br>

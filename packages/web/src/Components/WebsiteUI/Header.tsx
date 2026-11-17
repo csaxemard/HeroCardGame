@@ -23,36 +23,36 @@ export default function Header() {
         setMobileMenuOpen(false);
     }
 
-    // function openDrawer(event: React.SyntheticEvent) {
-    //     // Hide all navDrawers
-    //     document.querySelectorAll(`.navDrawer`).forEach(drawer => {
-    //         const navDrawerContainer: HTMLElement | null = (event.target as HTMLElement).closest(".navDrawer-container");
-    //         delete navDrawerContainer?.dataset.isHovered
-    //         drawer.classList.add("hidden")
-    //     });
+    function openDrawer(event: React.SyntheticEvent) {
+        // Hide all navDrawers
+        document.querySelectorAll(`.navDrawer`).forEach(drawer => {
+            const navDrawerContainer: HTMLElement | null = (event.target as HTMLElement).closest(".navDrawer-container");
+            delete navDrawerContainer?.dataset.isHovered
+            drawer.classList.add("hidden")
+        });
 
-    //     const navDrawerContainer: HTMLElement | null = (event.target as HTMLElement).closest(".navDrawer-container");
-    //     const navDrawer = (event.target as HTMLElement).closest(".navDrawer-container")?.querySelector(".navDrawer")
+        const navDrawerContainer: HTMLElement | null = (event.target as HTMLElement).closest(".navDrawer-container");
+        const navDrawer = (event.target as HTMLElement).closest(".navDrawer-container")?.querySelector(".navDrawer")
 
-    //     if (navDrawerContainer) {
-    //         navDrawerContainer.dataset.isHovered = "true"
-    //     }
+        if (navDrawerContainer) {
+            navDrawerContainer.dataset.isHovered = "true"
+        }
 
-    //     navDrawer?.classList.remove("hidden")
-    // }
+        navDrawer?.classList.remove("hidden")
+    }
 
-    // function closeDrawer(event: React.SyntheticEvent) {
-    //     const navDrawerContainer: HTMLElement | null = (event.target as HTMLElement).closest(".navDrawer-container");
-    //     const navDrawer = (event.target as HTMLElement).closest(".navDrawer-container")?.querySelector(".navDrawer")
+    function closeDrawer(event: React.SyntheticEvent) {
+        const navDrawerContainer: HTMLElement | null = (event.target as HTMLElement).closest(".navDrawer-container");
+        const navDrawer = (event.target as HTMLElement).closest(".navDrawer-container")?.querySelector(".navDrawer")
 
-    //     delete navDrawerContainer?.dataset.isHovered
+        delete navDrawerContainer?.dataset.isHovered
 
-    //     setTimeout(() => {
-    //         if (navDrawerContainer?.dataset.isHovered !== "true") {
-    //             navDrawer?.classList.add("hidden")
-    //         }
-    //     }, 200);
-    // }
+        setTimeout(() => {
+            if (navDrawerContainer?.dataset.isHovered !== "true") {
+                navDrawer?.classList.add("hidden")
+            }
+        }, 200);
+    }
 
 
 
@@ -75,7 +75,7 @@ export default function Header() {
         >
             <Link to="/" className="appLogoLink">Hero Card Game</Link>
 
-            <button 
+            <button
                 className={`hamburgerMenu ${mobileMenuOpen ? 'open' : ''}`}
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 type="button"
@@ -93,16 +93,15 @@ export default function Header() {
                     {appState.currentTheme == "light" ? "🌙" : "🔆"}
                 </button>
 
-                {/* <div className="navDrawer-container" onMouseLeave={closeDrawer} onMouseEnter={openDrawer}>
-                    <a href="/debug/card" className="navDrawerHandle navLink">
+                <div className="navDrawer-container" onMouseLeave={closeDrawer} onMouseEnter={openDrawer}>
+                    <Link to={"/debug"} className="navDrawerHandle navLink">
                         <span className="category">Debug</span>
                         <span className="charAsIcon"> ▿</span>
-                    </a>
+                    </Link>
                     <ul className={`navDrawer hidden`}>
-                        <Link to={"/debug/card/1"} className="navLink navDrawerItem">Card viewer</Link>
+                        <Link to={"/debug/view-cards"} className="navLink navDrawerItem">ViewCards</Link>
                     </ul>
-                </div> */}
-                <Link to={"/debug"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Debug</Link>
+                </div>
                 <Link to={"/catalogue/1"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Catalogue</Link>
                 <Link to={"/decks"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Mes decks</Link>
                 <Link to={"/match"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Match</Link>

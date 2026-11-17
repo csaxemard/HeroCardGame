@@ -4,8 +4,9 @@ import Home from "./Views/Home";
 import CardViewer from "./Views/Catalogue";
 import Error404 from "./Views/Error404";
 import Match from "./Views/Match.tsx";
-import Debug from "./Views/Debug.tsx";
+import Debug from "./Views/Debug/Debug.tsx";
 import MyDecks from "./Views/MyDecks.tsx";
+import DebugViewCards from "./Views/Debug/DebugViewCards.tsx";
 
 
 
@@ -15,6 +16,7 @@ const router = createBrowserRouter([
     { path: "/decks", Component: MyDecks },
     { path: "/match", Component: Match },
     { path: "/debug", Component: Debug },
+    { path: "/debug/view-cards", Component: DebugViewCards },
     { path: "*", Component: Error404 },
 ], {})
 

@@ -37,5 +37,7 @@ z-resources/TestWebMobile/
 z-resources/heroCards*
 z-resources/heroPhotoshopFiles/
 z-resources/heroCardDesignElements/
+z-resources/heroCards-artworks*
 z-resources/*.url
 vercelDist/
+packages/web/public/cardBacks/
