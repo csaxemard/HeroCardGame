@@ -10,6 +10,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
  *     - `card: PrototypeCardType`
  *     - `showTechnicalMetadata?: boolean` : (default false) Affiche la référence de la carte et le copyright
  *     - `allowDescriptionOverflow?: boolean` : (default false) Affiche la référence de la carte et le copyright
+ *
+ * - Note : Les cardArtworks sont référencées apr l'id des cartes (Exemple : 1.jpg)
  */
 export default function PrototypeCard(
     { card, canDescriptionOverflow = true, showTechnicalMetadata = false

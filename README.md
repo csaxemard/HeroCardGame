@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.5
+v0.3.6
 
 
 ## Concept
@@ -15,7 +15,22 @@ Plateformes cibles : Web et mobile
 <details><summary><h2 style="display: inline-block; width: 90%;">Liste de tâches</h2></summary>
 
 ### Actuelles
-- 🔹 (PrototypeMatch) Traduire en JSX le design des héros normaux
+- 🔹 (PrototypeMatch) 
+    - Ok, j'ai fait les designs de cartes.
+    - Maintenant la prochaine étape c'est de faire un match
+    - Juste avant ça, je veux ajouter toutes les images
+    - Pour ça il me faut :
+        - Une interface de match
+        - Un deck
+        - du code qui fait que :
+            Tourner les phases de la partie
+            Draw phase : ajoute 4 cartes du deck à la main
+            standby : me propose de mettre un héro
+            flip : me permet d'invoquer normalement 1 seule fois, (de poser toutes les cartes que je veux de ma main, de retourner une carte qui n'a pas été invoquée ce tour, et d'invoquer spécialement un demi-héros de mon extra-deck)
+            battle : me permet d'attaquer le héro adverse avec soit mon héros, soit un de mes combattans sur le terrain, si sur le terrain adverse il y a un combattant sur les zones épées, alors je ne peux target ceux là avant le héro, et un seul de mes héros / combattants peut faire une attaque par tour (1 seule attaque restante, comme l'invocation normale)
+            déplacement : (Me permet de muter un demi-héros sur mon terrain du mode combattant vers le mode héros et inversement)
+            end phase : rien
+            Tour de l'adversaire, rien 
 
 ### Suivantes
 - (PrototypeMatch) Fix le layout du match qui break quand on resize la window.

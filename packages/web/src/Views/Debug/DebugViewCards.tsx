@@ -64,7 +64,7 @@ export default function DebugViewCards() {
 
 
     const [options, set_options] = useState<Options_Type>({
-        viewMode: "allTypesAndCategories",
+        viewMode: "oneByOne",
         cardId: [1, 6, 8, 28, 30, 31, 36, 45, 72, 114, 124][Math.floor(Math.random() * 11)]
     })
 

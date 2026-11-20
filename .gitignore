@@ -31,7 +31,7 @@ lerna-debug.log*
 *.lnk
 
 packages/web/public/cards*/
-packages/web/public/cardArtworks*/
+packages/web/public/cardArtworks*
 z-resources/ClaudeCardGameExample/
 z-resources/TestWebMobile/
 z-resources/heroCards*
