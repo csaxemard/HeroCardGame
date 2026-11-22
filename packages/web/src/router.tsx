@@ -7,6 +7,7 @@ import Match from "./Views/Match.tsx";
 import Debug from "./Views/Debug/Debug.tsx";
 import MyDecks from "./Views/MyDecks.tsx";
 import DebugViewCards from "./Views/Debug/DebugViewCards.tsx";
+import DebugPrototypeMatch from "./Views/Debug/DebugPrototypeMatch.tsx";
 
 
 
@@ -17,6 +18,7 @@ const router = createBrowserRouter([
     { path: "/match", Component: Match },
     { path: "/debug", Component: Debug },
     { path: "/debug/view-cards", Component: DebugViewCards },
+    { path: "/debug/prototype-match", Component: DebugPrototypeMatch },
     { path: "*", Component: Error404 },
 ], {})
 

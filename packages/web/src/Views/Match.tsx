@@ -19,7 +19,6 @@ type CurrentLeftPanel = "decidingFirstPlayer" | "board" | "matchEndCard" | null
 
 
 
-
 /* fonctions internal
 let set_currentLeftPanel_internal: ((value: CurrentLeftPanel) => void) | null = null;
 
@@ -33,7 +32,6 @@ export const UiFunctions = {
     },
 }
 */
-
 
 
 

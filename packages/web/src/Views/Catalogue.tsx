@@ -4,8 +4,8 @@ import { useNavigate, useParams } from "react-router"
 import { allCards } from "@/cards"
 import styled from "styled-components"
 import { useState } from "react"
-import PrototypeCard from "@/PrototypeMatchStuff/PrototypeCard"
-import { prototypeCards } from "@/PrototypeMatchStuff/AllPrototypeCards"
+import PrototypeCard from "@/Components/PrototypeMatchStuff/PrototypeCard"
+import { prototypeCards } from "@/Components/PrototypeMatchStuff/AllPrototypeCards"
 
 
 

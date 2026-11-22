@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.6
+v0.3.7
 
 
 ## Concept
@@ -15,10 +15,45 @@ Plateformes cibles : Web et mobile
 <details><summary><h2 style="display: inline-block; width: 90%;">Liste de tâches</h2></summary>
 
 ### Actuelles
-- 🔹 (PrototypeMatch) 
+- 🔹 (PrototypeMatch)
+
+
     - Ok, j'ai fait les designs de cartes.
     - Maintenant la prochaine étape c'est de faire un match
-    - Juste avant ça, je veux ajouter toutes les images
+
+    - Préparation :
+    - Ajouter les artworks ✓
+    - Decks
+        - SheepSheep
+            - Deck (30) :
+            - Combattants
+                - Petit mouton *3
+                - Mouton bouffi gris *3
+                - Dragon de la Lumière *3
+            - Artefacts
+                - (Mouton nuage *3)
+                - Mouton légendaire *3
+                - MoutMouton *3
+                - Gardienne des moutons *3
+                - Mouton des montagnes *3
+                - Mini ange céleste *1
+                - Elixir de résurrection *3
+                - Sad robot *1
+                - Sacrifiez vos rêves *1
+            - Terrain
+                - Alliance des royaumes SheepSheep *3
+            
+            - Extradeck (6) :
+            - Loukine IV, Roi Mouton Doré *3 (héros)
+            - Grichoune VI, Roi Mouton Noir de la Nuit *1 (dark)
+            - Crikinou V, Roi Mouton Arc-en-Ciel *1 (multi)
+            - Dounietchka VII, Reine Moutonne des Rêves *1 (half)
+        - GigaBeast
+    - Ajouter l'option masquer le header ✓, Faire un composant DebugPrototypeMatch ✓, PrototypeMatch ✓
+    - PrototypeMatch faire 
+    - Ecrire les effets des cartes du deck
+
+    - Le match
     - Pour ça il me faut :
         - Une interface de match
         - Un deck

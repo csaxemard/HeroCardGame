@@ -68,7 +68,7 @@ a {
 
 button {
     --transitionDefaultsBtn: var(--transitionDefaults), scale .3s, background-color .3s;
-    --transitionDefaultsBtnActive: var(--transitionDefaults), scale .07s, background-color .1s;
+    --transitionDefaultsBtnActive: var(--transitionDefaults), scale .07s, background-color .0s;
 
     /* pos */
     padding: 5px;
@@ -76,6 +76,7 @@ button {
 
     /* prop */
     background-color: var(--btnBg);
+    background-color: var(--bgHigherTransparent1);
     color: var(--text);
     border-radius: 12px;
     cursor: pointer;
@@ -88,13 +89,16 @@ button {
     justify-content: center;
 
     &:hover {
-        background-color: var(--btnBgHover);
+        /* background-color: var(--btnBgHover); */
+        background-color: var(--bgHigherTransparent2);
     }
 
     &:active {
-        background-color: var(--btnBgActive);
-        scale: .9;
+        /* background-color: var(--btnBgActive); */
+        background-color: var(--bgHigherTransparent4);
+        /* scale: .9; */
         transition: var(--transitionDefaultsBtnActive);
+        
     }
 }
 

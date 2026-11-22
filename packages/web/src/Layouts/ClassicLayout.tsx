@@ -5,41 +5,38 @@ import { AppContext } from "@/AppContext";
 import SvgSprites from "@/Components/SvgSprites";
 
 interface Props {
-    /**
-     * - Default value : false
-     */
+    /** - Default value : false */
     hideFooter?: boolean;
+    headerIsHiddenByDefault?: boolean,
     children: ReactNode;
 }
 
 
 
 /**
- * ### ClassicLayout
  * - Un layout pour une page simple avec un header, du contenu et un footer
- * - Children : Le contenu de la page
- *     - Commence par `<main>` si c'est une View  
- *     - Classes : centered (centré sur la page), fullheight (height: 100vh - headerHeight)
+ * - Passe le appContext
  * - Props :
+ *    - `headerIsHiddenByDefault?: boolean = false` : Prop drilled to Header
  *    - `hideFooter?: boolean = false` : Supprime le footer
- * 
- * --
- * 
- * - Note : Renommer hideFooter en noFooter
+ * - Children : Le contenu de la page
+ *     - Commence par `<main.ComponentName>` si c'est une View  
+ *     - Classes : centered (centré sur la page), fullheight (height: 100vh - headerHeight)
  */
-export default function ClassicLayout({ hideFooter = false, children }: Props) {
+export default function ClassicLayout({ headerIsHiddenByDefault = false, hideFooter = false, children }: Props) {
     // Context
     const appContext = useContext(AppContext)
     if (!appContext) throw new Error("useContext must be used within an AppProvider");
     const { appState } = appContext;
 
-    // Logic
+
+    
     return (
         <div id="app" className={appState.currentTheme}>
-            <Header />
+            <Header headerIsHiddenByDefault={headerIsHiddenByDefault} />
             {children}
             {!hideFooter && <Footer />}
-            <SvgSprites/>
+            <SvgSprites />
         </div>
     )
 }

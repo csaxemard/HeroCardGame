@@ -34,7 +34,7 @@ export default function ModalCardFullscreen({ card, onModalClosed }: ModalCardFu
     return (
         <div className="modal cardFullscreen" onClick={handleClickModal}>
             <button className="removeModal charAsIcon" title="Fermer (Échap)" onClick={onModalClosed}>⨉</button>
-            <img src={card.img.replace("215/", "600/")} alt={card.name} />
+            <img className="cardWholeImg" src={card.img.replace("215/", "600/")} alt={card.name} />
         </div>
     )
 }

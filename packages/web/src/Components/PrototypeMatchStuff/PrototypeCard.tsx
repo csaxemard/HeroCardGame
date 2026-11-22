@@ -19,7 +19,7 @@ export default function PrototypeCard(
 ) {
     if (!card) {
         alert("Erreur : Tentative d'affichage d'une carte inexistante.\n[PrototypeCard.tsx]")
-        console.error(`Erreur : Tentative d'affichage d'une carte inexistante.\n[PrototypeCard.tsx]\n${{ card: card }}`)
+        console.error(`Erreur : Tentative d'affichage d'une carte inexistante.\n[PrototypeCard.tsx]\n\ncard :\n`, card)
         return (<div className={"prototypeCard"} data-error>Pas de carte ici</div>)
     };
 
@@ -85,7 +85,7 @@ export default function PrototypeCard(
         innerBgColorForDarkHeroes: "#050504",
         borderColorForDarkHeroes: "#010101",
         outerBgColorForMultiHeroes: "#ccc",
-        cardCollectionsAcronyms: { "Les Armes de Légende": "ARLE", "L'Art des Maîtres": "ARMA", "Le Secret des Limbes": "SELI", "Rainbowgeddon": "RAIN", "Wings of Destiny": "WOD" },
+        cardCollectionsAcronyms: { "Les Armes de Légende": "LADL", "L'Art des Maîtres": "LAMA", "Le Secret des Limbes": "SELI", "Rainbowgeddon": "RBGD", "Wings of Destiny": "WOD" },
     }
 
     let cssVars_arrays: [string, string][] = [];
@@ -207,7 +207,7 @@ export default function PrototypeCard(
 
 
     return (
-        <div ref={prototypeCard_ref} className={`prototypeCard ${card.category}`} style={{ ...cssVars }}>
+        <div ref={prototypeCard_ref} className={`PrototypeCard ${card.category}`} style={{ ...cssVars }}>
             {(["artefact", "fighter", "field"] as PrototypeCardCategories_Type[]).includes(card.category) && <div className="innerBg">
                 {cardInnerLayout}
             </div>}

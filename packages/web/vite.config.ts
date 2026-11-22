@@ -8,7 +8,7 @@ export default defineConfig({
     resolve: {
         alias: {
             '@herocardgame/shared': '../../shared',
-            '@': path.resolve(__dirname, './src'),
+            '@': path.resolve(import.meta.dirname, './src'),
         },
     },
 });

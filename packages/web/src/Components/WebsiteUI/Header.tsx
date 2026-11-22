@@ -1,15 +1,18 @@
-import { Link } from "react-router"
+import { Link, NavLink } from "react-router"
 import "./Header.css"
 import { updateThemeInLocalStorage } from "@/themes";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, type CSSProperties } from "react";
 import { AppContext } from "@/AppContext";
 import type { AppState } from "@/types";
 
 
 
-export default function Header() {
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
+/**
+ * 
+ * - Props :
+ *     - `headerIsHiddenByDefault?: boolean = false`
+ */
+export default function Header({headerIsHiddenByDefault = false}) {
     // Functions :
     function switchTheme() {
         if (appState.currentTheme == "light") {
@@ -56,6 +59,8 @@ export default function Header() {
 
 
 
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
     // Context
     const appContext = useContext(AppContext)
     if (!appContext) throw new Error("useContext must be used within an AppProvider");
@@ -69,46 +74,56 @@ export default function Header() {
     }, [appState]);
 
 
+    // Manage hiding header
+
+    const [headerIsHidden, set_headerIsHidden] = useState(headerIsHiddenByDefault)
+
+
     return (
-        <header className={"Header " + appState.currentTheme}
-        // style={{ "--ma-variable": valeurContextuelle } as React.CSSProperties}
+        <div className={"Header " + appState.currentTheme}
+            style={{ "--hideHeaderButtonPaddingTop": headerIsHidden ? 2.5 : 1 } as CSSProperties}
         >
-            <Link to="/" className="appLogoLink">Hero Card Game</Link>
+            <header className={"" + (headerIsHidden ? " headerIsHidden" : "")}>
+                <Link to="/" className="appLogoLink">Hero Card Game</Link>
 
-            <button
-                className={`hamburgerMenu ${mobileMenuOpen ? 'open' : ''}`}
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                type="button"
-                aria-label="Toggle mobile menu"
-            >
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <nav className={`navbar ${mobileMenuOpen ? 'open' : ''}`}>
-                <button className="charAsIcon themeSwitch" type="button" role="switch"
-                    onClick={switchTheme}
-                    title="Activer / Désactiver le mode sombre">
-                    {appState.currentTheme == "light" ? "🌙" : "🔆"}
+                <button
+                    className={`hamburgerMenu ${mobileMenuOpen ? 'open' : ''}`}
+                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                    type="button"
+                    aria-label="Toggle mobile menu"
+                >
+                    <span></span>
+                    <span></span>
+                    <span></span>
                 </button>
 
-                <div className="navDrawer-container" onMouseLeave={closeDrawer} onMouseEnter={openDrawer}>
-                    <Link to={"/debug"} className="navDrawerHandle navLink">
-                        <span className="category">Debug</span>
-                        <span className="charAsIcon"> ▿</span>
-                    </Link>
-                    <ul className={`navDrawer hidden`}>
-                        <Link to={"/debug/view-cards"} className="navLink navDrawerItem">ViewCards</Link>
-                    </ul>
-                </div>
-                <Link to={"/catalogue/1"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Catalogue</Link>
-                <Link to={"/decks"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Mes decks</Link>
-                <Link to={"/match"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Match</Link>
-                <Link to="/" className="navLink" onClick={closeMobileMenu}>Accueil</Link>
+                <nav className={`navbar ${mobileMenuOpen ? 'open' : ''}`}>
+                    <button className="charAsIcon themeSwitch" type="button" role="switch"
+                        onClick={switchTheme}
+                        title="Activer / Désactiver le mode sombre">
+                        {appState.currentTheme == "light" ? "🌙" : "🔆"}
+                    </button>
 
-            </nav >
-        </header >
+                    <div className="navDrawer-container" onMouseLeave={closeDrawer} onMouseEnter={openDrawer}>
+                        <NavLink to={"/debug/prototype-match"} className="navDrawerHandle navLink">
+                            <span className="category">Debug (Prototype match)</span>
+                            <span className="charAsIcon dropdownIcon"> ▿</span>
+                        </NavLink>
+                        <ul className={`navDrawer hidden`}>
+                            <NavLink to={"/debug/prototype-match"} className="navLink navDrawerItem">Prototype match</NavLink>
+                            <NavLink to={"/debug/view-cards"} className="navLink navDrawerItem">View cards</NavLink>
+                        </ul>
+                    </div>
+                    <NavLink to={"/catalogue/1"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Catalogue</NavLink>
+                    <NavLink to={"/decks"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Mes decks</NavLink>
+                    <NavLink to={"/match"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Match</NavLink>
+                    <NavLink to="/" className="navLink navDrawerItem" onClick={closeMobileMenu}>Accueil</NavLink>
+
+                    <div className="hideHeaderBtnPlaceholder"></div>
+                </nav >
+            </header >
+            <button className={"hideHeader charAsIcon" + (headerIsHidden ? " headerIsHidden" : "")} title="Afficher / Masquer le bandeau de navigation" onClick={() => set_headerIsHidden(!headerIsHidden)}>{headerIsHidden ? "▽" : "△"}</button>
+        </div>
     )
 }
 

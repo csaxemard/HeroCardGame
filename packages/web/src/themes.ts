@@ -69,6 +69,15 @@ const themes = {
     bgTop1: ["#f0f0f0", "#505050"],
     bgTop2: ["#e0e0e0", "#606060"],
     bgTop3: ["#f0f0f0", "#707070"],
+    bgLowerTransparent1: ["#fff3", "#0003"],
+    bgLowerTransparent2: ["#fff6", "#0006"],
+    bgLowerTransparent3: ["#fff9", "#0009"],
+    bgHigherTransparent1: ["#0001", "#fff1"],
+    bgHigherTransparent2: ["#0002", "#fff2"],
+    bgHigherTransparent3: ["#0003", "#fff3"],
+    bgHigherTransparent4: ["#0004", "#fff4"],
+    bgHigherTransparent6: ["#0006", "#fff6"],
+    bgHigherTransparent9: ["#0009", "#fff9"],
     bgTop1Colored: ["#ecf2fc", "#4b5056"],
     bgColoredPurple: ["#a0a0ff", "#1e1e2f"],
     bgColoredPurpleTop1: ["#d3d3ff", "#2a2a3a"],
@@ -97,7 +106,7 @@ const themes = {
 
     /* Button default */
     btnBg: ["var(--bgTop1)", "var(--bgTop1)"],
-    btnBgHover: ["#ecf2fc", "var(--bgTop2)"],
+    // btnBgHover: ["#ecf2fc", "var(--bgTop2)"],
     btnBgActive: ["#bdd6ff", "#9b9b9b"],
 }
 

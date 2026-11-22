@@ -1,10 +1,13 @@
-.modal.cardFullscreen {
+.ModalCardFullscreen, .PrototypeModalCardFullscreen {
     position: absolute;
     top: 0;
     left: 0;
     width: 100vw;
     height: 100%;
+    padding: 20px;
+    padding: 5%;
     z-index: 100;
+    
     /* background-color: rgba(0, 0, 0, .3); */
     backdrop-filter: blur(2px);
 
@@ -28,7 +31,7 @@
         font-size: 2em;
     }
 
-    img {
+    img.cardWholeImg {
         height: calc(100% - 100px);
         border-radius: 1em;
         z-index: 110;

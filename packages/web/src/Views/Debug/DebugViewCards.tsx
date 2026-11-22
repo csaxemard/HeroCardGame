@@ -1,15 +1,21 @@
 import ClassicLayout from "@/Layouts/ClassicLayout";
-import PrototypeCard from "@/PrototypeMatchStuff/PrototypeCard";
-import { prototypeCards } from "@/PrototypeMatchStuff/AllPrototypeCards";
+import PrototypeCard from "@/Components/PrototypeMatchStuff/PrototypeCard";
+import { prototypeCards } from "@/Components/PrototypeMatchStuff/AllPrototypeCards";
 import { useLayoutEffect, useState } from "react";
-import type { PrototypeCard_Type } from "@/PrototypeMatchStuff/prototypeMatchStuffTypes";
+import type { PrototypeCard_Type } from "@/Components/PrototypeMatchStuff/prototypeMatchStuffTypes";
+
+
 
 interface Options_Type {
     "viewMode": "oneByOne" | "allTypesAndCategories",
     "cardId": number,
 }
 
+
+
 export default function DebugViewCards() {
+
+    // Define test cards
     const myTestCards: Record<number, PrototypeCard_Type> = {
         1001: { id: 1001, name: "Artefact Eau", category: "artefact", family: "MyLongTestCards", type: "water", stars: 10, baseAtk: 9999, baseDef: 9999, description: "INVOCATION : Tant que cette carte est face recto, tous les alliés et héros sur le terrain deviennent de type EAU.\n\nCIMETIERE : Tous les allies et heros regagnent leur type d'origine (cet effet ne peut pas être désactivé).", collection: "L'Art des Maîtres" },
         1002: { id: 1002, name: "Artefact Feu", category: "artefact", family: "MyLongTestCards", type: "fire", stars: 10, baseAtk: 9999, baseDef: 9999, description: "INVOCATION : Tant que cette carte est face recto, tous les alliés et héros sur le terrain deviennent de type EAU.\n\nCIMETIERE : Tous les allies et heros regagnent leur type d'origine (cet effet ne peut pas être désactivé).", collection: "L'Art des Maîtres" },
@@ -63,15 +69,19 @@ export default function DebugViewCards() {
     }
 
 
+    // Options for this debug page
     const [options, set_options] = useState<Options_Type>({
         viewMode: "oneByOne",
         cardId: [1, 6, 8, 28, 30, 31, 36, 45, 72, 114, 124][Math.floor(Math.random() * 11)]
     })
 
-    // Change default rendered card
+    // Change default rendered card (for oneByOne viewMode)
     useLayoutEffect(() => {
         // set_options(prev => ({ ...prev, cardId: 1 }))
     }, [])
+
+    // Override default card artwork for test cards, (for allTypesAndCategories viewMode)
+    const testCardArtwork = 49
 
 
 
@@ -94,7 +104,7 @@ export default function DebugViewCards() {
                         {Array.from({ length: (1049 - 1001) / 1 + 1 }, (_, index) => 1001 + index * 1).map((value, i) =>
                             // <div key={i} style={{ width: "80px" }}>
                             <div key={i} style={{ width: "110px", padding: "5px 0" }}>
-                                <PrototypeCard key={i} card={myTestCards[value]} showTechnicalMetadata canDescriptionOverflow={false}></PrototypeCard>
+                                <PrototypeCard key={i} card={{...myTestCards[value], id: testCardArtwork}} showTechnicalMetadata canDescriptionOverflow={false}></PrototypeCard>
                             </div>)
                         }
                     </div>
