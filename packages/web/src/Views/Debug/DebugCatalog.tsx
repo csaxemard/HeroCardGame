@@ -1,11 +1,12 @@
 import ClassicLayout from "@/Layouts/ClassicLayout"
-import Card from "../Components/GameElements/Card"
+// import Card from "../Components/GameElements/Card"
+// import Card from "@/old-unused/Card"
 import { useNavigate, useParams } from "react-router"
-import { allCards } from "@/cards"
+// import { allCards } from "@/old-unused/cards"
 import styled from "styled-components"
 import { useState } from "react"
-import PrototypeCard from "@/Components/PrototypeMatchStuff/PrototypeCard"
-import { prototypeCards } from "@/Components/PrototypeMatchStuff/AllPrototypeCards"
+import Card from "@/Components/CardGameElements/Card"
+import { cards } from "@/Core/CardGameElements/allCards"
 
 
 
@@ -13,7 +14,7 @@ export default function CardViewer() {
     function validateParamCardId(cardId: string | undefined): { success: boolean, errorJSX?: React.ReactNode, cardId?: number } {
         if (cardId === null || cardId === undefined) return { success: false, errorJSX: <p>L'url ne contient pas d'identifiant de carte</p> }
         else if (isNaN(Number(cardId))) return { success: false, errorJSX: <p>L'identifiant de carte doit être un nombre</p> }
-        else if (!allCards[Number(cardId)]) return { success: false, errorJSX: <p>Aucune carte n'a cet identifiant</p> }
+        // else if (!allCards[Number(cardId)]) return { success: false, errorJSX: <p>Aucune carte n'a cet identifiant</p> }
         return { success: true, cardId: Number(cardId) }
     }
 
@@ -32,9 +33,9 @@ export default function CardViewer() {
 
 
     // Concernant select newCard to show
-    const cardListJSX = Object.entries(allCards).map(([cardId, card]) => (
-        <option key={card.name} value={cardId}>{card.name}</option>
-    ));
+    // const cardListJSX = Object.entries(allCards).map(([cardId, card]) => (
+    //     <option key={card.name} value={cardId}>{card.name}</option>
+    // ));
 
     const [legacyOrJSX, set_legacyOrJSX] = useState("legacy")
 
@@ -46,10 +47,10 @@ export default function CardViewer() {
         <ClassicLayout>
             <StyledMain className="CardViewer offsetTop centered">
                 {(legacyOrJSX == "legacy") ? <>
-                    {cardIdValidation.success && <Card cardId={cardIdValidation.cardId!} imgResolution={1000} />}
+                    {/* {cardIdValidation.success && <Card cardId={cardIdValidation.cardId!} imgResolution={1000} />} */}
                     {!cardIdValidation.success && cardIdValidation.errorJSX}
                 </> : <>
-                    {cardIdValidation.success && <PrototypeCard card={prototypeCards[cardIdValidation.cardId!]} />}
+                    {cardIdValidation.success && <Card card={cards[cardIdValidation.cardId!]} />}
                     {!cardIdValidation.success && cardIdValidation.errorJSX}
                 </>
                 }
@@ -59,7 +60,7 @@ export default function CardViewer() {
                         <span>Choisir une autre carte : </span>
                         <select name="newCardId" id="newCardId" value={`${cardIdValidation.cardId ?? ""}`} onChange={changeViewedCard}>
                             <option value="" disabled>--- Choisissez une carte ---</option>
-                            {cardListJSX}
+                            {/* {cardListJSX} */}
                         </select>
                     </div>
                     <div className="radios">

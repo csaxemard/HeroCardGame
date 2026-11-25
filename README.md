@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.8
+v0.3.9
 
 
 ## Concept
@@ -138,8 +138,8 @@ Plateformes cibles : Web et mobile
 
 ### Quick start
 - Cloner repo
-- Récupérer `z-resources/heroCards_20260424.7z`, `heroCards-w215`, `heroCards-w450`, `heroCards-w600`, `heroCards-w1000` ailleurs, et le dézipper dans `/packages/web/public/cards`
-- Exécuter `npm i`, puis `npm audit fix`
+- Récupérer les dossiers d'assets `cardArtworks`, `cardBacks`, `cards-w215`, `cards-w450`, `cards-w600`, `cards-w1000`, sur mon drive (envoyer un message), et les mettre dans `/packages/web/public`
+- Exécuter `npm i`
 
 
 ### Commandes
@@ -155,7 +155,7 @@ Plateformes cibles : Web et mobile
 ```
 
 ### Instructions de commit
-Mettre à jour le numéro de version dans le readme et dans package.json
+Mettre à jour le numéro de version dans le readme et app.tsx (et dans package.json)
 Vérifier les changements des fichiers, ouvrir le projet pour voir si je n'ai rien oublié
 git commit
 git tag vX.Y.Z
@@ -180,7 +180,7 @@ git push && git push --tags
 
 ### Tech stack
 - Back end : Express.js
-- Front end : React, React Native
+- Front end : React
 - Typescript
 
 <details>

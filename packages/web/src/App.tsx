@@ -1,13 +1,13 @@
 import { RouterProvider } from "react-router"
 import "./App.css"
 import router from "./router"
-import { AppContext } from "./AppContext"
-import { useEffect, useState } from "react";
+import { AppContext } from "./appContext"
+import { useState } from "react";
 import { getCurrentThemeInitialValue } from "./themes";
-import type { AppState } from "./types";
+import type { AppState } from "@/types/globalApp";
 
 
-// App.tsx
+
 export default function App() {
     const currentThemeInitialValue = getCurrentThemeInitialValue()
 
@@ -15,7 +15,7 @@ export default function App() {
     const [appState, setAppState] = useState<AppState>({
         // Constantes :
         appTitleBase: "Hero Card Game",
-        appVersion: "0.3.8",
+        appVersion: "0.3.9",
         // Mutables :
         currentTheme: currentThemeInitialValue,
         headerHeight: "70px",

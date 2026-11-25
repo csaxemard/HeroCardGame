@@ -1,8 +1,8 @@
-import { useContext, useEffect, type CSSProperties, type ReactNode } from "react"
+import { useContext, type CSSProperties, type ReactNode } from "react"
 import Header from "@/Components/WebsiteUI/Header"
 import Footer from "@/Components/WebsiteUI/Footer"
-import { AppContext } from "@/AppContext";
-import SvgSprites from "@/Components/SvgSprites";
+import { AppContext } from "@/appContext";
+import SvgSprites from "@/Components/WebsiteUI/SvgSprites";
 
 interface Props {
     /** - Default value : false */

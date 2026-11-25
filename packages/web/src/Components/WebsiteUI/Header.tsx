@@ -2,8 +2,8 @@ import { Link, NavLink } from "react-router"
 import "./Header.css"
 import { updateThemeInLocalStorage } from "@/themes";
 import { useContext, useEffect, useState, type CSSProperties } from "react";
-import { AppContext } from "@/AppContext";
-import type { AppState } from "@/types";
+import { AppContext } from "@/appContext";
+import type { AppState } from "@/types/globalApp";
 
 
 
@@ -64,6 +64,8 @@ export default function Header({ headerIsHiddenByDefault = false }) {
 
 
 
+    // --- Logic ---
+    
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     // Context
@@ -117,11 +119,12 @@ export default function Header({ headerIsHiddenByDefault = false }) {
                         <ul className={`navDrawer hidden`}>
                             <NavLink to={"/debug/prototype-match"} className="navLink navDrawerItem">Prototype match</NavLink>
                             <NavLink to={"/debug/view-cards"} className="navLink navDrawerItem">View cards</NavLink>
+                            <NavLink to={"/debug/catalog"} className="navLink navDrawerItem">Catalogue</NavLink>
                         </ul>
                     </div>
-                    <NavLink to={"/catalogue/1"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Catalogue</NavLink>
-                    <NavLink to={"/decks"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Mes decks</NavLink>
-                    <NavLink to={"/match"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Match</NavLink>
+                    {/* <NavLink to={"/catalogue/1"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Catalogue</NavLink> */}
+                    {/* <NavLink to={"/decks"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Mes decks</NavLink> */}
+                    {/* <NavLink to={"/match"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Match</NavLink> */}
                     <NavLink to="/" className="navLink navDrawerItem" onClick={closeMobileMenu}>Accueil</NavLink>
 
                     <div className="hideHeaderBtnPlaceholder"></div>

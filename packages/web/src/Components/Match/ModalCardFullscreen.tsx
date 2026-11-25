@@ -1,19 +1,19 @@
 import { useEffect } from "react"
-import "./../GameElements/ModalCardFullscreen.css"
-import { prototypeCards } from "./AllPrototypeCards"
-import type { PrototypeCard_Type } from "./prototypeMatchStuffTypes"
-import PrototypeCard from "./PrototypeCard"
+import "./ModalCardFullscreen.css"
+import { cards } from "@/Core/CardGameElements/allCards"
+import type { Card_Type } from "@/types/cardGameElements"
+import Card from "@/Components/CardGameElements/Card"
 
 
 
-interface PrototypeModalCardFullscreenProps {
+interface ModalCardFullscreenProps {
     /** L'id de la carte a afficher */ cardId: number,
     /** - Callback appelé on modal closed */ onModalClosed: () => void,
 }
 
 
 
-export default function PrototypeModalCardFullscreen({ cardId, onModalClosed }: PrototypeModalCardFullscreenProps) {
+export default function ModalCardFullscreen({ cardId, onModalClosed }: ModalCardFullscreenProps) {
 
     function handleEscape(e: KeyboardEvent) {
         if (e.key !== "Escape") return
@@ -22,14 +22,14 @@ export default function PrototypeModalCardFullscreen({ cardId, onModalClosed }: 
     }
 
     function handleClickModal(e: any) {
-        if (!(e.target as HTMLElement).closest(".PrototypeCard")) {
+        if (!(e.target as HTMLElement).closest(".Card")) {
             onModalClosed?.()
         }
     }
 
 
 
-    const card: PrototypeCard_Type = prototypeCards[cardId]
+    const card: Card_Type = cards[cardId]
 
     // Handle escape
     useEffect(() => {
@@ -41,7 +41,7 @@ export default function PrototypeModalCardFullscreen({ cardId, onModalClosed }: 
     return (
         <div className="ModalCardFullscreen modal" onClick={handleClickModal}>
             <button className="removeModal charAsIcon" title="Fermer le modal (Échap)" onClick={onModalClosed}>⨉</button>
-            <PrototypeCard card={card} />
+            <Card card={card} />
         </div>
     )
 }

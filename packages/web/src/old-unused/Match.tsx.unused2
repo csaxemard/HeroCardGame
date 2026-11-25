@@ -1,17 +1,23 @@
 import "./Match.css"
-import "@/Components/GameElements/Board.css";
+// import "@/Components/GameElements/Board.css";
+import "./Board.css";
 import { useEffect, useRef, useState } from "react";
 import ClassicLayout from "@/Layouts/ClassicLayout";
-import { cardIdsByRole, allCards } from "@/cards";
-import ModalCardFullscreen from "@/Components/GameElements/ModalCardFullscreen";
+import { cardIdsByRole, allCards } from "@/old-unused/cards";
+// import ModalCardFullscreen from "@/Components/GameElements/ModalCardFullscreen";
+import ModalCardFullscreen from "./ModalCardFullscreen";
 import type { BoardZonesConfig, CardInstance, PlayerType, ZoneConfig, ZonesNames } from "@/types";
-import { MatchManager } from "@/Core/MatchManager";
-import InfosBox from "@/Components/MatchUI/InfosBox";
-import Card from "@/Components/GameElements/Card";
-import Hand from "@/Components/GameElements/Hand";
-import Graveyard from "@/Components/GameElements/Graveyard";
-import Deck from "@/Components/GameElements/Deck";
-import ModalChoseCards from "@/Components/GameElements/ModalChoseCards";
+import { MatchManager } from "@/old-unused/MatchManager";
+import InfosBox from "@/old-unused/InfosBox";
+// import Card from "@/Components/GameElements/Card";
+import Card from "./Card";
+// import Hand from "@/Components/GameElements/Hand";
+import Hand from "./Hand";
+// import Graveyard from "@/Components/GameElements/Graveyard";
+import Graveyard from "./Graveyard";
+// import Deck from "@/Components/GameElements/Deck";
+import Deck from "./Deck";
+import ModalChoseCards from "@/Components/Match/ModalChoseCards";
 
 
 

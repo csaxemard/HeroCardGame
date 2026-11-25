@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import PrototypeModalCardFullscreen from "./PrototypeModalCardFullscreen";
-import "./PrototypeMatch.css"
+import ModalCardFullscreen from "./ModalCardFullscreen";
+import "./Match.css"
 
 
 
@@ -42,7 +42,7 @@ type BoardZonesContent = Record<PlayerType, HalfBoardZonesContent>;
 
 
 
-export default function PrototypeMatch() {
+export default function Match() {
     // --- Functions ---
 
     // About modalCardFullscreen
@@ -105,13 +105,13 @@ export default function PrototypeMatch() {
 
 
     return (
-        <div className="PrototypeMatch">
+        <div className="Match">
             <div className="adaptiveArea" >
                 <div className="boardContainer">
                         {boardJSX}
                 </div>
             </div>
-            {/* {modalCardFullscreen.isOpen && <PrototypeModalCardFullscreen cardId={modalCardFullscreen.cardId} onModalClosed={hideModalCardFullscreen} />} */}
+            {/* {modalCardFullscreen.isOpen && <ModalCardFullscreen cardId={modalCardFullscreen.cardId} onModalClosed={hideModalCardFullscreen} />} */}
         </div>
     )
 }

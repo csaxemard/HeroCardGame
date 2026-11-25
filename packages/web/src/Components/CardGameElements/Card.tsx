@@ -1,27 +1,37 @@
-import type { PrototypeCard_Type, PrototypeCardCategories_Type, PrototypeCardTypes_Type } from "./prototypeMatchStuffTypes"
-import "./PrototypeCard.css"
+import type { Card_Type, CardCategories_Type, CardTypes_Type } from "@/types/cardGameElements"
+import "./Card.css"
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { cardCollections } from "@/Core/CardGameElements/cardCollections";
+
+
+
+interface CardProps_Type {
+    /** - `card: CardType` : La carte à afficher */ card: Card_Type,
+    /** - `canDescriptionOverflow?: boolean` : (default false) Affiche la référence de la carte et le copyright */
+    canDescriptionOverflow?: boolean,
+    /** - `showTechnicalMetadata?: boolean` : (default false) Affiche la référence de la carte et le copyright */
+    showTechnicalMetadata?: boolean,
+    /** - `noMaxHeight?: boolean` : (default false) Permet à la carte de dépasser le container
+     * - (Si on veut l'overflow par exemple, comme dans le design du cimetière) */
+    noMaxHeight?: boolean,
+    /** - `explicitStarNb?: boolean` : (default false) Affiche clairement le nombre d'étoiles */
+    explicitStarNb?: boolean,
+}
+
+
 
 /**
- * ### PrototypeCard
- * - Une prototype de carte, pour tester les fonctionnalités interactives des cartes
- * - Doit fonctionner tout aussi bien qu'une carte normale
- * - Props :
- *     - `card: PrototypeCardType`
- *     - `showTechnicalMetadata?: boolean` : (default false) Affiche la référence de la carte et le copyright
- *     - `canDescriptionOverflow?: boolean` : (default false) Affiche la référence de la carte et le copyright
- *     - `noMaxHeight?: boolean` : (default false) Permet à la carte de dépasser le container (si on veut l'overflow par exemple)
- *     - `explicitStarNb?: boolean` : (default false) Affiche clairement le nombre d'étoiles
- *
- * - Note : Les cardArtworks sont référencées apr l'id des cartes (Exemple : 1.jpg)
+ * ### Card
+ * - Affiche une carte du jeu, avec ses informations
+ * - Note : Les images des cardArtworks sont référencées par l'id des cartes (Exemple : 1.jpg)
  */
-export default function PrototypeCard(
+export default function Card(
     { card, canDescriptionOverflow = false, showTechnicalMetadata = false, noMaxHeight = false, explicitStarNb = false
-    }: { card: PrototypeCard_Type, canDescriptionOverflow?: boolean, showTechnicalMetadata?: boolean, noMaxHeight?: boolean, explicitStarNb?: boolean }
+    }: CardProps_Type
 ) {
     if (!card) {
-        alert("Erreur : Tentative d'affichage d'une carte inexistante.\n[PrototypeCard.tsx]")
-        console.error(`Erreur : Tentative d'affichage d'une carte inexistante.\n[PrototypeCard.tsx]\n\ncard :\n`, card)
+        alert("Erreur : Tentative d'affichage d'une carte inexistante.\n[Card.tsx]")
+        console.error(`Erreur : Tentative d'affichage d'une carte inexistante.\n[Card.tsx]\n\ncard :\n`, card)
         return (<div className={"prototypeCard"} data-error>Pas de carte ici</div>)
     };
 
@@ -65,10 +75,10 @@ export default function PrototypeCard(
 
     // Construction dynamique des variables css qui concernent la carte
 
-    const monstresCategories: PrototypeCardCategories_Type[] = ["artefact", "field", "fighter"]
-    const heroesCategories: PrototypeCardCategories_Type[] = ["hero", "darkHero", "halfHero", "multiHero"]
+    const monstresCategories: CardCategories_Type[] = ["artefact", "field", "fighter"]
+    const heroesCategories: CardCategories_Type[] = ["hero", "darkHero", "halfHero", "multiHero"]
 
-    const designElementsByTypes: Record<string, Record<PrototypeCardTypes_Type, string>> = {
+    const designElementsByTypes: Record<string, Record<CardTypes_Type, string>> = {
         icons: { "water": "🌊", fire: "🔥", force: "⚔️", magic: "🌀", multicolored: "🌈", plant: "🌳", wind: "🪽" },
         mainAccentColors: { water: "#01356f", fire: "#880101", force: "#652b02", magic: "#430731", multicolored: "#74a9d0", plant: "#185501", wind: "#c66a00" },
         outerBgColors: { water: "#00162f", fire: "#5d1515", force: "#321000", magic: "#320d27", multicolored: "#644ba9", plant: "#0c2b01", wind: "#844800" },
@@ -87,7 +97,6 @@ export default function PrototypeCard(
         innerBgColorForDarkHeroes: "#050504",
         borderColorForDarkHeroes: "#010101",
         outerBgColorForMultiHeroes: "#ccc",
-        cardCollectionsAcronyms: { "Les Armes de Légende": "LADL", "L'Art des Maîtres": "LAMA", "Le Secret des Limbes": "SELI", "Rainbowgeddon": "RBGD", "Wings of Destiny": "WOD" },
     }
 
     let cssVars_arrays: [string, string][] = [];
@@ -137,7 +146,7 @@ export default function PrototypeCard(
         technicalMetadata: (
             <div className="technicalMetadata">
                 <span className="copyright">&copy; 2020 Gricha </span>
-                <span className="cardReference">{otherDesignElements.cardCollectionsAcronyms[card.collection]}-FR{String(card.id).padStart(3, "0")}</span>
+                <span className="cardReference">{card.collection}-FR{String(card.id).padStart(3, "0")}</span>
             </div>),
     }
 
@@ -172,10 +181,10 @@ export default function PrototypeCard(
                     <div className="stats">
                         <div className="statContainer atk">
                             <span className="label">ATK</span>
-                            <span className="stat atk">{card.baseAtk}</span>
+                            <span className="stat atk">{card.atk}</span>
                         </div>
                         <div className="statContainer def">
-                            <span className="stat def">{card.baseDef}</span>
+                            <span className="stat def">{card.def}</span>
                             <span className="label">DEF</span>
                         </div>
                     </div>
@@ -191,17 +200,17 @@ export default function PrototypeCard(
             <div className="stats">
                 <div className="atk statContainer">
                     <span className="label">ATK</span>
-                    <span className="stat atk">{card.baseAtk}</span>
+                    <span className="stat atk">{card.atk}</span>
                 </div>
                 <div className="def statContainer">
                     <span className="label">DEF</span>
-                    <span className="stat def">{card.baseDef}</span>
+                    <span className="stat def">{card.def}</span>
                 </div>
             </div>
         </div>}
 
         {monstresCategories.includes(card.category) && showTechnicalMetadata && <div className="technicalMetadata">
-            <span className="cardReference">{otherDesignElements.cardCollectionsAcronyms[card.collection]}-FR{String(card.id).padStart(3, "0")}</span>
+            <span className="cardReference">{[card.collection]}-FR{String(card.id).padStart(3, "0")}</span>
             <span className="copyright">&copy; 2020 Gricha </span>
         </div>}
     </>
@@ -209,12 +218,12 @@ export default function PrototypeCard(
 
 
     return (
-        <div ref={prototypeCard_ref} className={`PrototypeCard ${card.category}` + (noMaxHeight ? " noMaxHeight" : "")} style={{ ...cssVars }}>
-            {(["artefact", "fighter", "field"] as PrototypeCardCategories_Type[]).includes(card.category) && <div className="innerBg">
+        <div ref={prototypeCard_ref} className={`Card ${card.category}` + (noMaxHeight ? " noMaxHeight" : "")} style={{ ...cssVars }}>
+            {(["artefact", "fighter", "field"] as CardCategories_Type[]).includes(card.category) && <div className="innerBg">
                 {cardInnerLayout}
             </div>}
 
-            {(["hero", "darkHero", "halfHero", "multiHero"] as PrototypeCardCategories_Type[]).includes(card.category) && <>
+            {(["hero", "darkHero", "halfHero", "multiHero"] as CardCategories_Type[]).includes(card.category) && <>
                 {cardInnerLayout}
             </>}
         </div >

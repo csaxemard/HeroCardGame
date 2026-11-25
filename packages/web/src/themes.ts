@@ -1,6 +1,6 @@
 // --- Functions ---
 
-import type { Theme } from "./types";
+import type { Theme } from "@/types/globalApp";
 
 /**
  * Crée une balise `<style>` dans le `<head>`, qui applique les variables des thèmes à #app  
