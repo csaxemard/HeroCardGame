@@ -12,7 +12,7 @@ import type { AppState } from "@/types";
  * - Props :
  *     - `headerIsHiddenByDefault?: boolean = false`
  */
-export default function Header({headerIsHiddenByDefault = false}) {
+export default function Header({ headerIsHiddenByDefault = false }) {
     // Functions :
     function switchTheme() {
         if (appState.currentTheme == "light") {
@@ -20,10 +20,6 @@ export default function Header({headerIsHiddenByDefault = false}) {
         } else {
             setAppState((prev: AppState): AppState => ({ ...prev, currentTheme: "light" }))
         }
-    }
-
-    function closeMobileMenu() {
-        setMobileMenuOpen(false);
     }
 
     function openDrawer(event: React.SyntheticEvent) {
@@ -57,6 +53,15 @@ export default function Header({headerIsHiddenByDefault = false}) {
         }, 200);
     }
 
+    function hideHeader() {
+        setAppState((prev: AppState): AppState => ({ ...prev, headerHeight: (headerIsHidden ? "70px" : "0px") }))
+        set_headerIsHidden(!headerIsHidden)
+    }
+
+    function closeMobileMenu() {
+        setMobileMenuOpen(false);
+    }
+
 
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -75,8 +80,8 @@ export default function Header({headerIsHiddenByDefault = false}) {
 
 
     // Manage hiding header
-
     const [headerIsHidden, set_headerIsHidden] = useState(headerIsHiddenByDefault)
+
 
 
     return (
@@ -86,7 +91,7 @@ export default function Header({headerIsHiddenByDefault = false}) {
             <header className={"" + (headerIsHidden ? " headerIsHidden" : "")}>
                 <Link to="/" className="appLogoLink">Hero Card Game</Link>
 
-                <button
+                {/*<button 
                     className={`hamburgerMenu ${mobileMenuOpen ? 'open' : ''}`}
                     onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                     type="button"
@@ -95,7 +100,7 @@ export default function Header({headerIsHiddenByDefault = false}) {
                     <span></span>
                     <span></span>
                     <span></span>
-                </button>
+                </button> */}
 
                 <nav className={`navbar ${mobileMenuOpen ? 'open' : ''}`}>
                     <button className="charAsIcon themeSwitch" type="button" role="switch"
@@ -122,7 +127,7 @@ export default function Header({headerIsHiddenByDefault = false}) {
                     <div className="hideHeaderBtnPlaceholder"></div>
                 </nav >
             </header >
-            <button className={"hideHeader charAsIcon" + (headerIsHidden ? " headerIsHidden" : "")} title="Afficher / Masquer le bandeau de navigation" onClick={() => set_headerIsHidden(!headerIsHidden)}>{headerIsHidden ? "▽" : "△"}</button>
+            <button className={"hideHeader charAsIcon" + (headerIsHidden ? " headerIsHidden" : "")} title="Afficher / Masquer le bandeau de navigation" onClick={() => hideHeader()}>{headerIsHidden ? "▽" : "△"}</button>
         </div>
     )
 }

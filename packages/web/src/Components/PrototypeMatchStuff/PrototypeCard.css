@@ -46,18 +46,23 @@
     --adaptive102_1px: calc(var(--cardCurrentWidth) / 3.7);
 
     --bordersWidth: calc(var(--cardCurrentWidth) / 87.5);
-    /* --starsColor: #991604; */
+    --starsColor: #991604;
 
 
 
     position: relative;
     aspect-ratio: 5 / 7;
-    height: 100%;
+    /* height: 100%; */
     max-height: 100%;
     overflow: hidden;
 
     border-radius: var(--adaptive10_8px);
 
+
+
+    &.noMaxHeight {
+        max-height: none;
+    }
 
 
     /* All categories  */
@@ -183,6 +188,7 @@
                     height: 100%;
                     width: 100%;
 
+                    color: black;
                     pointer-events: none;
                     border-radius: 100%;
                     box-shadow: inset 0 0 var(--adaptive1px) var(--adaptive2px) #0003;
@@ -203,6 +209,23 @@
                     height: 100%;
                     object-fit: contain;
                     border-radius: 100%;
+                }
+
+            }
+
+            &.explicitStarNb {
+                .star:first-child::before {
+                    content: var(--nbStars);
+                    
+                    background-color: white;
+                    border: var(--adaptive2px) solid var(--starsColor);
+                    font-size: var(--adaptive19px);
+                    color: var(--starsColor);
+
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    user-select: all;
                 }
 
             }
@@ -398,31 +421,35 @@
                         display: flex;
                         justify-content: space-between;
 
-                        > div {
+                        .statContainer {
                             display: flex;
                             align-items: center;
                             gap: 7%;
-                        }
 
-                        .stat {
-                            display: inline-block;
-                            width: var(--adaptive75_6px);
-                            padding-top: var(--adaptive4px);
-                            padding-bottom: var(--adaptive5px);
-
-                            border-radius: var(--adaptive2px);
-                            background-color: var(--typeMainAccentColor);
-                            color: white;
-                            font-family: Calibri, Candara;
-                            text-box: trim-both cap alphabetic;
-                            text-align: center;
-
-                            &.atk {
-                                border-bottom-right-radius: var(--adaptive15px);
+                            .label {
+                                width: 50%;
                             }
 
-                            &.def {
-                                border-top-left-radius: var(--adaptive15px);
+                            .stat {
+                                display: inline-block;
+                                width: var(--adaptive75_6px);
+                                padding-top: var(--adaptive4px);
+                                padding-bottom: var(--adaptive5px);
+
+                                border-radius: var(--adaptive2px);
+                                background-color: var(--typeMainAccentColor);
+                                color: white;
+                                font-family: Calibri, Candara;
+                                text-box: trim-both cap alphabetic;
+                                text-align: center;
+
+                                &.atk {
+                                    border-bottom-right-radius: var(--adaptive15px);
+                                }
+
+                                &.def {
+                                    border-top-left-radius: var(--adaptive15px);
+                                }
                             }
                         }
                     }
@@ -507,7 +534,7 @@
                 clip-path: inset(calc(var(--adaptive1px) * -1) var(--adaptive1px) var(--adaptive1px) var(--adaptive1px));
                 /* clip-path: inset(calc(var(--heroCategoriesThinBorderWidth) * -1) var(--heroCategoriesThinBorderWidth) var(--heroCategoriesThinBorderWidth) var(--heroCategoriesThinBorderWidth));
                 clip-path: inset(calc(var(--heroCategoriesThinBorderWidth) * -1) calc(var(--heroCategoriesThinBorderWidth) - var(--adaptive_5px)) calc(var(--heroCategoriesThinBorderWidth) - var(--adaptive_5px)) calc(var(--heroCategoriesThinBorderWidth) - var(--adaptive_5px))); */
-                }
+            }
 
             .artwork {
                 width: 100%;

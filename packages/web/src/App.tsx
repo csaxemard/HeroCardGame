@@ -1,8 +1,8 @@
 import { RouterProvider } from "react-router"
-import "./main.css"
+import "./App.css"
 import router from "./router"
 import { AppContext } from "./AppContext"
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getCurrentThemeInitialValue } from "./themes";
 import type { AppState } from "./types";
 
@@ -10,14 +10,17 @@ import type { AppState } from "./types";
 // App.tsx
 export default function App() {
     const currentThemeInitialValue = getCurrentThemeInitialValue()
+
     // --- App context defaults ---
     const [appState, setAppState] = useState<AppState>({
         // Constantes :
         appTitleBase: "Hero Card Game",
-        appVersion: "0.2.1",
+        appVersion: "0.3.8",
         // Mutables :
         currentTheme: currentThemeInitialValue,
+        headerHeight: "70px",
     });
+    
     const utils = {
         /**
          * - Exemple d'utilisation dans un composant View :
@@ -27,7 +30,7 @@ export default function App() {
          * }, [])
          * ```
          */
-        setPageTitle: (newTitle: String) => {
+        setPageTitle: (newTitle: string) => {
             document.title = `${newTitle} | ${appState.appTitleBase}`
         }
     }

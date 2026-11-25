@@ -11,14 +11,15 @@
 }
 
 
+
 /* Vars */
 
-#app {
+#App {
     --font: Verdana, Geneva, Tahoma, sans-serif;
     --transitionDefaults: background-color .5s, color .5s;
     --linkNavFontSize: 19px;
-    --headerHeight: 70px;
-    --fullHeightWithHeader: calc(100vh - 70px);
+    /* --headerHeight: 70px; */
+    --fullHeightWithHeader: calc(100vh - var(--headerHeight));
     --animateFadeIn: fadeIn 1s ease forwards;
     --animateSlowBlink: slowBlink 2s ease infinite;
     /* Les variables de thèmes sont stockées dans le appState et générées automatiquement */
@@ -186,7 +187,7 @@ button {
 
 /* App */
 
-#app {
+#App {
     height: 100vh;
     width: 100vw;
     overflow-x: hidden;

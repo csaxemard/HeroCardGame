@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.7
+v0.3.8
 
 
 ## Concept
@@ -16,8 +16,6 @@ Plateformes cibles : Web et mobile
 
 ### Actuelles
 - 🔹 (PrototypeMatch)
-
-
     - Ok, j'ai fait les designs de cartes.
     - Maintenant la prochaine étape c'est de faire un match
 
@@ -50,8 +48,9 @@ Plateformes cibles : Web et mobile
             - Dounietchka VII, Reine Moutonne des Rêves *1 (half)
         - GigaBeast
     - Ajouter l'option masquer le header ✓, Faire un composant DebugPrototypeMatch ✓, PrototypeMatch ✓
-    - PrototypeMatch faire 
-    - Ecrire les effets des cartes du deck
+    - PrototypeMatch faire une box qui se resize en gardant le même format en fonction de la window's size ✓
+    - Board, continuer d'ajouter les éléments de match (mains, construire jsx du board en fonction de l'état du jeu dans futur PrototypeMatchManager)
+    - Ecrire les effets des cartes des decks
 
     - Le match
     - Pour ça il me faut :

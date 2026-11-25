@@ -9,6 +9,7 @@ export type AppState = {
     appVersion: string,
     // Mutables :
     currentTheme: Theme,
+    headerHeight: string,
 }
 
 

@@ -12,8 +12,8 @@ import type { Theme } from "./types";
 export function loadThemesStyles() {
     const style = document.createElement("style")
 
-    let light = "#app {\n"
-    let dark = "#app.dark {\n"
+    let light = "#App {\n"
+    let dark = "#App.dark {\n"
 
     Object.entries(themes).forEach(([key, themeProperties]) => {
         light += `--${key}: ${themeProperties[0]};\n`

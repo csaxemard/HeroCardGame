@@ -1,0 +1,227 @@
+.PrototypeMatch {
+    display: flex;
+    justify-content: center;
+
+    .adaptiveArea {
+        width: 100vw;
+        height: calc(100vh - var(--headerHeight));
+        max-width: 100vw;
+        max-height: calc(100vh - var(--headerHeight));
+
+        .boardContainer {
+            height: 100%;
+            width: 100%;
+            max-height: 100%;
+            max-width: 100%;
+
+            /* display: grid;
+            grid-template-columns: 20% 62% 18%; */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            .leftist {
+                height: 300px;
+                border: 1px solid white;
+            }
+
+            .board {
+                /* Calcul des dimensions du terrain :
+                Aspect ratio des cartes pokémon: 5 / 7 (disons u pour unités)
+                7 colonnes de 5u (35u), avec 6 col-gap de 0.5u (3u). Total 38u
+                8 lignes de 3.25u (46u), avec 7 row-gaps de 0.5u (3.5u). Total 29.5u
+                    (1 carte prend deux rows, row-gap une fois sur deux)
+                    (7-0.5)/2 = 6.5; 6.5 / 2 = 3.25u
+                Total aspect ratio : 38 / 29.5
+
+                Calcul des gaps
+                col-gap : 38u / 76 = .5u     (donc 100% / 76 = .5u)
+                row-gap : 29,5u / 59 = .5u   (donc 100% / 59 = .5u)
+                */
+
+                position: relative;
+                /* aspect-ratio: 15114 / 10000; */
+                aspect-ratio: 38 / 29.5;
+                max-height: 100%;
+                max-width: 100%;
+
+                transition: var(--transitionDefaults), transform 1s ease-out, opacity 1s;
+                padding: 1%;
+                /* background-color: pink; */
+
+                display: grid;
+                grid-template-rows: repeat(8, 1fr);
+                grid-template-columns: repeat(7, 1fr);
+                column-gap: calc(100% / 76);
+                row-gap: calc(100% / 59);
+                justify-items: center;
+                justify-content: center;
+
+                &.transitionPerspective-start {
+                    transform: perspective(500px) translate3d(0, 0, 0) rotateX(80deg) !important;
+                    opacity: 0 !important;
+                }
+
+                &.transitionPerspective-end {
+                    transform: perspective(500px) translate3d(0, -10px, 20px) rotateX(10deg);
+                    opacity: 1;
+                }
+
+                .zone {
+                    position: relative;
+                    max-width: 100%;
+                    max-height: 100%;
+
+                    word-break: break-all;
+
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+
+
+
+                    &:not(.Comment-GridDisposition) {
+                        &.hero {
+                            --gridRowStart: 3;
+                            --gridColStart: 4;
+                        }
+
+                        &.swordL {
+                            --gridRowStart: 3;
+                            --gridColStart: 6;
+                        }
+
+                        &.swordR {
+                            --gridRowStart: 3;
+                            --gridColStart: 2;
+                        }
+
+                        &.shield {
+                            --gridRowStart: 1;
+                            --gridColStart: 4;
+                        }
+
+                        &.archerL {
+                            --gridRowStart: 2;
+                            --gridColStart: 5;
+                        }
+
+                        &.archerR {
+                            --gridRowStart: 2;
+                            --gridColStart: 3;
+                        }
+
+                        &.field {
+                            --gridRowStart: 4;
+                            --gridColStart: 5;
+                        }
+
+                        &.deck {
+                            --gridRowStart: 1;
+                            --gridColStart: 1;
+                        }
+
+                        &.extraDeck {
+                            --gridRowStart: 1;
+                            --gridColStart: 7;
+                        }
+
+                        &.graveyard {
+                            --gridRowStart: 3;
+                            --gridColStart: 1;
+                        }
+
+                        &.banished {
+                            --gridRowStart: 4;
+                            --gridColStart: 1;
+                        }
+
+                        &.extraGraveyard {
+                            --gridRowStart: 3;
+                            --gridColStart: 7;
+                        }
+
+                        &:not(.graveyard), &:not(.banished) {
+                            grid-row-end: span 2;
+                            aspect-ratio: 5/7;
+                        }
+
+                        &.graveyard, &.banished {
+                            grid-row-end: span 1;
+                            aspect-ratio: 5/3.25;
+                        }
+
+                        &.opponent {
+                            grid-row-start: var(--gridRowStart);
+                            grid-column-start: var(--gridColStart);
+
+                        }
+
+                        &.player {
+                            grid-row-start: calc(8 - var(--gridRowStart));
+                            grid-column-start: calc(8 - var(--gridColStart));
+
+                            &.graveyard {
+                                grid-row-start: 5;
+                            }
+
+                            &.banished {
+                                grid-row-start: 6;
+                            }
+                        }
+                    }
+
+
+
+                    &.player {
+                        border-color: cornflowerblue;
+                    }
+
+                    &.opponent {
+                        border-color: darksalmon;
+                        rotate: 180deg;
+                    }
+
+                    &.hasNoContent {
+                        padding: 5%;
+                        border-radius: 12px;
+                        border-width: 1.5px;
+                        border-style: dashed;
+                        user-select: none;
+                    }
+
+                    &.graveyard, &.banished {
+                        overflow: hidden;
+                        align-items: start;
+                        /* filter: brightness(.5); */
+                    }
+                }
+
+                .zone .card {
+                    position: absolute;
+                    /* rotate: 1deg; */
+                    height: 95%;
+                    width: 95%;
+                    /* background-color: #2B2B2B; */
+                    border-radius: 2px;
+                    object-fit: contain;
+                }
+
+                .boardSeparator {
+                    /* grid-area: 5 / 1 / 6 / -1; */
+                    /* grid-column: 1 / -1;
+                                grid-row: 5 / 6; */
+                    position: absolute;
+                    top: 50%;
+                    background-color: grey;
+                    width: 80%;
+                    height: .5px;
+                    transform: translateY(-50%);
+                }
+            }
+        }
+
+
+
+    }
+}

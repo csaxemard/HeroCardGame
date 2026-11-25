@@ -1,4 +1,4 @@
-import { useContext, type ReactNode } from "react"
+import { useContext, useEffect, type CSSProperties, type ReactNode } from "react"
 import Header from "@/Components/WebsiteUI/Header"
 import Footer from "@/Components/WebsiteUI/Footer"
 import { AppContext } from "@/AppContext";
@@ -29,10 +29,14 @@ export default function ClassicLayout({ headerIsHiddenByDefault = false, hideFoo
     if (!appContext) throw new Error("useContext must be used within an AppProvider");
     const { appState } = appContext;
 
+    // useEffect(() => {
+    // }, [appState.headerHeight])
 
-    
+
+
+
     return (
-        <div id="app" className={appState.currentTheme}>
+        <div id="App" className={appState.currentTheme} style={{ "--headerHeight": appState.headerHeight } as CSSProperties}>
             <Header headerIsHiddenByDefault={headerIsHiddenByDefault} />
             {children}
             {!hideFooter && <Footer />}

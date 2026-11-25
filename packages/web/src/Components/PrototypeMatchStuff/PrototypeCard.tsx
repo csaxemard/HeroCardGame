@@ -1,6 +1,6 @@
 import type { PrototypeCard_Type, PrototypeCardCategories_Type, PrototypeCardTypes_Type } from "./prototypeMatchStuffTypes"
 import "./PrototypeCard.css"
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 /**
  * ### PrototypeCard
@@ -9,13 +9,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
  * - Props :
  *     - `card: PrototypeCardType`
  *     - `showTechnicalMetadata?: boolean` : (default false) Affiche la référence de la carte et le copyright
- *     - `allowDescriptionOverflow?: boolean` : (default false) Affiche la référence de la carte et le copyright
+ *     - `canDescriptionOverflow?: boolean` : (default false) Affiche la référence de la carte et le copyright
+ *     - `noMaxHeight?: boolean` : (default false) Permet à la carte de dépasser le container (si on veut l'overflow par exemple)
+ *     - `explicitStarNb?: boolean` : (default false) Affiche clairement le nombre d'étoiles
  *
  * - Note : Les cardArtworks sont référencées apr l'id des cartes (Exemple : 1.jpg)
  */
 export default function PrototypeCard(
-    { card, canDescriptionOverflow = true, showTechnicalMetadata = false
-    }: { card: PrototypeCard_Type, canDescriptionOverflow?: boolean, showTechnicalMetadata?: boolean }
+    { card, canDescriptionOverflow = false, showTechnicalMetadata = false, noMaxHeight = false, explicitStarNb = false
+    }: { card: PrototypeCard_Type, canDescriptionOverflow?: boolean, showTechnicalMetadata?: boolean, noMaxHeight?: boolean, explicitStarNb?: boolean }
 ) {
     if (!card) {
         alert("Erreur : Tentative d'affichage d'une carte inexistante.\n[PrototypeCard.tsx]")
@@ -125,7 +127,7 @@ export default function PrototypeCard(
     const reusableElements: Record<string, React.JSX.Element> = {
         family: <span className="family">{card.family ? `/${card.family}` : ""}</span>,
         starsContainer: (
-            <div className="starsContainer">
+            <div className={"starsContainer" + (explicitStarNb ? " explicitStarNb" : "")} style={{ "--nbStars": `"${card.stars}"` } as CSSProperties}>
                 {[...Array(card.stars)].map((_, i) => (
                     <div key={i} className="star">
                         <img src="/cardDesignElements/star.png" alt="star" />
@@ -207,7 +209,7 @@ export default function PrototypeCard(
 
 
     return (
-        <div ref={prototypeCard_ref} className={`PrototypeCard ${card.category}`} style={{ ...cssVars }}>
+        <div ref={prototypeCard_ref} className={`PrototypeCard ${card.category}` + (noMaxHeight ? " noMaxHeight" : "")} style={{ ...cssVars }}>
             {(["artefact", "fighter", "field"] as PrototypeCardCategories_Type[]).includes(card.category) && <div className="innerBg">
                 {cardInnerLayout}
             </div>}
