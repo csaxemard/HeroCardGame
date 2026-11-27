@@ -1,21 +1,21 @@
-import type { Card_Type, CardCategories_Type, CardTypes_Type } from "@/types/cardGameElements"
+import type { Card_Type, CardCategories, CardTypes } from "@/types/cardGameElements"
 import "./Card.css"
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { cardCollections } from "@/Core/CardGameElements/cardCollections";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type JSX } from "react";
+import type { ZonesNames } from "@/types/match";
 
 
 
-interface CardProps_Type {
-    /** - `card: CardType` : La carte à afficher */ card: Card_Type,
-    /** - `canDescriptionOverflow?: boolean` : (default false) Affiche la référence de la carte et le copyright */
-    canDescriptionOverflow?: boolean,
-    /** - `showTechnicalMetadata?: boolean` : (default false) Affiche la référence de la carte et le copyright */
-    showTechnicalMetadata?: boolean,
-    /** - `noMaxHeight?: boolean` : (default false) Permet à la carte de dépasser le container
-     * - (Si on veut l'overflow par exemple, comme dans le design du cimetière) */
-    noMaxHeight?: boolean,
-    /** - `explicitStarNb?: boolean` : (default false) Affiche clairement le nombre d'étoiles */
-    explicitStarNb?: boolean,
+interface Props {
+    /** - La carte à afficher */ card: Card_Type,
+    /** - (default false) Permet de scroller la description pour afficher tout le texte */ canDescriptionOverflow?: boolean,
+    /** - (default false) Affiche la référence de la carte et le copyright */ showTechnicalMetadata?: boolean,
+    /** - (default false) Permet à la carte de dépasser le container
+     *    - (Si on veut l'overflow par exemple, comme dans le design du cimetière) */ noMaxHeight?: boolean,
+    /** - (default false) Affiche clairement le nombre d'étoiles sur la carte */ explicitStarNb?: boolean,
+    /** - Pour ajouter des CssVars par exemple */ style?: CSSProperties,
+    /** - Ajoute une légère rotation à la carte, pour plus de naturel */ randomRotate?: boolean,
+    /** - Permet de calculer le transform si la carte est dans un groupe de cartes dans sa zone */ cardIndexInZone?: number | undefined,
+    /** - Permet d'avoir un deisgn différent si la carte est dans deck ou cimetière par exemple */ zone?: string | undefined,
 }
 
 
@@ -23,30 +23,179 @@ interface CardProps_Type {
 /**
  * ### Card
  * - Affiche une carte du jeu, avec ses informations
+ * - Card prend toujours 100% height ou width. bien s'assurer que son parent a un width et height bien définis
  * - Note : Les images des cardArtworks sont référencées par l'id des cartes (Exemple : 1.jpg)
+ * - Classes from js :
+ *     - zone
+ *     - p1 ou p2
+ *     - zoneNames
+ *     - hasCard
+ *     - hasSeveralCard
+ *     - isFightingZoneType
+ *     - isGyZoneType
+ *     - isDeckZoneType
+ *     - exDeckZone
+ * - CssVars from js :
+ *     - cardIndexInZone
+ *     - randomRotate
  */
-export default function Card(
-    { card, canDescriptionOverflow = false, showTechnicalMetadata = false, noMaxHeight = false, explicitStarNb = false
-    }: CardProps_Type
-) {
-    if (!card) {
+export default function Card({
+    card,
+    canDescriptionOverflow = false,
+    showTechnicalMetadata = false,
+    noMaxHeight = false,
+    explicitStarNb = false,
+    style = {},
+    randomRotate = false,
+    cardIndexInZone = undefined,
+    zone = undefined,
+}: Props) {
+    function createCssVars(): CSSProperties {
+        let cssVars_arrays: [string, string][] = [];
+        cssVars_arrays.push(["--typeMainAccentColor", designElementsByTypes.mainAccentColors[card.type]])
+        if (monstresCategories.includes(card.category)) cssVars_arrays.push(
+            ["--outerBgColor", designElementsByTypes.outerBgColors[card.type]],
+        )
+        if ([...monstresCategories, "halfHero", "multiHero"].includes(card.category)) cssVars_arrays.push(
+            ["--innerBgColorGradientStart", designElementsByTypes.innerBgColorsGradientStart[card.type]],
+            ["--innerBgColorGradientEnd", designElementsByTypes.innerBgColorsGradientEnd[card.type]],
+        )
+        if (card.category == "hero") cssVars_arrays.push(
+            ["--outerBgColor", otherDesignElements.outerBgColorForHeroes],
+            ["--innerBgColor", otherDesignElements.innerBgColorForHeroes],
+            ["--typeSecondAccentColor", designElementsByTypes.SecondAccentColorsForHeroes[card.type]]
+        )
+        if (card.category == "darkHero") cssVars_arrays.push(
+            ["--outerBgColor", otherDesignElements.outerBgColorForDarkHeroes],
+            ["--innerBgColor", otherDesignElements.innerBgColorForDarkHeroes],
+            ["--typeSecondAccentColor", otherDesignElements.borderColorForDarkHeroes]
+        )
+        if (["halfHero"].includes(card.category)) cssVars_arrays.push(
+            ["--outerBgColor", designElementsByTypes.outerBgColorsForHalfHeroes[card.type]],
+            ["--typeSecondAccentColor", designElementsByTypes.SecondAccentColorsForHeroes[card.type]]
+        )
+        if (["multiHero"].includes(card.category)) cssVars_arrays.push(
+            ["--typeSecondAccentColor", designElementsByTypes.SecondAccentColorsForHeroes[card.type]]
+        )
+        cssVars_arrays.push(["--cardCurrentWidth", String(cardCurrentWidth) + "px"])
+        cssVars_arrays.push(["--cardCurrentWidthWithoutPx", String(cardCurrentWidth)])
+
+        return Object.fromEntries(cssVars_arrays);
+    }
+
+    function createCardInnerLayout(): JSX.Element {
+        const reusableElements: Record<string, React.JSX.Element> = {
+            family: <span className="family">{card.family ? `/${card.family}` : ""}</span>,
+            // family:
+            // <svg className="family">
+            //     <text x="2" y="10" textAnchor="start" dominantBaseline="middle">
+            //         {card.family ? `/${card.family}` : ""}
+            //     </text>
+            // </svg>,
+            starsContainer: (
+                <div className={"starsContainer" + (explicitStarNb ? " explicitStarNb" : "")} style={{ "--nbStars": `"${card.stars}"` } as CSSProperties}>
+                    {[...Array(card.stars)].map((_, i) => (
+                        <div key={i} className="star">
+                            <img src="/cardDesignElements/star.png" alt="star" />
+                        </div>
+                    ))}
+                </div>),
+            technicalMetadata: (
+                <div className="technicalMetadata">
+                    <span className="copyright">&copy; 2020 Gricha </span>
+                    <span className="cardReference">{card.collection}-FR{String(card.id).padStart(3, "0")}</span>
+                </div>),
+        }
+
+
+        return <>
+            <div className="topInfos">
+                <div className="nameContainer">
+                    <span ref={cardName_ref} className="name" style={{ "--cardNameXScale": cardNameXScale } as any}>
+                        {card.name}
+                    </span>
+                </div>
+                <div className="typeIcon charAsIcon">{designElementsByTypes.icons[card.type]}</div>
+                {["field", ...heroesCategories].includes(card.category) &&
+                    <div className="categoryIcon charAsIcon">{otherDesignElements.categoryIcons[card.category]}</div>
+                }
+                {heroesCategories.includes(card.category) && reusableElements.family}
+            </div>
+
+            <div className="imgArea">
+                <img className="artwork" src={`/cardArtworks/${card.id}.jpg`} alt="cardArtwork" />
+
+                {monstresCategories.includes(card.category) && reusableElements.starsContainer}
+
+                {heroesCategories.includes(card.category) && showTechnicalMetadata && reusableElements.technicalMetadata}
+            </div>
+
+            {monstresCategories.includes(card.category) && reusableElements.family}
+
+            {[...monstresCategories, "halfHero", "multiHero"].includes(card.category) && <div className="descriptionContainer">
+                <div className="description">
+                    {card.category == "fighter" && <div className="fighterInfos">
+                        <p className="fighterLabel">COMBATTANT</p>
+                        <div className="stats">
+                            <div className="statContainer atk">
+                                <span className="label">ATK</span>
+                                <span className="stat atk">{card.atk}</span>
+                            </div>
+                            <div className="statContainer def">
+                                <span className="stat def">{card.def}</span>
+                                <span className="label">DEF</span>
+                            </div>
+                        </div>
+                    </div>}
+
+                    <p className="effects" style={{ overflow: canDescriptionOverflow ? "auto" : "hidden" }}>{card.description}</p>
+                </div>
+            </div>}
+
+            {heroesCategories.includes(card.category) && <div className="statsAndStars">
+                {reusableElements.starsContainer}
+
+                <div className="stats">
+                    <div className="atk statContainer">
+                        <span className="label">ATK</span>
+                        <span className="stat atk">{card.atk}</span>
+                    </div>
+                    <div className="def statContainer">
+                        <span className="label">DEF</span>
+                        <span className="stat def">{card.def}</span>
+                    </div>
+                </div>
+            </div>}
+
+            {monstresCategories.includes(card.category) && showTechnicalMetadata && <div className="technicalMetadata">
+                <span className="cardReference">{[card.collection]}-FR{String(card.id).padStart(3, "0")}</span>
+                <span className="copyright">&copy; 2020 Gricha </span>
+            </div>}
+        </>
+    }
+
+
+
+    // Validation
+
+    if (card == undefined) {
         alert("Erreur : Tentative d'affichage d'une carte inexistante.\n[Card.tsx]")
         console.error(`Erreur : Tentative d'affichage d'une carte inexistante.\n[Card.tsx]\n\ncard :\n`, card)
-        return (<div className={"prototypeCard"} data-error>Pas de carte ici</div>)
+        return (<div className={"Card"} data-error>Erreur : Pas de carte ici</div>)
     };
 
 
 
     // Calcul dynamique de la taille de la carte, et de la taille du nom de la carte
 
-    const prototypeCard_ref = useRef<HTMLDivElement | null>(null)
-    const prototypeCardName_ref = useRef<HTMLSpanElement | null>(null)
+    const card_ref = useRef<HTMLDivElement | null>(null)
+    const cardName_ref = useRef<HTMLSpanElement | null>(null)
     const [cardCurrentWidth, set_cardCurrentWidth] = useState<number>(0) // Default 0 makes text invisible while correct cardCurrentWidth is not rendered
     const [cardNameXScale, set_cardNameXScale] = useState<number | undefined>(0)
 
     useEffect(() => {
-        // Au montage et à chaque fois que la height de div.prototypeCard change, update cardCurrentWidth
-        if (!prototypeCard_ref.current) return;
+        // Au montage et à chaque fois que la height de div.card change, update cardCurrentWidth
+        if (!card_ref.current) return;
 
         const observer = new ResizeObserver(entries => {
             for (const entry of entries) {
@@ -54,14 +203,14 @@ export default function Card(
             }
         })
 
-        observer.observe(prototypeCard_ref.current)
+        observer.observe(card_ref.current)
         return () => observer.disconnect()
     }, [card.id])
 
     useLayoutEffect(() => {
         // Au montage et à chaque fois que le nom de la carte change,
         // Calcule la taille du nom pour qu'il soit entièrement visible s'il est trop long
-        const el = prototypeCardName_ref.current;
+        const el = cardName_ref.current;
         const parent = el?.parentElement;
         if (!el || !parent) return;
 
@@ -75,10 +224,10 @@ export default function Card(
 
     // Construction dynamique des variables css qui concernent la carte
 
-    const monstresCategories: CardCategories_Type[] = ["artefact", "field", "fighter"]
-    const heroesCategories: CardCategories_Type[] = ["hero", "darkHero", "halfHero", "multiHero"]
+    const monstresCategories: CardCategories[] = ["artefact", "field", "fighter"]
+    const heroesCategories: CardCategories[] = ["hero", "darkHero", "halfHero", "multiHero"]
 
-    const designElementsByTypes: Record<string, Record<CardTypes_Type, string>> = {
+    const designElementsByTypes: Record<string, Record<CardTypes, string>> = {
         icons: { "water": "🌊", fire: "🔥", force: "⚔️", magic: "🌀", multicolored: "🌈", plant: "🌳", wind: "🪽" },
         mainAccentColors: { water: "#01356f", fire: "#880101", force: "#652b02", magic: "#430731", multicolored: "#74a9d0", plant: "#185501", wind: "#c66a00" },
         outerBgColors: { water: "#00162f", fire: "#5d1515", force: "#321000", magic: "#320d27", multicolored: "#644ba9", plant: "#0c2b01", wind: "#844800" },
@@ -99,131 +248,54 @@ export default function Card(
         outerBgColorForMultiHeroes: "#ccc",
     }
 
-    let cssVars_arrays: [string, string][] = [];
-    cssVars_arrays.push(["--typeMainAccentColor", designElementsByTypes.mainAccentColors[card.type]])
-    if (monstresCategories.includes(card.category)) cssVars_arrays.push(
-        ["--outerBgColor", designElementsByTypes.outerBgColors[card.type]],
-    )
-    if ([...monstresCategories, "halfHero", "multiHero"].includes(card.category)) cssVars_arrays.push(
-        ["--innerBgColorGradientStart", designElementsByTypes.innerBgColorsGradientStart[card.type]],
-        ["--innerBgColorGradientEnd", designElementsByTypes.innerBgColorsGradientEnd[card.type]],
-    )
-    if (card.category == "hero") cssVars_arrays.push(
-        ["--outerBgColor", otherDesignElements.outerBgColorForHeroes],
-        ["--innerBgColor", otherDesignElements.innerBgColorForHeroes],
-        ["--typeSecondAccentColor", designElementsByTypes.SecondAccentColorsForHeroes[card.type]]
-    )
-    if (card.category == "darkHero") cssVars_arrays.push(
-        ["--outerBgColor", otherDesignElements.outerBgColorForDarkHeroes],
-        ["--innerBgColor", otherDesignElements.innerBgColorForDarkHeroes],
-        ["--typeSecondAccentColor", otherDesignElements.borderColorForDarkHeroes]
-    )
-    if (["halfHero"].includes(card.category)) cssVars_arrays.push(
-        ["--outerBgColor", designElementsByTypes.outerBgColorsForHalfHeroes[card.type]],
-        ["--typeSecondAccentColor", designElementsByTypes.SecondAccentColorsForHeroes[card.type]]
-    )
-    if (["multiHero"].includes(card.category)) cssVars_arrays.push(
-        ["--typeSecondAccentColor", designElementsByTypes.SecondAccentColorsForHeroes[card.type]]
-    )
-    cssVars_arrays.push(["--cardCurrentWidth", String(cardCurrentWidth) + "px"])
-    cssVars_arrays.push(["--cardCurrentWidthWithoutPx", String(cardCurrentWidth)])
-    const cssVars = Object.fromEntries(cssVars_arrays);
+    const cssVars = createCssVars()
 
 
 
     // Construction du layout selon les catégories de cartes
 
-    const reusableElements: Record<string, React.JSX.Element> = {
-        family: <span className="family">{card.family ? `/${card.family}` : ""}</span>,
-        starsContainer: (
-            <div className={"starsContainer" + (explicitStarNb ? " explicitStarNb" : "")} style={{ "--nbStars": `"${card.stars}"` } as CSSProperties}>
-                {[...Array(card.stars)].map((_, i) => (
-                    <div key={i} className="star">
-                        <img src="/cardDesignElements/star.png" alt="star" />
-                    </div>
-                ))}
-            </div>),
-        technicalMetadata: (
-            <div className="technicalMetadata">
-                <span className="copyright">&copy; 2020 Gricha </span>
-                <span className="cardReference">{card.collection}-FR{String(card.id).padStart(3, "0")}</span>
-            </div>),
-    }
+    const cardInnerLayout = createCardInnerLayout();
 
-    const cardInnerLayout = <>
-        <div className="topInfos">
-            <div className="nameContainer">
-                <span ref={prototypeCardName_ref} className="name" style={{ "--cardNameXScale": cardNameXScale } as any}>
-                    {card.name}
-                </span>
-            </div>
-            <div className="typeIcon charAsIcon">{designElementsByTypes.icons[card.type]}</div>
-            {["field", ...heroesCategories].includes(card.category) &&
-                <div className="categoryIcon charAsIcon">{otherDesignElements.categoryIcons[card.category]}</div>
-            }
-            {heroesCategories.includes(card.category) && reusableElements.family}
-        </div>
 
-        <div className="imgArea">
-            <img className="artwork" src={`/cardArtworks/${card.id}.jpg`} alt="cardArtwork" />
 
-            {monstresCategories.includes(card.category) && reusableElements.starsContainer}
+    // randomRotate
 
-            {heroesCategories.includes(card.category) && showTechnicalMetadata && reusableElements.technicalMetadata}
-        </div>
+    const randomRotateMinMax = 5
+    const randomRotateStyle: CSSProperties = (
+        randomRotate
+            ? { "--randomRotate": Math.floor(Math.random() * (randomRotateMinMax - -randomRotateMinMax + 1)) + -randomRotateMinMax + "deg" } as CSSProperties
+            : {}
+    )
 
-        {monstresCategories.includes(card.category) && reusableElements.family}
 
-        {[...monstresCategories, "halfHero", "multiHero"].includes(card.category) && <div className="descriptionContainer">
-            <div className="description">
-                {card.category == "fighter" && <div className="fighterInfos">
-                    <p className="fighterLabel">COMBATTANT</p>
-                    <div className="stats">
-                        <div className="statContainer atk">
-                            <span className="label">ATK</span>
-                            <span className="stat atk">{card.atk}</span>
-                        </div>
-                        <div className="statContainer def">
-                            <span className="stat def">{card.def}</span>
-                            <span className="label">DEF</span>
-                        </div>
-                    </div>
-                </div>}
 
-                <p className="effects" style={{ overflow: canDescriptionOverflow ? "auto" : "hidden" }}>{card.description}</p>
-            </div>
-        </div>}
-
-        {heroesCategories.includes(card.category) && <div className="statsAndStars">
-            {reusableElements.starsContainer}
-
-            <div className="stats">
-                <div className="atk statContainer">
-                    <span className="label">ATK</span>
-                    <span className="stat atk">{card.atk}</span>
-                </div>
-                <div className="def statContainer">
-                    <span className="label">DEF</span>
-                    <span className="stat def">{card.def}</span>
-                </div>
-            </div>
-        </div>}
-
-        {monstresCategories.includes(card.category) && showTechnicalMetadata && <div className="technicalMetadata">
-            <span className="cardReference">{[card.collection]}-FR{String(card.id).padStart(3, "0")}</span>
-            <span className="copyright">&copy; 2020 Gricha </span>
-        </div>}
-    </>
+    // cardIndexInZone
+    let cardIndexInZoneStyle: CSSProperties = {};
+    if (cardIndexInZone !== undefined) cardIndexInZoneStyle = { "--cardIndexInZone": String(cardIndexInZone) } as CSSProperties
 
 
 
     return (
-        <div ref={prototypeCard_ref} className={`Card ${card.category}` + (noMaxHeight ? " noMaxHeight" : "")} style={{ ...cssVars }}>
-            {(["artefact", "fighter", "field"] as CardCategories_Type[]).includes(card.category) && <div className="innerBg">
+        <div
+            ref={card_ref}
+            className={(
+                `Card ${card.category}`
+                + (noMaxHeight ? " noMaxHeight" : "")
+                + (randomRotate ? " randomRotate" : "")
+                + (cardIndexInZone !== undefined ? " isInCardGroupInZone" : "")
+                + (zone !== undefined ? ` ${zone}` : "")
+            )}
+            style={{
+                ...style,
+                ...cssVars,
+                ...randomRotateStyle,
+                ...cardIndexInZoneStyle,
+            }}>
+            {(["artefact", "fighter", "field"] as CardCategories[]).includes(card.category) && <div className="innerBg">
                 {cardInnerLayout}
             </div>}
 
-            {(["hero", "darkHero", "halfHero", "multiHero"] as CardCategories_Type[]).includes(card.category) && <>
+            {(["hero", "darkHero", "halfHero", "multiHero"] as CardCategories[]).includes(card.category) && <>
                 {cardInnerLayout}
             </>}
         </div >

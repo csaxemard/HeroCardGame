@@ -1,7 +1,7 @@
 import ClassicLayout from "@/Layouts/ClassicLayout"
 // import Card from "../Components/GameElements/Card"
 // import Card from "@/old-unused/Card"
-import { useNavigate, useParams } from "react-router"
+import { useNavigate, useParams, useSearchParams } from "react-router"
 // import { allCards } from "@/old-unused/cards"
 import styled from "styled-components"
 import { useState } from "react"
@@ -10,7 +10,7 @@ import { cards } from "@/Core/CardGameElements/allCards"
 
 
 
-export default function CardViewer() {
+export default function DebugCatalog() {
     function validateParamCardId(cardId: string | undefined): { success: boolean, errorJSX?: React.ReactNode, cardId?: number } {
         if (cardId === null || cardId === undefined) return { success: false, errorJSX: <p>L'url ne contient pas d'identifiant de carte</p> }
         else if (isNaN(Number(cardId))) return { success: false, errorJSX: <p>L'identifiant de carte doit être un nombre</p> }
@@ -20,7 +20,7 @@ export default function CardViewer() {
 
     function changeViewedCard() {
         const newCardId = (document.querySelector(`#newCardId`) as HTMLInputElement).value
-        navigate(`/catalogue/${newCardId}`)
+        navigate(`/debug/catalog/${newCardId}`)
     }
 
 
@@ -33,11 +33,11 @@ export default function CardViewer() {
 
 
     // Concernant select newCard to show
-    // const cardListJSX = Object.entries(allCards).map(([cardId, card]) => (
-    //     <option key={card.name} value={cardId}>{card.name}</option>
-    // ));
+    const cardListJSX = Object.entries(cards).map(([cardId, card]) => (
+        <option key={card.name} value={cardId}>{card.name}</option>
+    ));
 
-    const [legacyOrJSX, set_legacyOrJSX] = useState("legacy")
+    const [legacyOrJSX, set_legacyOrJSX] = useState<"legacy" | "jsx">("jsx")
 
     function handleRadioChange(e: any) { set_legacyOrJSX(_ => e.target.value) }
 
@@ -45,12 +45,14 @@ export default function CardViewer() {
 
     return (
         <ClassicLayout>
-            <StyledMain className="CardViewer offsetTop centered">
+            <StyledMain className="DebugCatalog centered">
                 {(legacyOrJSX == "legacy") ? <>
                     {/* {cardIdValidation.success && <Card cardId={cardIdValidation.cardId!} imgResolution={1000} />} */}
                     {!cardIdValidation.success && cardIdValidation.errorJSX}
                 </> : <>
-                    {cardIdValidation.success && <Card card={cards[cardIdValidation.cardId!]} />}
+                    {cardIdValidation.success && <div className="cardContainer">
+                        <Card card={cards[cardIdValidation.cardId!]} />
+                    </div>}
                     {!cardIdValidation.success && cardIdValidation.errorJSX}
                 </>
                 }
@@ -60,7 +62,7 @@ export default function CardViewer() {
                         <span>Choisir une autre carte : </span>
                         <select name="newCardId" id="newCardId" value={`${cardIdValidation.cardId ?? ""}`} onChange={changeViewedCard}>
                             <option value="" disabled>--- Choisissez une carte ---</option>
-                            {/* {cardListJSX} */}
+                            {cardListJSX}
                         </select>
                     </div>
                     <div className="radios">
@@ -74,13 +76,13 @@ export default function CardViewer() {
 }
 
 const StyledMain = styled.main`
-    max-height: 70vh;
+    height: fit-content;
+    padding: 1%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    /* justify-content: center; */
     gap: 30px;
-    padding: 20px;
 
     @media (max-width: 1000px) {
         max-height: 85vh;
@@ -94,6 +96,11 @@ const StyledMain = styled.main`
         padding: 10px;
     }
 
+    .cardContainer {
+        height: 50%;
+        max-height: 50%;
+    }
+    
     select {
         text-align: center;
         padding: 8px 12px;

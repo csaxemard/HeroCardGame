@@ -17,6 +17,7 @@
 #App {
     --font: Verdana, Geneva, Tahoma, sans-serif;
     --transitionDefaults: background-color .5s, color .5s;
+    /* --transitionDefaults: background-color .5s, color .5s, height .5s, width .5s; */
     --linkNavFontSize: 19px;
     /* --headerHeight: 70px; */
     --fullHeightWithHeader: calc(100vh - var(--headerHeight));

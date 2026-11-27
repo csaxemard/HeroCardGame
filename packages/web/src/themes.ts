@@ -65,7 +65,7 @@ const themes = {
     // Si dark n'a pas de valeur, il prend la valeur de light comme fallback
 
     /* Bg, aplats */
-    bg: ["#fff", "#3e3e3e"],
+    bg: ["#eae3e1  ", "#3e3e3e"],
     bgTop1: ["#f0f0f0", "#505050"],
     bgTop2: ["#e0e0e0", "#606060"],
     bgTop3: ["#f0f0f0", "#707070"],

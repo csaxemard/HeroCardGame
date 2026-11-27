@@ -1,6 +1,6 @@
-import type { CardCollectionsAcronyms_Type } from "@/types/cardGameElements";
+import type { CardCollectionsAcronyms } from "@/types/cardGameElements";
 
-export const cardCollections: Record<CardCollectionsAcronyms_Type, string> = {
+export const cardCollections: Record<CardCollectionsAcronyms, string> = {
     LADL: "Les Armes de Légende",
     LAMA: "L'Art des Maîtres",
     SELI: "Le Secret des Limbes",

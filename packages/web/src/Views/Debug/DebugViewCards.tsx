@@ -1,13 +1,15 @@
 import { useLayoutEffect, useState } from "react";
 import ClassicLayout from "@/Layouts/ClassicLayout";
 import Card from "@/Components/CardGameElements/Card";
-import { cards } from "@/Core/CardGameElements/allCards";
 import type { Card_Type } from "@/types/cardGameElements";
+import { cards } from "@/Core/CardGameElements/allCards";
+import FaceDownCard from "@/Components/CardGameElements/FaceDownCard";
+import styled from "styled-components";
 
 
 
-interface Options_Type {
-    "viewMode": "oneByOne" | "allTypesAndCategories",
+interface Options {
+    "viewMode": "oneByOne" | "allTypesAndCategories" | "cardBacks",
     "cardId": number,
 }
 
@@ -70,7 +72,7 @@ export default function DebugViewCards() {
 
 
     // Options for this debug page
-    const [options, set_options] = useState<Options_Type>({
+    const [options, set_options] = useState<Options>({
         viewMode: "oneByOne",
         cardId: [1, 6, 8, 28, 30, 31, 36, 45, 72, 114, 124][Math.floor(Math.random() * 11)]
     })
@@ -78,6 +80,7 @@ export default function DebugViewCards() {
     // Change default rendered card (for oneByOne viewMode)
     useLayoutEffect(() => {
         // set_options(prev => ({ ...prev, cardId: 1 }))
+        set_options(prev => ({ ...prev, viewMode: "cardBacks" }))
     }, [])
 
     // Override default card artwork for test cards, (for allTypesAndCategories viewMode)
@@ -89,27 +92,57 @@ export default function DebugViewCards() {
         <ClassicLayout hideFooter={true}>
 
             <div className="changeNbCardsOnScreen" style={{ fontSize: "small", display: "flex", flexDirection: "column", gap: "10%", margin: "1% 1%" }}>
+                <label style={{ display: "flex", alignItems: "center", width: "stretch" }}>Afficher les cartes une par une : <input type="radio" name="viewMode" value="oneByOne" onChange={_ => set_options(prev => ({ ...prev, viewMode: "oneByOne" }))} checked={options.viewMode == "oneByOne"} /></label>
                 <label style={{ display: "flex", alignItems: "center", width: "stretch" }}>Afficher les cartes test, (tous les types de toutes les catégories) :<input type="radio" name="viewMode" value="allTypesAndCategories" onChange={_ => set_options(prev => ({ ...prev, viewMode: "allTypesAndCategories" }))} checked={options.viewMode == "allTypesAndCategories"} /></label>
-                <label style={{ display: "flex", alignItems: "center", width: "stretch" }}>Visionner les cartes une par une : <input type="radio" name="viewMode" value="oneByOne" onChange={_ => set_options(prev => ({ ...prev, viewMode: "oneByOne" }))} checked={options.viewMode == "oneByOne"} /></label>
+                <label style={{ display: "flex", alignItems: "center", width: "stretch" }}>Afficher les cartes face verso : <input type="radio" name="viewMode" value="cardBacks" onChange={_ => set_options(prev => ({ ...prev, viewMode: "cardBacks" }))} checked={options.viewMode == "cardBacks"} /></label>
             </div>
 
-            {options.viewMode == "oneByOne" ?
+            {options.viewMode == "oneByOne" &&
                 <main className="DebugViewCards centered fullHeight" style={{ width: "350px", height: "70%", maxHeight: "530px" }}>
                     <Card card={cards[options.cardId]} showTechnicalMetadata></Card>
                     <input type="number" value={options.cardId} onChange={e => set_options(prev => ({ ...prev, cardId: Number(e.target.value) }))} />
                 </main>
-                :
+            }
+            {options.viewMode == "allTypesAndCategories" &&
                 <main className="DebugViewCards centered fullHeight">
                     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-evenly", gap: "1%", columnGap: "1%" }}>
                         {Array.from({ length: (1049 - 1001) / 1 + 1 }, (_, index) => 1001 + index * 1).map((value, i) =>
                             // <div key={i} style={{ width: "80px" }}>
                             <div key={i} style={{ width: "110px", padding: "5px 0" }}>
-                                <Card key={i} card={{...myTestCards[value], id: testCardArtwork}} showTechnicalMetadata canDescriptionOverflow={false}></Card>
+                                <Card key={i} card={{ ...myTestCards[value], id: testCardArtwork }} showTechnicalMetadata canDescriptionOverflow={false}></Card>
                             </div>)
                         }
                     </div>
                 </main>
             }
+            {options.viewMode == "cardBacks" &&
+                <StyledMain className="DebugViewCards centered fullHeight cardBacks">
+                        <div>
+                            <FaceDownCard></FaceDownCard>
+                            <FaceDownCard isExtraDeck></FaceDownCard>
+                        </div>
+                </StyledMain>
+            }
         </ClassicLayout>
     )
-} 
+}
+
+
+const StyledMain = styled.main`
+    &.DebugViewCards {
+        &.cardBacks {
+            height: 70%;
+            width: 100%;
+            max-height: 70%;
+            > div {
+                height: 100%;
+                max-height: 100%;
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 4%;
+            }
+        }
+    }
+`

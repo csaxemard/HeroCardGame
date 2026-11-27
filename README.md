@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.9
+v0.3.10
 
 
 ## Concept
@@ -24,32 +24,60 @@ Plateformes cibles : Web et mobile
     - Decks
         - SheepSheep
             - Deck (30) :
-            - Combattants
-                - Petit mouton *3
-                - Mouton bouffi gris *3
-                - Dragon de la Lumière *3
-            - Artefacts
-                - (Mouton nuage *3)
-                - Mouton légendaire *3
-                - MoutMouton *3
-                - Gardienne des moutons *3
-                - Mouton des montagnes *3
-                - Mini ange céleste *1
-                - Elixir de résurrection *3
-                - Sad robot *1
-                - Sacrifiez vos rêves *1
-            - Terrain
-                - Alliance des royaumes SheepSheep *3
+            - 31 Petit mouton *3
+            - 33 Mouton bouffi gris *3
+            - 16 Dragon de la Lumière *3
+            - (Mouton nuage *3)
+            - 2 Mouton légendaire *3
+            - 32 MoutMouton *3
+            - 111 Gardienne des moutons *3
+            - 243 Mouton des montagnes *3
+            - 17 Mini ange céleste *1
+            - 83 Elixir de résurrection *3
+            - 10 Sad robot *1
+            - 161 Sacrifiez vos rêves *1
+            - 146 Alliance des royaumes SheepSheep *3
             
-            - Extradeck (6) :
-            - Loukine IV, Roi Mouton Doré *3 (héros)
-            - Grichoune VI, Roi Mouton Noir de la Nuit *1 (dark)
-            - Crikinou V, Roi Mouton Arc-en-Ciel *1 (multi)
-            - Dounietchka VII, Reine Moutonne des Rêves *1 (half)
+            - Extradeck (12) :
+            - 34 Loukine IV, Roi Mouton Doré *3 (héros)
+            - 82 Grichoune VI, Roi Mouton Noir de la Nuit *3 (dark)
+            - 126 Crikinou V, Roi Mouton Arc-en-Ciel *3 (multi)
+            - 264 Dounietchka VII, Reine Moutonne des Rêves *3 (half)
         - GigaBeast
+            - Deck (30) :
+            - 171 Berceau des Giga Beast *3
+            - 38 Chat Géant des Prairies * 2
+            - 165 Chiot Géant des Montagnes * 2
+            - 168 Lapin Géant des Forêts * 2
+            - 170 Cheval Géant des Nuages * 1
+            - 172 Sur les Traces des Giga Beast * 3
+            - 433 Rainbowpath Giga Beast * 2
+            - 431 Wake Up Giga Beast *3
+            - 432 Playtime Giga Beast *2
+            - 434 Daycare Giga Beast *3
+            - 83 Élixir de Résurrection *2
+            - 17 Mini Ange Celeste *1
+            - 16 Dragon de la Lumière *3
+
+            - exDeck (11) :
+            - 169 Ours, Bête Colossale des Cascades * 3 (héro)
+            - 500 Gabbinella, Sorcière de l'Académie de Magie * 3 (dark)
+            - 175 Panda, Bête Titanesque des Mondes * 1 (multi)
+            - 127 Anatheos, Dragon Prismatique Arc-en-Ciel * 1 (multi)
+            - 173 Hamster, Bête Gigantesque des Champs * 3 (half)
+        p1: {
+            name: "Christian",
+            deck: [31, 31, 31, 33, 33, 33, 16, 16, 16, 2, 2, 2, 32, 32, 32, 111, 111, 111, 243, 243, 243, 17, 83, 83, 83, 10, 161, 146, 146, 146,],
+            exDeck: [34, 34, 34, 82, 82, 82, 126, 126, 126, 264, 264, 264,]
+        },
+        p2: {
+            name: "SadRobot2026",
+            deck: [171, 171, 171, 38, 38, 165, 165, 168, 168, 170, 172, 172, 172, 433, 433, 431, 431, 431, 432, 432, 434, 434, 434, 83, 83, 17, 16, 16, 16,],
+            exDeck: [169, 169, 169, 500, 500, 500, 175, 127, 173, 173, 173,]
+        },
     - Ajouter l'option masquer le header ✓, Faire un composant DebugPrototypeMatch ✓, PrototypeMatch ✓
     - PrototypeMatch faire une box qui se resize en gardant le même format en fonction de la window's size ✓
-    - Board, continuer d'ajouter les éléments de match (mains, construire jsx du board en fonction de l'état du jeu dans futur PrototypeMatchManager)
+    - Board, continuer d'ajouter les éléments de match (mains, construire jsx du board en fonction de l'état du jeu dans futur PrototypeMatchManager, copier l'UI de dueling book (bouton Quitter le match, log à droite, profils, carte en haut à gauche qui s'affiche au Rclick d'une carte))
     - Ecrire les effets des cartes des decks
 
     - Le match
@@ -98,7 +126,7 @@ Plateformes cibles : Web et mobile
         - Ensuite on aura le début de partie. Nourrir le deck avec 30 random cards de type non hero ou darkhero.
         - ensuite regarder les règles pour savoir c’est quoi la première étape de la partie. Je suppose qu’il faut choisir un héro à mettre en premier ?
         - d’ailleurs on a combien de lp ? Il me semble qu’il n’y a pas de LP et que c’est seulement quand l’adv n’a plus de héro qu’on a gagné
-    - (idée) ce serait tellement stylé d’avoir une version portable pour que gricha et louka puissent faire des batailles en ligne, des decks etc
+    - ce serait tellement stylé d’avoir une version mobile pour que gricha et louka puissent faire des batailles en ligne, des decks etc
     - Ensuite il faudra regarder les règles pour voir la suite du déroulement de la partie après la pose du héro, chaque joueur pioche des cartes ? Combien ? Il faudra que je représente la main aussi, que j’aie un moyen de l’afficher
     - Je vais peut-être enlever la perspective parce qu’elle est un peu galère, ah j’ai pas essayé de la mettre en absolute aussi on verra. Ce qui serait bien ce serait de ne pas avoir une perspective mais une grid controllée, avec des vraies diagonales. Mais bon ça c’est de la déco ce sera pour après. 
     - maintenant que les joueurs ont pioché il faut faire la phase 0 où on pose chacun ses cartes face verso. Et ensuite il faut décider qui va commencer en premier.
@@ -106,6 +134,7 @@ Plateformes cibles : Web et mobile
     - Coder chaque carte une par une
     - Faire en sorte qu’on puisse faire une partie en temps réel entre deux ordis
     - Ajouter un chat, faire qu'un joueur puisse écrire des messages dans le InfosBox, ou ajouter des émotes
+    - Utiliser zustand au lieu de mon système d'observer qui exécute des re-renders (c'est une bibliothèque qui fait exactement ça en arrière-plan mais qui le masque avec du sucre syntaxique)
 - Autres parties du site
     - Faire un catalogue de cartes
         - Nécessite la bdd

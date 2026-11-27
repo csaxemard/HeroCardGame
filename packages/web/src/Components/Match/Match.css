@@ -3,25 +3,69 @@
     justify-content: center;
 
     .adaptiveArea {
+        /* Calcul dynamique des tailles en fonction de la largeur de adaptiveArea :
+            100 cqw = 100% du container width
+            1 cqw = adaptiveAreaFullscreenWidth / 100 = 16.3 px
+            adaptiveAreaFullscreenWidth = 1626.03 (height 946.51)
+            Formule : DesiredPx = DesiredPx / 1cqwInFullscreenInPx = X cqw
+            Eg : 16 px = 16 / 16.3 = 0.98 cqw
+            Donc : --adaptive16pxInCqw: calc(16 / 16.3 * 1cqw);
+            Usage: font-size: var(--adaptive16pxInCqw);
+        */
+        /* --adaptive1_5pxInCqw: calc(12 / 16.3 * 1cqw); */
+        --adaptive1_5pxInCqw: min(calc(1.5 / 16.3 * 1cqw), calc(1.5 / 9.46 * 1cqh));
+        --adaptive12pxInCqw: min(calc(12 / 16.3 * 1cqw), calc(12 / 9.46 * 1cqh));
+        --adaptive16pxInCqw: min(calc(16 / 16.3 * 1cqw), calc(16 / 9.46 * 1cqh));
+        --adaptive40pxInCqw: min(calc(40 / 16.3 * 1cqw), calc(40 / 9.46 * 1cqh));
+
         width: 100vw;
         height: calc(100vh - var(--headerHeight));
         max-width: 100vw;
         max-height: calc(100vh - var(--headerHeight));
 
+        padding: .5%;
+        display: grid;
+        grid-template-columns: 20% 60% 20%;
+        grid-template-rows: 100%;
+        /* overflow: hidden; */
+
+        .side {
+            height: 100%;
+            max-height: 100%;
+            border: 1px solid white;
+
+            .cardPreview {
+                aspect-ratio: 5/7;
+                width: 100%;
+                max-height: 100%;
+            }
+        }
+
         .boardContainer {
+            aspect-ratio: 29.5 / 1;
             height: 100%;
             width: 100%;
             max-height: 100%;
             max-width: 100%;
 
-            /* display: grid;
-            grid-template-columns: 20% 62% 18%; */
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            border: 1px solid white;
 
-            .leftist {
-                height: 300px;
+            /* display: flex; */
+            display: grid;
+            grid-template-columns: 100%;
+            grid-template-rows: 10% 80% 10%;
+            align-items: center;
+            justify-content: center;
+            justify-items: center;
+
+            .hand {
+                height: 100%;
+                width: 100%;
+                overflow-y: hidden;
+                overflow-x: auto;
+                display: flex;
+                align-items: center;
+                justify-content: center;
                 border: 1px solid white;
             }
 
@@ -40,14 +84,14 @@
                 */
 
                 position: relative;
-                /* aspect-ratio: 15114 / 10000; */
                 aspect-ratio: 38 / 29.5;
+                /* width: 100%; */
                 max-height: 100%;
                 max-width: 100%;
 
                 transition: var(--transitionDefaults), transform 1s ease-out, opacity 1s;
                 padding: 1%;
-                /* background-color: pink; */
+                font-size: var(--adaptive16pxInCqw);
 
                 display: grid;
                 grid-template-rows: repeat(8, 1fr);
@@ -56,6 +100,7 @@
                 row-gap: calc(100% / 59);
                 justify-items: center;
                 justify-content: center;
+                border: 1px solid white;
 
                 &.transitionPerspective-start {
                     transform: perspective(500px) translate3d(0, 0, 0) rotateX(80deg) !important;
@@ -69,10 +114,9 @@
 
                 .zone {
                     position: relative;
+                    width: 100%;
                     max-width: 100%;
                     max-height: 100%;
-
-                    word-break: break-all;
 
                     display: flex;
                     align-items: center;
@@ -121,90 +165,136 @@
                             --gridColStart: 1;
                         }
 
-                        &.extraDeck {
+                        &.exDeck {
                             --gridRowStart: 1;
                             --gridColStart: 7;
                         }
 
-                        &.graveyard {
+                        &.gy {
                             --gridRowStart: 3;
                             --gridColStart: 1;
                         }
 
-                        &.banished {
+                        &.ban {
                             --gridRowStart: 4;
                             --gridColStart: 1;
                         }
 
-                        &.extraGraveyard {
+                        &.exGy {
                             --gridRowStart: 3;
                             --gridColStart: 7;
                         }
 
-                        &:not(.graveyard), &:not(.banished) {
+                        &:not(.gy), &:not(.ban) {
                             grid-row-end: span 2;
                             aspect-ratio: 5/7;
                         }
 
-                        &.graveyard, &.banished {
+                        &.gy, &.ban {
                             grid-row-end: span 1;
                             aspect-ratio: 5/3.25;
                         }
 
-                        &.opponent {
+                        &.p2 {
                             grid-row-start: var(--gridRowStart);
                             grid-column-start: var(--gridColStart);
 
                         }
 
-                        &.player {
+                        &.p1 {
                             grid-row-start: calc(8 - var(--gridRowStart));
                             grid-column-start: calc(8 - var(--gridColStart));
 
-                            &.graveyard {
-                                grid-row-start: 5;
+                            &.gy {
+                                grid-row-start: 6;
                             }
 
-                            &.banished {
-                                grid-row-start: 6;
+                            &.ban {
+                                grid-row-start: 5;
                             }
                         }
                     }
 
 
 
-                    &.player {
+                    &.p1 {
                         border-color: cornflowerblue;
                     }
 
-                    &.opponent {
+                    &.p2 {
                         border-color: darksalmon;
                         rotate: 180deg;
                     }
 
-                    &.hasNoContent {
+                    &.hasNoCard {
                         padding: 5%;
-                        border-radius: 12px;
+                        border-radius: var(--adaptive12pxInCqw);
+                        border-width: var(--adaptive1_5pxInCqw);
                         border-width: 1.5px;
                         border-style: dashed;
                         user-select: none;
+                        text-align: center;
                     }
 
-                    &.graveyard, &.banished {
-                        overflow: hidden;
-                        align-items: start;
-                        /* filter: brightness(.5); */
+                    &.hasCard {
+                        &.gy, &.ban {
+                            overflow: hidden;
+                            align-items: start;
+                            filter: brightness(.5);
+                        }
                     }
-                }
 
-                .zone .card {
-                    position: absolute;
-                    /* rotate: 1deg; */
-                    height: 95%;
-                    width: 95%;
-                    /* background-color: #2B2B2B; */
-                    border-radius: 2px;
-                    object-fit: contain;
+                    &.hasSeveralCards {
+                        position: relative;
+
+                        &:hover:before {opacity: 1;}
+                        
+                        &::before {
+                            content: var(--nbCardsText);
+                            --nbCardsClamped: min(var(--nbCards), 10);
+                            opacity: 0;
+                            transition: opacity .2s;
+                            z-index: 100;
+                            position: absolute;
+                            aspect-ratio: 1/1;
+                            width: 30%;
+
+                            border-radius: 100%;
+
+                            background-color: #fff9;
+                            color: var(--textOpposite);
+                            font-size: var(--adaptive16pxInCqw);
+                            font-weight: bold;
+                            translate: 0 calc(-1 * var(--adaptive40pxInCqw));
+
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+
+
+                            pointer-events: none;
+                        }
+
+                        &.p2:before {
+                            rotate: 180deg
+                        }
+
+                        &.deck.p1:before {
+                            /* transform: translate(calc(var(--nbCardsClamped) * var(--adaptive1_5pxInCqw)), calc(var(--nbCardsClamped) * var(--adaptive1_5pxInCqw))); */
+                        }
+
+                        &.deck.p2:before {
+                            /* transform: translate(calc(var(--nbCardsClamped) * -1 * var(--adaptive1_5pxInCqw)), calc(var(--nbCardsClamped) * -1 * var(--adaptive1_5pxInCqw))); */
+                        }
+
+                        &.exDeck.p1:before {
+                            /* transform: translate(calc(var(--nbCardsClamped) * -1 * var(--adaptive1_5pxInCqw)), calc(var(--nbCardsClamped) * var(--adaptive1_5pxInCqw))); */
+                        }
+
+                        &.exDeck.p2:before {
+                            /* transform: translate(calc(var(--nbCardsClamped) * var(--adaptive1_5pxInCqw)), calc(var(--nbCardsClamped) * -1 * var(--adaptive1_5pxInCqw))); */
+                        }
+                    }
                 }
 
                 .boardSeparator {

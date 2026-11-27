@@ -48,21 +48,86 @@
     --bordersWidth: calc(var(--cardCurrentWidth) / 87.5);
     --starsColor: #991604;
 
+    --transitionDefaults: none;
+
+    --transformOptions: none;
+
 
 
     position: relative;
     aspect-ratio: 5 / 7;
-    /* height: 100%; */
+    height: 100%;
     max-height: 100%;
     overflow: hidden;
+    transform: var(--transformOptions);
 
     border-radius: var(--adaptive10_8px);
 
 
 
+    &.FaceDownCard {
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+
+        img {
+            aspect-ratio: 5 / 7;
+            max-width: 100%;
+            max-height: 100%;
+            height: 100%;
+            object-fit: contain;
+
+        }
+    }
+
+
+
+    /* Style depending on board zone and zonetype and if there are other cards in the zone */
+
+    &.deckZone, &.exDeckZone {
+        box-shadow: 0 0 var(--adaptive5px) var(--adaptive1px) #000;
+    }
+
+    &.isInCardGroupInZone {
+        position: absolute;
+
+        &.deckZone, &.exDeckZone {
+            &:nth-child(n) {
+                box-shadow: none;
+                z-index: calc(var(--cardIndexInZone) * -1);
+            }
+
+            &:nth-child(-n+7) {
+                box-shadow: 0 0 var(--adaptive5px) var(--adaptive1px) #000;
+                z-index: var(--cardIndexInZone);
+            }
+        }
+
+        &.deckZone {
+            /* --transformOptions: translate(calc(var(--adaptive5px) * var(--cardIndexInZone) * 1), calc(var(--adaptive5px) * var(--cardIndexInZone) * 1)); */
+        }
+
+        &.exDeckZone {
+            /* --transformOptions: translate(calc(var(--adaptive5px) * var(--cardIndexInZone) * -1), calc(var(--adaptive5px) * var(--cardIndexInZone) * 1)); */
+        }
+    }
+
+
+
+    /* Other design options */
+
+    &.randomRotate {
+        &:nth-child(-n+7) {
+            transform-origin: center;
+            rotate: var(--randomRotate);
+        }
+
+    }
+
     &.noMaxHeight {
         max-height: none;
     }
+
 
 
     /* All categories  */
@@ -141,7 +206,9 @@
             font-size: var(--adaptive14px);
 
             color: black;
-            text-shadow: 0 0 var(--adaptive3px) #fff;
+            text-shadow: 0 0 var(--adaptive5px) #fff;
+            /* box-shadow: inset 0 0 200px #fff9, 0 0 5px 1px #fff; */
+            /* background-image: radial-gradient(closest-side, #fff9 50%, #0000 100%); */
         }
 
         .categoryIcon {
@@ -216,7 +283,7 @@
             &.explicitStarNb {
                 .star:first-child::before {
                     content: var(--nbStars);
-                    
+
                     background-color: white;
                     border: var(--adaptive2px) solid var(--starsColor);
                     font-size: var(--adaptive19px);
@@ -263,7 +330,8 @@
     &.artefact,
     &.field,
     &.fighter {
-        padding: 4.6%;
+        /* padding: 4.6%; */
+        padding: var(--adaptive20_1px);
         background-color: var(--outerBgColor, #555);
 
         .innerBg {
@@ -376,7 +444,9 @@
 
         .family {
             width: 92%;
-            justify-self: center;
+            margin-left: 6%;
+            height: 100%;
+            justify-self: start;
             align-self: end;
         }
 

@@ -93,7 +93,7 @@ export default function Header({ headerIsHiddenByDefault = false }) {
             <header className={"" + (headerIsHidden ? " headerIsHidden" : "")}>
                 <Link to="/" className="appLogoLink">Hero Card Game</Link>
 
-                {/*<button 
+                {/* <button 
                     className={`hamburgerMenu ${mobileMenuOpen ? 'open' : ''}`}
                     onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                     type="button"
@@ -112,14 +112,14 @@ export default function Header({ headerIsHiddenByDefault = false }) {
                     </button>
 
                     <div className="navDrawer-container" onMouseLeave={closeDrawer} onMouseEnter={openDrawer}>
-                        <NavLink to={"/debug/prototype-match"} className="navDrawerHandle navLink">
-                            <span className="category">Debug (Prototype match)</span>
+                        <NavLink to={"/debug/match"} className="navDrawerHandle navLink">
+                            <span className="category">Debug (Match)</span>
                             <span className="charAsIcon dropdownIcon"> ▿</span>
                         </NavLink>
                         <ul className={`navDrawer hidden`}>
-                            <NavLink to={"/debug/prototype-match"} className="navLink navDrawerItem">Prototype match</NavLink>
+                            <NavLink to={"/debug/match"} className="navLink navDrawerItem">Match</NavLink>
                             <NavLink to={"/debug/view-cards"} className="navLink navDrawerItem">View cards</NavLink>
-                            <NavLink to={"/debug/catalog"} className="navLink navDrawerItem">Catalogue</NavLink>
+                            <NavLink to={"/debug/catalog/45"} className="navLink navDrawerItem">Catalogue</NavLink>
                         </ul>
                     </div>
                     {/* <NavLink to={"/catalogue/1"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Catalogue</NavLink> */}
