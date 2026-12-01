@@ -294,6 +294,10 @@
                         &.exDeck.p2:before {
                             /* transform: translate(calc(var(--nbCardsClamped) * var(--adaptive1_5pxInCqw)), calc(var(--nbCardsClamped) * -1 * var(--adaptive1_5pxInCqw))); */
                         }
+
+                        & > .cardContainer {
+                            position: absolute;
+                        }
                     }
                 }
 

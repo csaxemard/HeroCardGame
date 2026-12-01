@@ -1,7 +1,7 @@
 import ClassicLayout from "@/Layouts/ClassicLayout"
 // import Card from "../Components/GameElements/Card"
 // import Card from "@/old-unused/Card"
-import { useNavigate, useParams, useSearchParams } from "react-router"
+import { useNavigate, useParams } from "react-router"
 // import { allCards } from "@/old-unused/cards"
 import styled from "styled-components"
 import { useState } from "react"

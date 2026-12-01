@@ -30,8 +30,7 @@ lerna-debug.log*
 *.local
 *.lnk
 
-packages/web/public/cards*/
-packages/web/public/cardArtworks*
+packages/web/public/images/*
 z-resources/ClaudeCardGameExample/
 z-resources/TestWebMobile/
 z-resources/heroCards*
@@ -40,4 +39,3 @@ z-resources/heroCardDesignElements/
 z-resources/heroCards-artworks*
 z-resources/*.url
 vercelDist/
-packages/web/public/cardBacks/

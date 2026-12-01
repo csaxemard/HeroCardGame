@@ -5,4 +5,5 @@ export default class Utils {
             .split("/").at(-1)
             ?.split("?")[0] || ""
     )
+    static generateUUID = (): string => (crypto.randomUUID())
 }

@@ -1,6 +1,6 @@
-import type { Card_Type } from "@/types/cardGameElements";
+// import type { Card_Type } from "@/types/cardGameElements";
 import type { SuccessResultsStandard } from "@/types/globalApp";
-import type { HalfBoardZonesConfig, PlayerData, Players } from "@/types/match";
+import type { CardInstance, HalfBoardZonesConfig, PlayerData, Players } from "@/types/match";
 import Utils from "@/utils";
 import { cards } from "../CardGameElements/allCards";
 
@@ -90,12 +90,12 @@ class MatchManager {
     // private _duelUuid: string;
     // private _matchLog = [];
     // matchPhase decidingFirstPlayer vars :
-    private _firstPlayerDecider: Players | undefined = undefined;
-    private _firstPlayer: Players | undefined = undefined;
+    // private _firstPlayerDecider: Players | undefined = undefined;
+    // private _firstPlayer: Players | undefined = undefined;
     // matchPhase duel vars :
-    private _currentPlayer: Players | undefined = undefined;
-    private _turnNb: number | undefined = undefined;
-    private _turnPhase: "standby" | "draw" | "flip" | "battle" | "shift" | undefined = undefined;
+    // private _currentPlayer: Players | undefined = undefined;
+    // private _turnNb: number | undefined = undefined;
+    // private _turnPhase: "standby" | "draw" | "flip" | "battle" | "shift" | undefined = undefined;
     private _boardComposition: Record<Players, HalfBoardZonesConfig>;
     // matchPhase end vars
     private _winner: Players | undefined = undefined;
@@ -107,10 +107,10 @@ class MatchManager {
     public get matchPhase(): "init" | "decidingFirstPlayer" | "duel" | "end" { return this._matchPhase }
     public get boardComposition(): Record<Players, HalfBoardZonesConfig> { return this._boardComposition; }
     public get winner(): Players | undefined { return this._winner }
-    private set error_emits(value: string | undefined) {
-        this.logAnEmit("error", this.error, value);
-        this._error = value; this.emit();
-    }
+    // private set error_emits(value: string | undefined) {
+    //     this.logAnEmit("error", this.error, value);
+    //     this._error = value; this.emit();
+    // }
     private set matchPhase_emits(value: "init" | "decidingFirstPlayer" | "duel" | "end") {
         this.logAnEmit("matchPhase", this.matchPhase, value);
         this._matchPhase = value; this.emit();
@@ -141,12 +141,12 @@ class MatchManager {
                 archerL: { readableName: "Archer", content: [] },
                 archerR: { readableName: "Archer", content: [] },
                 field: { readableName: "Terrain", content: [] },
-                deck: { readableName: "Deck", nbCards: 0, isExtraDeck: false},
-                exDeck: { readableName: "Extra Deck", nbCards: 0, isExtraDeck: true},
+                deck: { readableName: "Deck", content: [] },
+                exDeck: { readableName: "Extra Deck", content: [] },
                 gy: { readableName: "Cimetière", content: [] },
                 exGy: { readableName: "Extra Cimetière", content: [] },
                 ban: { readableName: "Bannie", content: [] },
-                hand: { readableName: "Main", isP2Hand: (player == "p2"), nbCards: (player == "p2" ? 0 : undefined), content: (player == "p1" ? [] : undefined) }
+                hand: { readableName: "Main", content: [] }
             }
         }
     }
@@ -209,6 +209,15 @@ class MatchManager {
             let startingBoard = {} as Record<Players, HalfBoardZonesConfig>;
             for (const player of Object.keys(this._playersData) as Players[]) {
                 const playerData = this._playersData[player];
+
+                // Crée des cardInstances avec les ids du deck, leur donne une uuid et tout
+                const deck: CardInstance[] = playerData.deck.map((id => (
+                    { uuid: Utils.generateUUID(), card: cards[id], isFaceDown: true }
+                )));
+                const exDeck: CardInstance[] = playerData.exDeck.map((id => (
+                    { uuid: Utils.generateUUID(), card: cards[id], isFaceDown: true }
+                )));
+
                 startingBoard[player] = {
                     hero: { readableName: "Héros", content: [] },
                     swordL: { readableName: "Épée", content: [] },
@@ -217,12 +226,12 @@ class MatchManager {
                     archerL: { readableName: "Archer", content: [] },
                     archerR: { readableName: "Archer", content: [] },
                     field: { readableName: "Terrain", content: [] },
-                    deck: { readableName: "Deck", nbCards: playerData.deck.length, isExtraDeck: false},
-                    exDeck: { readableName: "Extra Deck", nbCards: playerData.exDeck.length, isExtraDeck: true},
+                    deck: { readableName: "Deck", content: deck },
+                    exDeck: { readableName: "Extra Deck", content: exDeck },
                     gy: { readableName: "Cimetière", content: [] },
                     exGy: { readableName: "Extra Cimetière", content: [] },
                     ban: { readableName: 'Bannie', content: [] },
-                    hand: { readableName: "Main", isP2Hand: (player == "p2"), nbCards: (player == "p2" ? 0 : undefined), content: (player == "p1" ? [] : undefined) }
+                    hand: { readableName: "Main", content: [] }
                 }
             }
             return startingBoard
@@ -234,7 +243,6 @@ class MatchManager {
         if (this._matchPhase != "init") return { success: false, error: `Erreur [${import.meta.url.split("/").at(-1)}]: ${ERROR_MSGS.wrongInitGameCall}` };
         const result = validatePlayersData()
         if (!result.success) { console.error(result.error); return result }
-
 
 
 

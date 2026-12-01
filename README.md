@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.10
+v0.3.11
 
 
 ## Concept
@@ -16,6 +16,10 @@ Plateformes cibles : Web et mobile
 
 ### Actuelles
 - 🔹 (PrototypeMatch)
+    - Corriger Match avec la refactrorisation / simplification de Card
+
+    - Il faut que j'arrête de faire du refactoring. Tout n'a pas besoin d'être parfait avant de passer à l'étape suivante. Si ça pose problème plus tard je changerai, mais je laisse le choix simple pour l'instant.
+    - Il faut que j'arrête de le voir comme un jeu multijoueur, il faut que j e le voie comme un jeu solo et je ferai les ajustements après.
     - Ok, j'ai fait les designs de cartes.
     - Maintenant la prochaine étape c'est de faire un match
 
@@ -212,6 +216,10 @@ git push && git push --tags
 - Front end : React
 - Typescript
 
+### Publication
+- Pour l'instant le site est publié sur cloudflare, avec l'url [herocardgame-dist-static.pages.dev](https://herocardgame-dist-static.pages.dev/)
+- La démarche est en cours pour qu'il soit publié sous [herocardgame.fr.eu.org](https://herocardgame.fr.eu.org/)
+
 <details>
 <summary><h3 style="display: inline-block; width: 90%;">Structure du projet</h3></summary>
 
@@ -227,6 +235,8 @@ HeroCardGame/
             src/
     shared/      // Eléments partagés entre workspaces
 ```
+
+
 </details>
 
 

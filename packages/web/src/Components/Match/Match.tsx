@@ -1,12 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type JSX } from "react";
-import ModalCardFullscreen from "./ModalCardFullscreen";
+import { useMemo, useSyncExternalStore, type CSSProperties, type JSX } from "react";
+import type { HalfBoardZonesConfig, PlayerData, Players, ZonesNames, ZoneConfig, CardInstance } from "@/types/match";
 import "./Match.css"
 import MatchManager from "@/Core/Match/matchManager";
-import type { FightingZoneConfig, DeckZoneConfig, GyZoneConfig, HalfBoardZonesConfig, HandZoneConfig, PlayerData, Players, ZonesNames, ZonesReadableNames, ZoneConfig } from "@/types/match";
-import Card from "../CardGameElements/Card";
+import Card, { type CardProps } from "../CardGameElements/Card";
 import { cards } from "@/Core/CardGameElements/allCards";
-import { div } from "motion/react-client";
-import FaceDownCard from "../CardGameElements/FaceDownCard";
 
 
 
@@ -17,140 +14,81 @@ export default function Match() {
     // function hideModalCardFullscreen() { set_modalCardFullscreen({ isOpen: false, cardId: -1 }) }
 
     function createBoardContainerJSX(): JSX.Element {
+        function createCardContainerJSX(
+            cardInstance: CardInstance,
+            /** - Les props à passer au composant Card */ cardProps: Omit<CardProps, "card">,
+            /** - (default false) */ needKey?: boolean
+        ): JSX.Element {
+            needKey = needKey == undefined ? false : needKey
+
+            return (
+                <div className="cardContainer" key={needKey ? cardInstance.uuid : undefined}>
+                    <Card card={cardInstance.card} {...cardProps}></Card>
+                </div>
+            )
+        }
+
         function createCardsHandJSX(player: Players): JSX.Element | JSX.Element[] {
-            if (player == "p2") {
-                const nbCardsHandP2 = matchManager.boardComposition.p2.hand.nbCards;
-                return (
-                    (nbCardsHandP2 == undefined || nbCardsHandP2 == 0)
-                        ? <></>
-                        : [...Array(nbCardsHandP2)].map((_, i) => <FaceDownCard key={i}></FaceDownCard>)
-                );
-            } else {
-                const cardsHandP1 = matchManager.boardComposition.p1.hand.content;
-                return (
-                    (cardsHandP1 == undefined || cardsHandP1.length == 0)
-                        ? <></>
-                        : cardsHandP1.map((cardInstance) => <Card key={cardInstance.uuid} card={cardInstance.card}></Card>)
-                );
-            }
+            const handContent = matchManager.boardComposition[player].hand.content;
+
+            return (handContent.length == 0 ?
+                <></> :
+                handContent.map((cardInstance) =>
+                    createCardContainerJSX(cardInstance, { isFaceDown: true }, true)
+                )
+            );
         }
 
         function createBoardJSX(): JSX.Element {
-            const fightingZones: ZonesNames[] = ["hero", "swordL", "swordR", "shield", "archerL", "archerR", "field"];
-            const deckZones: ZonesNames[] = ["deck", "exDeck"];
-            const gyZones: ZonesNames[] = ["gy", "exGy", "ban"];
-            const handZones: ZonesNames[] = ["hand"];
-
-            let zones: JSX.Element[] = []
-
-
+            let zonesJSX: JSX.Element[] = []
 
             for (const [player, halfBoardZonesConfig] of (Object.entries(matchManager.boardComposition) as [Players, HalfBoardZonesConfig][])) {
                 for (const [zoneName, zoneConfig] of (Object.entries(halfBoardZonesConfig) as [ZonesNames, ZoneConfig][])) {
-                    let zoneTypeClass: string | undefined = undefined;
-                    let hasCard: boolean = false;
-                    let hasSeveralCards: boolean = false;
-                    let zoneCssVars: CSSProperties & { "--nbCards"?: string } & { "--nbCardsText"?: string } = {};
-                    let zoneCardsJSX: JSX.Element[] | undefined = undefined;
+                    if (zoneName == "hand") continue;
 
-                    // Create zoneCardsJSX depending on zone type
-
-                    if (fightingZones.includes(zoneName)) {
-                        const fightingZoneConfig = zoneConfig as FightingZoneConfig
-
-                        zoneTypeClass = "isFightingZoneType"
-                        hasCard = fightingZoneConfig.content.length > 0;
-                        hasSeveralCards = fightingZoneConfig.content.length > 1;
-                        if (hasSeveralCards) zoneCssVars["--nbCardsText"] = `"${fightingZoneConfig.content.length}"`;
-                        if (hasSeveralCards) zoneCssVars["--nbCards"] = `${fightingZoneConfig.content.length}`;
-
-                        if (hasCard) zoneCardsJSX = (
-                            fightingZoneConfig.content
-                                .map((cardInstance, i) => <Card key={cardInstance.uuid}
-                                    card={cardInstance.card}
-                                    zone={zoneName+"Zone"}
-                                    cardIndexInZone={hasSeveralCards ? i : undefined}
-                                ></Card>)
-                        )
-                    } else if (gyZones.includes(zoneName)) {
-                        const gyZoneConfig = zoneConfig as GyZoneConfig
-
-                        zoneTypeClass = "isGyZoneType"
-                        hasCard = gyZoneConfig.content.length > 0;
-                        hasSeveralCards = gyZoneConfig.content.length > 1;
-                        if (hasSeveralCards) zoneCssVars["--nbCardsText"] = `"${gyZoneConfig.content.length}"`;
-                        if (hasSeveralCards) zoneCssVars["--nbCards"] = `${gyZoneConfig.content.length}`;
-
-                        if (hasCard) zoneCardsJSX = (
-                            gyZoneConfig.content
-                                .map((cardInstance, i) => <Card key={cardInstance.uuid}
-                                    card={cardInstance.card}
-                                    zone={zoneName+"Zone"}
-                                    cardIndexInZone={hasSeveralCards ? i : undefined}
-                                ></Card>)
-                        )
-                    } else if (deckZones.includes(zoneName)) {
-                        const deckZoneConfig = zoneConfig as DeckZoneConfig
-
-                        zoneTypeClass = "isDeckZoneType"
-                        hasCard = deckZoneConfig.nbCards > 0;
-                        hasSeveralCards = deckZoneConfig.nbCards > 1;
-                        if (hasSeveralCards) zoneCssVars["--nbCardsText"] = `"${deckZoneConfig.nbCards}"`;
-                        if (hasSeveralCards) zoneCssVars["--nbCards"] = `${deckZoneConfig.nbCards}`;
-
-                        if (hasCard) zoneCardsJSX = (
-                            [...Array(deckZoneConfig.nbCards)].
-                                map((_, i) => <FaceDownCard key={i}
-                                    isExtraDeck={deckZoneConfig.isExtraDeck}
-                                    zone={zoneName+"Zone"}
-                                    cardIndexInZone={hasSeveralCards ? i : undefined}
-                                    randomRotate
-                                ></FaceDownCard>)
-                        )
-                    } else if (handZones.includes(zoneName)) {
-                        continue;
-                    }
+                    const hasCard: boolean = zoneConfig.content.length > 0;
+                    const hasSeveralCards: boolean = zoneConfig.content.length > 1;
 
                     const classes = (
                         `zone ${player} ${zoneName}`
-                        + (zoneTypeClass !== undefined ? ` ${zoneTypeClass}` : "")
                         + (hasCard ? " hasCard" : " hasNoCard")
                         + (hasCard && hasSeveralCards ? " hasSeveralCards" : "")
                     )
-                    const content = (hasCard && zoneCardsJSX !== undefined) ? zoneCardsJSX : zoneConfig.readableName
 
-                    zones.push(<div className={classes} style={zoneCssVars}>{content}</div>)
+                    const styles = hasSeveralCards ? {
+                        "--nbCards": `${zoneConfig.content.length}`,
+                        "--nbCardsText": `"${zoneConfig.content.length}"`,
+                    } as CSSProperties : {}
+
+                    const content: JSX.Element[] | string = (hasCard ?
+                        zoneConfig.content.map((cardInstance) => (
+                            createCardContainerJSX(cardInstance, { isFaceDown: true }, true)
+                        )) : zoneConfig.readableName
+                    );
+
+                    zonesJSX.push(<div className={classes} style={styles}>{content}</div>)
                 }
             }
 
-
-
             return (
                 <div className="board">
-                    {zones}
+                    {zonesJSX}
                 </div>
             )
         }
 
 
 
-        const cardsHandP2JSX = createCardsHandJSX("p2");
-        const cardsHandP1JSX = createCardsHandJSX("p1");
-        const boardJSX = createBoardJSX()
-
-
-
         return (
             <div className="boardContainer">
-                <div className="hand p2">{cardsHandP2JSX}</div>
+                <div className="hand p2">{createCardsHandJSX("p2")}</div>
 
-                {boardJSX}
+                {createBoardJSX()}
 
-                <div className="hand p1">{cardsHandP1JSX}</div>
+                <div className="hand p1">{createCardsHandJSX("p1")}</div>
             </div>
         );
     }
-    ;[];
 
 
 
@@ -163,17 +101,17 @@ export default function Match() {
     const testPlayersData: Record<Players, PlayerData> = {
         p1: {
             name: "Christian",
-            deck: [31, 31, 31, 33, 33, 33, 16, 16, 16, 2, 2, 2, 32, 32, 32, 111, 111, 111, 243, 243, 243, 17, 83, 83, 83, 10, 161, 146, 146, 146,],
-            exDeck: [34, 34, 34, 82, 82, 82, 126, 126, 126, 264, 264, 264,]
-            // deck: [31, 31],
-            // exDeck: [34]
+            // deck: [31, 31, 31, 33, 33, 33, 16, 16, 16, 2, 2, 2, 32, 32, 32, 111, 111, 111, 243, 243, 243, 17, 83, 83, 83, 10, 161, 146, 146, 146,],
+            // exDeck: [34, 34, 34, 82, 82, 82, 126, 126, 126, 264, 264, 264,]
+            deck: [31, 31],
+            exDeck: [34]
         },
         p2: {
             name: "SadRobot2026",
-            deck: [171, 171, 171, 38, 38, 165, 165, 168, 168, 170, 172, 172, 172, 433, 433, 431, 431, 431, 432, 432, 434, 434, 434, 83, 83, 17, 16, 16, 16,],
-            exDeck: [169, 169, 169, 500, 500, 500, 175, 127, 173, 173, 173]
-            // deck: [16,],
-            // exDeck: [169]
+            // deck: [171, 171, 171, 38, 38, 165, 165, 168, 168, 170, 172, 172, 172, 433, 433, 431, 431, 431, 432, 432, 434, 434, 434, 83, 83, 17, 16, 16, 16,],
+            // exDeck: [169, 169, 169, 500, 500, 500, 175, 127, 173, 173, 173]
+            deck: [16,],
+            exDeck: [169]
         },
     }
 
@@ -187,7 +125,7 @@ export default function Match() {
 
 
     // Handle modalCardFullscreen :
-    // const [modalCardFullscreen, set_modalCardFullscreen] = useState<{ isOpen: boolean, cardId: number }>({ isOpen: false, cardId: -1 })
+    // const [modalCardFullscreen, set_modalCardFullscreen] = useState<{ isOpen: boolean, cardId: number }>({isOpen: false, cardId: -1 })
 
     // Create BoardJSX and its content :
     const boardContainerJSX = createBoardContainerJSX();

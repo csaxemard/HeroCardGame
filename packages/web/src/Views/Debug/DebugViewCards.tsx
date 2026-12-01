@@ -3,7 +3,6 @@ import ClassicLayout from "@/Layouts/ClassicLayout";
 import Card from "@/Components/CardGameElements/Card";
 import type { Card_Type } from "@/types/cardGameElements";
 import { cards } from "@/Core/CardGameElements/allCards";
-import FaceDownCard from "@/Components/CardGameElements/FaceDownCard";
 import styled from "styled-components";
 
 
@@ -99,7 +98,7 @@ export default function DebugViewCards() {
 
             {options.viewMode == "oneByOne" &&
                 <main className="DebugViewCards centered fullHeight" style={{ width: "350px", height: "70%", maxHeight: "530px" }}>
-                    <Card card={cards[options.cardId]} showTechnicalMetadata></Card>
+                    <Card card={cards[options.cardId]} appearanceOptions={{ showTechnicalMetadata: true }}></Card>
                     <input type="number" value={options.cardId} onChange={e => set_options(prev => ({ ...prev, cardId: Number(e.target.value) }))} />
                 </main>
             }
@@ -109,7 +108,7 @@ export default function DebugViewCards() {
                         {Array.from({ length: (1049 - 1001) / 1 + 1 }, (_, index) => 1001 + index * 1).map((value, i) =>
                             // <div key={i} style={{ width: "80px" }}>
                             <div key={i} style={{ width: "110px", padding: "5px 0" }}>
-                                <Card key={i} card={{ ...myTestCards[value], id: testCardArtwork }} showTechnicalMetadata canDescriptionOverflow={false}></Card>
+                                <Card key={i} card={{ ...myTestCards[value], id: testCardArtwork }} appearanceOptions={{ showTechnicalMetadata: true }}></Card>
                             </div>)
                         }
                     </div>
@@ -117,10 +116,10 @@ export default function DebugViewCards() {
             }
             {options.viewMode == "cardBacks" &&
                 <StyledMain className="DebugViewCards centered fullHeight cardBacks">
-                        <div>
-                            <FaceDownCard></FaceDownCard>
-                            <FaceDownCard isExtraDeck></FaceDownCard>
-                        </div>
+                    <div>
+                        <Card card={cards[2]} isFaceDown></Card>
+                        <Card card={cards[1]} isFaceDown></Card>
+                    </div>
                 </StyledMain>
             }
         </ClassicLayout>

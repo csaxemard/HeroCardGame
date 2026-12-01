@@ -1,6 +1,5 @@
 import "./ModalChoseCards.css"
 import { useEffect } from "react"
-import { cards } from "@/Core/CardGameElements/allCards"
 import type { CardInstance } from "@/types/match"
 import Card from "../CardGameElements/Card"
 

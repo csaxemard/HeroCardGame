@@ -23,8 +23,8 @@
         "erasableSyntaxOnly": true,
         "noFallthroughCasesInSwitch": true,
         "noUncheckedSideEffectImports": true,
-        "ignoreDeprecations": "6.0", // A voir si je garde, ça ignore l'erreur de baseUrl
-        "baseUrl": ".",
+        // "ignoreDeprecations": "6.0", // A voir si je garde, ça ignore l'erreur de baseUrl
+        // "baseUrl": ".", // deprecated, inutile
         "paths": {
             "@/*": [ "./src/*" ]
         }
