@@ -1,6 +1,6 @@
 import type { Card_Type, CardCategories, CardTypes } from "@/types/cardGameElements"
 import "./Card.css"
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type JSX } from "react";
 
 
 
@@ -15,10 +15,6 @@ export interface CardProps {
         /** - (default false) Permet à la carte de dépasser le container
          *    - (Si on veut l'overflow par exemple, comme dans le design du cimetière) */ noMaxHeight?: boolean,
         /** - (default false) Affiche clairement le nombre d'étoiles sur la carte */ explicitStarNb?: boolean,
-        /** - Permet de calculer le transform si la carte est dans un groupe de cartes dans sa zone */ cardIndexInZone?: number | undefined,
-        /** - Permet d'avoir un deisgn différent si la carte est dans deck ou cimetière par exemple */ zone?: string | undefined,
-        /** - (default false) Ajoute une légère rotation à la carte, pour plus de naturel */ randomRotate?: boolean,
-
     }
 }
 
@@ -58,10 +54,7 @@ function Content({
         showTechnicalMetadata = false,
         noMaxHeight = false,
         explicitStarNb = false,
-        randomRotate = false,
     } = {},
-    // cardIndexInZone = undefined,
-    // zone = undefined,
 }: ContentProps) {
     // --- Functions ---
 
@@ -253,16 +246,6 @@ function Content({
     const cardCurrentWidthCssVars = { "--cardCurrentWidth": String(cardCurrentWidth) + "px" } as CSSProperties
 
 
-    // randomRotate (uses hook)
-
-    const randomRotateMinMax = 5
-    const randomRotateCssVars = useMemo(() => (
-        randomRotate
-            ? { "--randomRotate": Math.floor(Math.random() * (randomRotateMinMax - -randomRotateMinMax + 1)) + -randomRotateMinMax + "deg" } as CSSProperties
-            : {}
-    ), [randomRotate]);
-
-
 
     // --- JSX ---
 
@@ -270,7 +253,7 @@ function Content({
     const heroesCategories: CardCategories[] = ["hero", "darkHero", "halfHero", "multiHero"]
 
     let classes = ("Card" + (noMaxHeight ? " noMaxHeight" : ""));
-    let styles: CSSProperties = { ...customStyle, ...cardCurrentWidthCssVars, ...randomRotateCssVars };
+    let styles: CSSProperties = { ...customStyle, ...cardCurrentWidthCssVars };
     let content: JSX.Element;
 
     if (isFaceDown) {

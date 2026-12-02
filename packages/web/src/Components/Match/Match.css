@@ -13,7 +13,10 @@
             Usage: font-size: var(--adaptive16pxInCqw);
         */
         /* --adaptive1_5pxInCqw: calc(12 / 16.3 * 1cqw); */
+        --adaptive1pxInCqw: min(calc(1 / 16.3 * 1cqw), calc(1 / 9.46 * 1cqh));
         --adaptive1_5pxInCqw: min(calc(1.5 / 16.3 * 1cqw), calc(1.5 / 9.46 * 1cqh));
+        --adaptive3pxInCqw: min(calc(3 / 16.3 * 1cqw), calc(3 / 9.46 * 1cqh));
+        --adaptive5pxInCqw: min(calc(5 / 16.3 * 1cqw), calc(5 / 9.46 * 1cqh));
         --adaptive12pxInCqw: min(calc(12 / 16.3 * 1cqw), calc(12 / 9.46 * 1cqh));
         --adaptive16pxInCqw: min(calc(16 / 16.3 * 1cqw), calc(16 / 9.46 * 1cqh));
         --adaptive40pxInCqw: min(calc(40 / 16.3 * 1cqw), calc(40 / 9.46 * 1cqh));
@@ -40,282 +43,271 @@
                 max-height: 100%;
             }
         }
+    }
+}
 
-        .boardContainer {
-            aspect-ratio: 29.5 / 1;
-            height: 100%;
+.BoardContainer {
+    aspect-ratio: 29.5 / 1;
+    height: 100%;
+    width: 100%;
+    max-height: 100%;
+    max-width: 100%;
+
+    border: 1px solid white;
+
+    /* display: flex; */
+    display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: 10% 80% 10%;
+    align-items: center;
+    justify-content: center;
+    justify-items: center;
+
+    .hand {
+        height: 100%;
+        width: 100%;
+        overflow-y: hidden;
+        overflow-x: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid white;
+    }
+
+    .board {
+        /* Calcul des dimensions du terrain :
+        Aspect ratio des cartes pokémon: 5 / 7 (disons u pour unités)
+        7 colonnes de 5u (35u), avec 6 col-gap de 0.5u (3u). Total 38u
+        8 lignes de 3.25u (46u), avec 7 row-gaps de 0.5u (3.5u). Total 29.5u
+            (1 carte prend deux rows, row-gap une fois sur deux)
+            (7-0.5)/2 = 6.5; 6.5 / 2 = 3.25u
+        Total aspect ratio : 38 / 29.5
+
+        Calcul des gaps
+        col-gap : 38u / 76 = .5u     (donc 100% / 76 = .5u)
+        row-gap : 29,5u / 59 = .5u   (donc 100% / 59 = .5u)
+        */
+
+        position: relative;
+        aspect-ratio: 38 / 29.5;
+        /* width: 100%; */
+        max-height: 100%;
+        max-width: 100%;
+
+        transition: var(--transitionDefaults), transform 1s ease-out, opacity 1s;
+        padding: 1%;
+        font-size: var(--adaptive16pxInCqw);
+
+        display: grid;
+        grid-template-rows: repeat(8, 1fr);
+        grid-template-columns: repeat(7, 1fr);
+        column-gap: calc(100% / 76);
+        row-gap: calc(100% / 59);
+        justify-items: center;
+        justify-content: center;
+        border: 1px solid white;
+
+        &.transitionPerspective-start {
+            transform: perspective(500px) translate3d(0, 0, 0) rotateX(80deg) !important;
+            opacity: 0 !important;
+        }
+
+        &.transitionPerspective-end {
+            transform: perspective(500px) translate3d(0, -10px, 20px) rotateX(10deg);
+            opacity: 1;
+        }
+
+        .zone {
+            position: relative;
             width: 100%;
-            max-height: 100%;
             max-width: 100%;
+            max-height: 100%;
 
-            border: 1px solid white;
-
-            /* display: flex; */
-            display: grid;
-            grid-template-columns: 100%;
-            grid-template-rows: 10% 80% 10%;
+            display: flex;
             align-items: center;
             justify-content: center;
-            justify-items: center;
 
-            .hand {
-                height: 100%;
-                width: 100%;
-                overflow-y: hidden;
-                overflow-x: auto;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border: 1px solid white;
+
+
+            &:not(.Comment-GridDisposition) {
+                &.hero {
+                    --gridRowStart: 3;
+                    --gridColStart: 4;
+                }
+
+                &.swordL {
+                    --gridRowStart: 3;
+                    --gridColStart: 6;
+                }
+
+                &.swordR {
+                    --gridRowStart: 3;
+                    --gridColStart: 2;
+                }
+
+                &.shield {
+                    --gridRowStart: 1;
+                    --gridColStart: 4;
+                }
+
+                &.archerL {
+                    --gridRowStart: 2;
+                    --gridColStart: 5;
+                }
+
+                &.archerR {
+                    --gridRowStart: 2;
+                    --gridColStart: 3;
+                }
+
+                &.field {
+                    --gridRowStart: 4;
+                    --gridColStart: 5;
+                }
+
+                &.deck {
+                    --gridRowStart: 1;
+                    --gridColStart: 1;
+                }
+
+                &.exDeck {
+                    --gridRowStart: 1;
+                    --gridColStart: 7;
+                }
+
+                &.gy {
+                    --gridRowStart: 3;
+                    --gridColStart: 1;
+                }
+
+                &.ban {
+                    --gridRowStart: 4;
+                    --gridColStart: 1;
+                }
+
+                &.exGy {
+                    --gridRowStart: 3;
+                    --gridColStart: 7;
+                }
+
+                &:not(.gy), &:not(.ban) {
+                    grid-row-end: span 2;
+                    aspect-ratio: 5/7;
+                }
+
+                &.gy, &.ban {
+                    grid-row-end: span 1;
+                    aspect-ratio: 5/3.25;
+                }
+
+                &.p2 {
+                    grid-row-start: var(--gridRowStart);
+                    grid-column-start: var(--gridColStart);
+
+                }
+
+                &.p1 {
+                    grid-row-start: calc(8 - var(--gridRowStart));
+                    grid-column-start: calc(8 - var(--gridColStart));
+
+                    &.gy {
+                        grid-row-start: 6;
+                    }
+
+                    &.ban {
+                        grid-row-start: 5;
+                    }
+                }
             }
 
-            .board {
-                /* Calcul des dimensions du terrain :
-                Aspect ratio des cartes pokémon: 5 / 7 (disons u pour unités)
-                7 colonnes de 5u (35u), avec 6 col-gap de 0.5u (3u). Total 38u
-                8 lignes de 3.25u (46u), avec 7 row-gaps de 0.5u (3.5u). Total 29.5u
-                    (1 carte prend deux rows, row-gap une fois sur deux)
-                    (7-0.5)/2 = 6.5; 6.5 / 2 = 3.25u
-                Total aspect ratio : 38 / 29.5
 
-                Calcul des gaps
-                col-gap : 38u / 76 = .5u     (donc 100% / 76 = .5u)
-                row-gap : 29,5u / 59 = .5u   (donc 100% / 59 = .5u)
-                */
 
+            &.p1 {
+                border-color: cornflowerblue;
+            }
+
+            &.p2 {
+                border-color: darksalmon;
+                rotate: 180deg;
+            }
+
+            &.hasNoCard {
+                padding: 5%;
+                border-radius: var(--adaptive12pxInCqw);
+                border-width: var(--adaptive1_5pxInCqw);
+                border-width: 1.5px;
+                border-style: dashed;
+                user-select: none;
+                text-align: center;
+            }
+
+            &.hasCard {
+                &.gy, &.ban {
+                    overflow: hidden;
+                    align-items: start;
+                    filter: brightness(.5);
+                }
+
+                &.deck, &.exDeck {
+                    & > .CardContainer > .Card {
+                        /* J'arrive pas à donner le même border-radius que la Card au CardContainer, et ça abime le box-shadow, alors je vise la Card directement :( */
+                        box-shadow: 0 0 var(--adaptive1pxInCqw) var(--adaptive1pxInCqw) #0006;
+                    }
+                }
+            }
+
+            &.hasSeveralCards {
                 position: relative;
-                aspect-ratio: 38 / 29.5;
-                /* width: 100%; */
-                max-height: 100%;
-                max-width: 100%;
 
-                transition: var(--transitionDefaults), transform 1s ease-out, opacity 1s;
-                padding: 1%;
-                font-size: var(--adaptive16pxInCqw);
+                &.deck, &.exDeck, &.gy, &.exGy, &.ban {
+                    /* Affiche les nombres de cartes sur les decks et cimetières */
 
-                display: grid;
-                grid-template-rows: repeat(8, 1fr);
-                grid-template-columns: repeat(7, 1fr);
-                column-gap: calc(100% / 76);
-                row-gap: calc(100% / 59);
-                justify-items: center;
-                justify-content: center;
-                border: 1px solid white;
-
-                &.transitionPerspective-start {
-                    transform: perspective(500px) translate3d(0, 0, 0) rotateX(80deg) !important;
-                    opacity: 0 !important;
-                }
-
-                &.transitionPerspective-end {
-                    transform: perspective(500px) translate3d(0, -10px, 20px) rotateX(10deg);
-                    opacity: 1;
-                }
-
-                .zone {
-                    position: relative;
-                    width: 100%;
-                    max-width: 100%;
-                    max-height: 100%;
-
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-
-
-
-                    &:not(.Comment-GridDisposition) {
-                        &.hero {
-                            --gridRowStart: 3;
-                            --gridColStart: 4;
-                        }
-
-                        &.swordL {
-                            --gridRowStart: 3;
-                            --gridColStart: 6;
-                        }
-
-                        &.swordR {
-                            --gridRowStart: 3;
-                            --gridColStart: 2;
-                        }
-
-                        &.shield {
-                            --gridRowStart: 1;
-                            --gridColStart: 4;
-                        }
-
-                        &.archerL {
-                            --gridRowStart: 2;
-                            --gridColStart: 5;
-                        }
-
-                        &.archerR {
-                            --gridRowStart: 2;
-                            --gridColStart: 3;
-                        }
-
-                        &.field {
-                            --gridRowStart: 4;
-                            --gridColStart: 5;
-                        }
-
-                        &.deck {
-                            --gridRowStart: 1;
-                            --gridColStart: 1;
-                        }
-
-                        &.exDeck {
-                            --gridRowStart: 1;
-                            --gridColStart: 7;
-                        }
-
-                        &.gy {
-                            --gridRowStart: 3;
-                            --gridColStart: 1;
-                        }
-
-                        &.ban {
-                            --gridRowStart: 4;
-                            --gridColStart: 1;
-                        }
-
-                        &.exGy {
-                            --gridRowStart: 3;
-                            --gridColStart: 7;
-                        }
-
-                        &:not(.gy), &:not(.ban) {
-                            grid-row-end: span 2;
-                            aspect-ratio: 5/7;
-                        }
-
-                        &.gy, &.ban {
-                            grid-row-end: span 1;
-                            aspect-ratio: 5/3.25;
-                        }
-
-                        &.p2 {
-                            grid-row-start: var(--gridRowStart);
-                            grid-column-start: var(--gridColStart);
-
-                        }
-
-                        &.p1 {
-                            grid-row-start: calc(8 - var(--gridRowStart));
-                            grid-column-start: calc(8 - var(--gridColStart));
-
-                            &.gy {
-                                grid-row-start: 6;
-                            }
-
-                            &.ban {
-                                grid-row-start: 5;
-                            }
-                        }
+                    &:hover::after, &.hovered::after {
+                        opacity: 1;
                     }
 
+                    &::after {
+                        --nbCardsClamped: min(var(--nbCards), 10);
 
+                        content: attr(data-nb-cards);
+                        position: absolute;
+                        aspect-ratio: 1/1;
+                        width: 30%;
+                        translate: 0 calc(-1 * var(--adaptive40pxInCqw));
+                        /* z-index: 100; */
 
-                    &.p1 {
-                        border-color: cornflowerblue;
+                        border-radius: 100%;
+                        background-color: #fff9;
+                        opacity: 0;
+                        color: var(--textOpposite);
+                        font-size: var(--adaptive16pxInCqw);
+                        font-weight: bold;
+                        pointer-events: none;
+                        transition: opacity .2s;
+
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
                     }
 
-                    &.p2 {
-                        border-color: darksalmon;
+                    &.p2::after {
                         rotate: 180deg;
                     }
-
-                    &.hasNoCard {
-                        padding: 5%;
-                        border-radius: var(--adaptive12pxInCqw);
-                        border-width: var(--adaptive1_5pxInCqw);
-                        border-width: 1.5px;
-                        border-style: dashed;
-                        user-select: none;
-                        text-align: center;
-                    }
-
-                    &.hasCard {
-                        &.gy, &.ban {
-                            overflow: hidden;
-                            align-items: start;
-                            filter: brightness(.5);
-                        }
-                    }
-
-                    &.hasSeveralCards {
-                        position: relative;
-
-                        &:hover:before {opacity: 1;}
-                        
-                        &::before {
-                            content: var(--nbCardsText);
-                            --nbCardsClamped: min(var(--nbCards), 10);
-                            opacity: 0;
-                            transition: opacity .2s;
-                            z-index: 100;
-                            position: absolute;
-                            aspect-ratio: 1/1;
-                            width: 30%;
-
-                            border-radius: 100%;
-
-                            background-color: #fff9;
-                            color: var(--textOpposite);
-                            font-size: var(--adaptive16pxInCqw);
-                            font-weight: bold;
-                            translate: 0 calc(-1 * var(--adaptive40pxInCqw));
-
-                            display: flex;
-                            justify-content: center;
-                            align-items: center;
-
-
-                            pointer-events: none;
-                        }
-
-                        &.p2:before {
-                            rotate: 180deg
-                        }
-
-                        &.deck.p1:before {
-                            /* transform: translate(calc(var(--nbCardsClamped) * var(--adaptive1_5pxInCqw)), calc(var(--nbCardsClamped) * var(--adaptive1_5pxInCqw))); */
-                        }
-
-                        &.deck.p2:before {
-                            /* transform: translate(calc(var(--nbCardsClamped) * -1 * var(--adaptive1_5pxInCqw)), calc(var(--nbCardsClamped) * -1 * var(--adaptive1_5pxInCqw))); */
-                        }
-
-                        &.exDeck.p1:before {
-                            /* transform: translate(calc(var(--nbCardsClamped) * -1 * var(--adaptive1_5pxInCqw)), calc(var(--nbCardsClamped) * var(--adaptive1_5pxInCqw))); */
-                        }
-
-                        &.exDeck.p2:before {
-                            /* transform: translate(calc(var(--nbCardsClamped) * var(--adaptive1_5pxInCqw)), calc(var(--nbCardsClamped) * -1 * var(--adaptive1_5pxInCqw))); */
-                        }
-
-                        & > .cardContainer {
-                            position: absolute;
-                        }
-                    }
                 }
 
-                .boardSeparator {
-                    /* grid-area: 5 / 1 / 6 / -1; */
-                    /* grid-column: 1 / -1;
-                                grid-row: 5 / 6; */
+                & > .CardContainer {
                     position: absolute;
-                    top: 50%;
-                    background-color: grey;
-                    width: 80%;
-                    height: .5px;
-                    transform: translateY(-50%);
                 }
             }
         }
+    }
+}
 
-
-
+.CardContainer {
+    &.randomRotate {
+        &:nth-child(-n+7) {
+            transform-origin: center;
+            rotate: var(--randomRotate);
+        }
     }
 }

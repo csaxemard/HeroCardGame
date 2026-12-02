@@ -82,47 +82,7 @@
 
 
 
-    /* Style depending on board zone and zonetype and if there are other cards in the zone */
-
-    &.deckZone, &.exDeckZone {
-        box-shadow: 0 0 var(--adaptive5px) var(--adaptive1px) #000;
-    }
-
-    &.isInCardGroupInZone {
-        position: absolute;
-
-        &.deckZone, &.exDeckZone {
-            &:nth-child(n) {
-                box-shadow: none;
-                z-index: calc(var(--cardIndexInZone) * -1);
-            }
-
-            &:nth-child(-n+7) {
-                box-shadow: 0 0 var(--adaptive5px) var(--adaptive1px) #000;
-                z-index: var(--cardIndexInZone);
-            }
-        }
-
-        &.deckZone {
-            /* --transformOptions: translate(calc(var(--adaptive5px) * var(--cardIndexInZone) * 1), calc(var(--adaptive5px) * var(--cardIndexInZone) * 1)); */
-        }
-
-        &.exDeckZone {
-            /* --transformOptions: translate(calc(var(--adaptive5px) * var(--cardIndexInZone) * -1), calc(var(--adaptive5px) * var(--cardIndexInZone) * 1)); */
-        }
-    }
-
-
-
     /* Other design options */
-
-    &.randomRotate {
-        &:nth-child(-n+7) {
-            transform-origin: center;
-            rotate: var(--randomRotate);
-        }
-
-    }
 
     &.noMaxHeight {
         max-height: none;
@@ -884,6 +844,8 @@
 
 
 
+    /* Tags */
+    
     p, span, img {
         user-select: none;
         -webkit-user-drag: none;
