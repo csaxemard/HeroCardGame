@@ -1,9 +1,9 @@
-import { useMemo, useSyncExternalStore, type CSSProperties, type JSX } from "react";
-import type { HalfBoardZonesConfig, PlayerData, Players, ZonesNames, ZoneConfig } from "@/types/match";
+import { useMemo, useState, useSyncExternalStore, type CSSProperties, type JSX } from "react";
+import type { HalfBoardZonesConfig, PlayerData, Players, ZonesNames, ZoneConfig, CardInstance } from "@/types/match";
 import "./Match.css"
 import MatchManager from "@/Core/Match/matchManager";
 import Card, { type CardProps } from "../CardGameElements/Card";
-import { cards } from "@/Core/CardGameElements/allCards";
+import ModalCardFullscreen from "./ModalCardFullscreen";
 
 
 
@@ -13,16 +13,29 @@ import { cards } from "@/Core/CardGameElements/allCards";
 export default function Match() {
     // --- Functions ---
 
-    // About modalCardFullscreen
-    // function hideModalCardFullscreen() { set_modalCardFullscreen({ isOpen: false, cardId: -1 }) }
+    function cardContainer_onContextMenuHandler(e: React.MouseEvent, cardInstance: CardInstance) {
+        e.preventDefault()
+        if (cardInstance.isFaceDown) return;
+        set_cardPreview(cardInstance)
+    }
+
+    function cardPreview_onContextMenuHandler(e: React.MouseEvent) {
+        e.preventDefault()
+        if (cardPreview?.card.id == undefined) return;
+
+        console.log({ cardPreviewcardid: cardPreview?.card.id })
+
+        set_modalCardFullscreen({ isOpen: true, cardId: cardPreview?.card.id })
+    }
+
+    function hideModalCardFullscreen() { set_modalCardFullscreen({ isOpen: false, cardId: -1 }) }
 
 
 
+    // (usesHook)
+    const [cardPreview, set_cardPreview] = useState<CardInstance | undefined>(undefined)
 
-
-    // --- Logic ---
-
-    // Init MatchManager
+    // Init MatchManager (usesHook)
 
     // Devtool : testPlayersData
     const testPlayersData: Record<Players, PlayerData> = {
@@ -35,15 +48,17 @@ export default function Match() {
         },
         p2: {
             name: "SadRobot2026",
-            deck: [171, 171, 171, 38, 38, 165, 165, 168, 168, 170, 172, 172, 172, 433, 433, 431, 431, 431, 432, 432, 434, 434, 434, 83, 83, 17, 16, 16, 16,],
+            deck: [171, 171, 171, 38, 38, 165, 165, 168, 168, 170, 172, 172, 172, 433, 433, 431, 431, 431, 432, 432, 434, 434, 434, 83, 83, 17, 17, 16, 16, 16,],
             exDeck: [169, 169, 169, 500, 500, 500, 175, 127, 173, 173, 173]
             // deck: [16,],
             // exDeck: [169]
         },
     }
 
-    const matchManager = useMemo(() => new MatchManager(testPlayersData.p1, testPlayersData.p2, { consoleLogAllEmits: true, bypassValidatePlayersData: true }), []);   // // useMemo parce qu'on ne veut pas recréer l'instance de MatchManager à chaque re-render
+    const matchManager = useMemo(() => new MatchManager(testPlayersData.p1, testPlayersData.p2, { debug: true, logAllEmits: true, bypassValidatePlayersData: true }), []);   // // useMemo parce qu'on ne veut pas recréer l'instance de MatchManager à chaque re-render
     useSyncExternalStore(matchManager.subscribe, () => matchManager.getObservedVersion());   // Permet de re-render Match à chaque fois qu'une variable de matchManager change
+
+
 
     if (matchManager.matchPhase == "init") matchManager.initMatch();
 
@@ -52,7 +67,7 @@ export default function Match() {
 
 
     // Handle modalCardFullscreen :
-    // const [modalCardFullscreen, set_modalCardFullscreen] = useState<{ isOpen: boolean, cardId: number }>({isOpen: false, cardId: -1 })
+    const [modalCardFullscreen, set_modalCardFullscreen] = useState<{ isOpen: boolean, cardId: number }>({ isOpen: false, cardId: -1 })
 
 
 
@@ -60,8 +75,8 @@ export default function Match() {
         <div className="Match">
             <div className="adaptiveArea">
                 <div className="side left">
-                    <div className="cardPreview">
-                        <Card card={cards[120]}></Card>
+                    <div className="cardPreview" onContextMenu={cardPreview_onContextMenuHandler}>
+                        {cardPreview == undefined ? <></> : <Card card={cardPreview.card} appearanceOptions={{canDescriptionOverflow: true}}></Card>}
                     </div>
                     <div className="matchActions">
                         <button className="giveUp" onClick={matchManager.giveUp}>Déclarer forfait</button>
@@ -69,7 +84,8 @@ export default function Match() {
                     </div>
                 </div>
 
-                <BoardContainer boardComposition={matchManager.boardComposition} />
+                <BoardContainer matchManager={matchManager}
+                    cardContainer_callbackOnContextMenu={cardContainer_onContextMenuHandler} />
 
                 <div className="side right">
                     <div className="profile p2"></div>
@@ -77,7 +93,8 @@ export default function Match() {
                     <div className="profile p1"></div>
                 </div>
             </div>
-            {/* {modalCardFullscreen.isOpen && <ModalCardFullscreen cardId={modalCardFullscreen.cardId} onModalClosed={hideModalCardFullscreen} />} */}
+
+            {modalCardFullscreen.isOpen && <ModalCardFullscreen cardId={modalCardFullscreen.cardId} onModalClosed={hideModalCardFullscreen} />}
         </div >
     )
 }
@@ -86,28 +103,51 @@ export default function Match() {
 /**
  * - Crée le plateau du match, avec le contenu de boardComposition (tiré du matchManager)
  */
-function BoardContainer({ boardComposition }: { boardComposition: Record<Players, HalfBoardZonesConfig> }) {
-    function createHandJSX(player: Players): JSX.Element | JSX.Element[] {
-        const handContent = boardComposition[player].hand.content;
+function BoardContainer({ matchManager, /** default empy function */ cardContainer_callbackOnContextMenu = () => { } }: { matchManager: MatchManager, cardContainer_callbackOnContextMenu: ((e: React.MouseEvent, cardInstance: CardInstance) => void) }) {
+    function zone_onDropHandler(player: Players, zone: ZonesNames) {
+        if (draggedCard == undefined) return;
 
-        return (handContent.length == 0 ?
+        const cardLocation = matchManager.cardInstancesLocations.get(draggedCard)
+        if (cardLocation == undefined) return;
+
+        const cardInstance = matchManager.getCardInstanceByUuid(draggedCard)
+        if (cardInstance == undefined) return;
+
+        matchManager.askToMoveCardBetweenZones(cardLocation.player, cardLocation.zone, player, zone, cardInstance)
+    }
+
+    function createHandJSX(player: Players): JSX.Element {
+        const handContent = matchManager.boardComposition[player].hand.content;
+
+        const handContentJSX = (handContent.length == 0 ?
             <></>
             : handContent.map((cardInstance) =>
-                <CardContainer key={cardInstance.uuid} cardProps={cardInstance.card} />
+                <CardContainer key={cardInstance.uuid} cardProps={cardInstance}
+                    callbackOnDragStart={() => set_draggedCard(cardInstance.uuid)}
+                    callbackOnDragEnd={() => set_draggedCard(undefined)}
+                    callbackOnContextMenu={(e) => cardContainer_callbackOnContextMenu(e, cardInstance)}
+                />
             )
         );
+
+        return (
+            <div className={`hand ${player}`}
+                onDragOver={e => e.preventDefault()}
+                onDrop={() => zone_onDropHandler(player, "hand")}
+            >{handContentJSX}</div>
+        )
     }
 
     function createBoardJSX(): JSX.Element {
         let zonesJSX: JSX.Element[] = []
 
-        for (const [player, halfBoardZonesConfig] of (Object.entries(boardComposition) as [Players, HalfBoardZonesConfig][])) {
+        for (const [player, halfBoardZonesConfig] of (Object.entries(matchManager.boardComposition) as [Players, HalfBoardZonesConfig][])) {
             for (const [zoneName, zoneConfig] of (Object.entries(halfBoardZonesConfig) as [ZonesNames, ZoneConfig][])) {
                 if (zoneName == "hand") continue;
-                
+
                 // Clamp le nombre de cartes à afficher si deck zone
                 const zoneContent = ["deck", "exDeck"].includes(zoneName) ? zoneConfig.content.filter((_, index) => index < 7) : zoneConfig.content
-                
+
                 const hasCard: boolean = zoneConfig.content.length > 0;
                 const hasSeveralCards: boolean = zoneConfig.content.length > 1;
                 const dataNbCards = hasCard ? zoneConfig.content.length : undefined    // data retourne un str, pour le content du before
@@ -117,17 +157,30 @@ function BoardContainer({ boardComposition }: { boardComposition: Record<Players
                     `zone ${player} ${zoneName}`
                     + (hasCard ? " hasCard" : " hasNoCard")
                     + (hasCard && hasSeveralCards ? " hasSeveralCards" : "")
-                )    
+                )
 
                 const styles = hasCard ? { "--nbCards": `${zoneConfig.content.length}`, } as CSSProperties : {}
 
                 const contentJSX: JSX.Element[] | string = (hasCard ?
-                    zoneContent.map((cardInstance) => (
-                        <CardContainer key={cardInstance.uuid} cardProps={{ card: cardInstance.card, isFaceDown: true }} randomRotate={enableRandomRotate} />
+                    zoneContent.map((cardInstance, index) => (
+                        <CardContainer key={cardInstance.uuid}
+                            cardProps={{ card: cardInstance.card, isFaceDown: cardInstance.isFaceDown }}
+                            indexInZone={hasSeveralCards ? index : undefined}
+                            randomRotate={enableRandomRotate}
+                            callbackOnDragStart={() => set_draggedCard(cardInstance.uuid)}
+                            callbackOnDragEnd={() => set_draggedCard(undefined)}
+                            callbackOnContextMenu={(e) => cardContainer_callbackOnContextMenu(e, cardInstance)}
+                        />
                     )) : zoneConfig.readableName
                 );
 
-                zonesJSX.push(<div className={classes} style={styles} data-nb-cards={dataNbCards}>{contentJSX}</div>)
+                zonesJSX.push(
+                    <div key={`${player}-${zoneName}`} className={classes} style={styles}
+                        data-nb-cards={dataNbCards}
+                        onDragOver={e => e.preventDefault()}
+                        onDrop={() => zone_onDropHandler(player, zoneName)}
+                    >{contentJSX}</div>
+                )
             }
         }
 
@@ -138,13 +191,18 @@ function BoardContainer({ boardComposition }: { boardComposition: Record<Players
         )
     }
 
+
+    const [draggedCard, set_draggedCard] = useState<string | undefined>()
+
+
+
     return (
         <div className="BoardContainer">
-            <div className="hand p2">{createHandJSX("p2")}</div>
+            {createHandJSX("p2")}
 
             {createBoardJSX()}
 
-            <div className="hand p1">{createHandJSX("p1")}</div>
+            {createHandJSX("p1")}
         </div>
     );
 }
@@ -154,10 +212,20 @@ function BoardContainer({ boardComposition }: { boardComposition: Record<Players
 /**
  * - Wrapper pour Card, permet de styliser le composant sans lui passer plein de props ou de styles
  */
-function CardContainer({ cardProps, indexInZone, randomRotate = false }: {
+function CardContainer({
+    cardProps,
+    indexInZone,
+    randomRotate = false,
+    callbackOnDragStart = () => { },
+    callbackOnDragEnd = () => { },
+    callbackOnContextMenu = () => { },
+}: {
     /** - Les props à drill au composant Card */ cardProps: CardProps,
     /** - Permet de donner un style différent si zone hasSeveralCards */ indexInZone?: number | undefined,
     /** - (default false) Ajoute une légère rotation au CardContainer, pour plus de naturel */ randomRotate?: boolean,
+    /** - (default empty callback) callback exécuté quand cardContainer onDragStart */ callbackOnDragStart?: () => void,
+    /** - (default empty callback) callback exécuté quand cardContainer onDragEnd */ callbackOnDragEnd?: () => void,
+    /** - (default empty callback) callback exécuté quand cardContainer onContextMenu */ callbackOnContextMenu?: (event: React.MouseEvent) => void,
 }) {
     // randomRotate (uses hook)
     const randomRotateMinMax = 5
@@ -173,6 +241,10 @@ function CardContainer({ cardProps, indexInZone, randomRotate = false }: {
         <div
             className={"CardContainer" + (randomRotate ? " randomRotate" : "")}
             style={{ ...randomRotateCssVars, "--indexInZone": indexInZone } as CSSProperties}
+            draggable
+            onDragStart={callbackOnDragStart}
+            onDragEnd={callbackOnDragEnd}
+            onContextMenu={callbackOnContextMenu}
         >
             <Card {...cardProps}></Card>
         </div >

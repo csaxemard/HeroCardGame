@@ -15,6 +15,7 @@
         /* --adaptive1_5pxInCqw: calc(12 / 16.3 * 1cqw); */
         --adaptive1pxInCqw: min(calc(1 / 16.3 * 1cqw), calc(1 / 9.46 * 1cqh));
         --adaptive1_5pxInCqw: min(calc(1.5 / 16.3 * 1cqw), calc(1.5 / 9.46 * 1cqh));
+        --adaptive2pxInCqw: min(calc(2 / 16.3 * 1cqw), calc(2 / 9.46 * 1cqh));
         --adaptive3pxInCqw: min(calc(3 / 16.3 * 1cqw), calc(3 / 9.46 * 1cqh));
         --adaptive5pxInCqw: min(calc(5 / 16.3 * 1cqw), calc(5 / 9.46 * 1cqh));
         --adaptive12pxInCqw: min(calc(12 / 16.3 * 1cqw), calc(12 / 9.46 * 1cqh));
@@ -258,6 +259,27 @@
 
             &.hasSeveralCards {
                 position: relative;
+
+                &.hero, &.archerR, &.swordR, &.archerL, &.swordL, &.shield, &.field {
+                    display: flex;
+                    align-items: start;
+
+                    > .CardContainer {
+                        &:nth-child(1) {
+                            scale: .8;
+                            z-index: 1;
+                            
+                        }
+                        
+                        &:nth-child(n+2) {
+                            scale: 1;
+                        }
+
+                        & > .Card {
+                            box-shadow: 0 0 var(--adaptive1pxInCqw) var(--adaptive2pxInCqw) #0006;
+                        }
+                    }
+                }
 
                 &.deck, &.exDeck, &.gy, &.exGy, &.ban {
                     /* Affiche les nombres de cartes sur les decks et cimetières */

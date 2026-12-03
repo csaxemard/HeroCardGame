@@ -1,7 +1,7 @@
 // import type { Card_Type } from "@/types/cardGameElements";
 import type { SuccessResultsStandard } from "@/types/globalApp";
-import type { CardInstance, HalfBoardZonesConfig, PlayerData, Players } from "@/types/match";
-import Utils from "@/utils";
+import { CardInstance } from "./cardInstance";
+import type { HalfBoardZonesConfig, PlayerData, Players, ZonesNames } from "@/types/match";
 import { cards } from "../CardGameElements/allCards";
 
 
@@ -41,8 +41,9 @@ const VALID_DECK_DETAILS = {
 
 
 interface Options {
+    debug?: boolean,
     bypassValidatePlayersData?: boolean,
-    consoleLogAllEmits?: boolean,
+    logAllEmits?: boolean,
 }
 
 
@@ -97,16 +98,20 @@ class MatchManager {
     // private _turnNb: number | undefined = undefined;
     // private _turnPhase: "standby" | "draw" | "flip" | "battle" | "shift" | undefined = undefined;
     private _boardComposition: Record<Players, HalfBoardZonesConfig>;
+    private _cardInstancesLocations = new Map<string, { player: Players; zone: ZonesNames }>();
     // matchPhase end vars
     private _winner: Players | undefined = undefined;
 
 
     // Getters and setters
 
-    public get error(): string | undefined { return this._error }
-    public get matchPhase(): "init" | "decidingFirstPlayer" | "duel" | "end" { return this._matchPhase }
-    public get boardComposition(): Record<Players, HalfBoardZonesConfig> { return this._boardComposition; }
-    public get winner(): Players | undefined { return this._winner }
+    public get error() { return this._error }
+    public get matchPhase() { return this._matchPhase }
+    public get boardComposition() { return this._boardComposition; }
+    /** - Une liste de référence qui indique où est chaque cardInstance sur le plateau.
+     * Doit être modifiée à chaque fois que matchManager.boardComposition est modifié */
+    public get cardInstancesLocations() { return this._cardInstancesLocations; }
+    public get winner() { return this._winner }
     // private set error_emits(value: string | undefined) {
     //     this.logAnEmit("error", this.error, value);
     //     this._error = value; this.emit();
@@ -153,11 +158,205 @@ class MatchManager {
 
 
 
+    // --- Methods for devtools and debugging ---
+
+    debug_enableDebugOptions = () => {
+        const windowc = (window as any)
+
+        windowc.boardComposition = this.boardComposition;
+
+        windowc.flipZoneCards = (player: Players, zone: ZonesNames) => {
+            this.updateZone_mayEmit(player, zone, (prevCardInstances) => (
+                prevCardInstances.map(cardinstance => {
+                    cardinstance.isFaceDown = false
+                    return cardinstance;
+                })
+            ))
+        }
+
+        windowc.moveCard = (sourceZonePlayer: Players, sourceZone: ZonesNames, targetZonePlayer: Players, targetZone: ZonesNames, cardInstanceToMove: CardInstance, indexInTargetZone?: number) => {
+            this.moveCardBetweenZones_emits(sourceZonePlayer, sourceZone, targetZonePlayer, targetZone, cardInstanceToMove, indexInTargetZone)
+        }
+
+        windowc.moveRandomCardsFromZone = (numberToMove: number, sourceZonePlayer: Players, sourceZone: ZonesNames,) => {
+            const zonenames = ["hero", "swordL", "swordR", "shield", "archerL", "archerR", "field", "deck", "exDeck", "gy", "exGy", "ban", "hand"] as ZonesNames[]
+
+            for (let i = 0; i < numberToMove; i++) {
+                const targetZone = zonenames[Math.floor(Math.random() * zonenames.length)]
+
+                this.moveCardBetweenZones_emits(sourceZonePlayer, sourceZone, sourceZonePlayer, targetZone, this.boardComposition[sourceZonePlayer][sourceZone].content[0])
+            }
+        }
+    }
+
+
+
     // --- Methods for managing this class ---
 
-    logAnEmit = (variableName: string, previousValue: any, newValue: any) => {
-        this._options.consoleLogAllEmits && console.log(`[MatchManager] Update ${variableName} :`, previousValue, "->", newValue)
+    private logAnEmit = (variableName: string, previousValue: any, newValue: any) => {
+        this._options.logAllEmits && console.log(`[MatchManager] Update ${variableName} :`, previousValue, "->", newValue)
     }
+
+    getCardInstanceByUuid = (uuid: string): CardInstance | undefined => {
+        const loc = this._cardInstancesLocations.get(uuid);
+        if (!loc) return undefined;
+        return this._boardComposition[loc.player][loc.zone].content.find(ci => ci.uuid === uuid);
+    };
+
+
+
+    // --- Methods for updating the board ---
+
+    /**
+     * - Change le contenu d'une zone de _boardComposition
+     * 
+     * #### Usage :
+     * ```ts
+     * this.updateZone("p2", "hand", previousCards => [...previousCards, newCardInstance]);   // Ajouter une carte à la zone
+     * this.updateZone("p2", "hand", previousCards => previousCards.filter(cardInstance => cardInstance.uuid !== "uuidSpecifique"));   // Supprimer une carte de la zone
+     * ```
+     */
+    private updateZone_mayEmit = (
+        player: Players,
+        zone: ZonesNames,
+        callbackUpdateZoneContent: (prevCardInstances: CardInstance[]) => CardInstance[],
+        /** (default: true) */ shouldEmit: boolean = true
+    ) => {
+        const zoneToUpdate = this._boardComposition[player][zone];
+        const newZoneContent = callbackUpdateZoneContent(zoneToUpdate.content)
+
+        const newBoardComposition = {
+            ...this._boardComposition,
+            [player]: {
+                ...this._boardComposition[player],
+                [zone]: { ...zoneToUpdate, content: newZoneContent }
+            }
+        };
+
+        // Update cardInstancesLocations
+        for (const ci of zoneToUpdate.content) {
+            const loc = this._cardInstancesLocations.get(ci.uuid);
+            if (loc?.zone === zone && loc?.player === player) this._cardInstancesLocations.delete(ci.uuid);
+        }
+        for (const ci of newZoneContent) this._cardInstancesLocations.set(ci.uuid, { player, zone });
+
+
+        if (shouldEmit) this.boardComposition_emits = newBoardComposition;
+        else this._boardComposition = newBoardComposition;
+
+    }
+
+    private removeCardFromZone_mayEmit = (
+        zonePlayer: Players, zone: ZonesNames,
+        /** Uuid de la CardInstance à enlever */ uuid: string,
+        /** (default: true) */ shouldEmit: boolean = true
+    ) => {
+        // Validation
+        const cardExists = this._boardComposition[zonePlayer][zone].content
+            .some(cardInstance => cardInstance.uuid === uuid);
+        if (!cardExists) {
+            console.error("[matchManager/removeCardFromZone_mayEmit] Error: CardInstance doesn't exist in SourceZone\n");
+            return;
+        };
+
+        this.updateZone_mayEmit(
+            zonePlayer, zone,
+            (prevCardInstances) => prevCardInstances.filter(ci => ci.uuid !== uuid),
+            shouldEmit
+        );
+    };
+
+    private addCardToZone_mayEmit = (
+        zonePlayer: Players,
+        zone: ZonesNames,
+        /** CardInstance à ajouter de la zone */ cardInstance: CardInstance,
+        /** (default: 0) (number > 0 uniquement) L'index auquel insérer la carte dans l'array de la zone */ indexInZone: number = 0,
+        /** (default: true) */ shouldEmit: boolean = true
+    ) => {
+        this.updateZone_mayEmit(
+            zonePlayer, zone,
+            (prevCardInstances) => {
+                const newCardInstances = [...prevCardInstances];
+                newCardInstances.splice(indexInZone, 0, cardInstance);
+                return newCardInstances;
+            },
+            shouldEmit
+        );
+    };
+
+    /** - Déplace une carte d'une zone à une autre */
+    private moveCardBetweenZones_emits = (
+        sourceZonePlayer: Players,
+        sourceZone: ZonesNames,
+        targetZonePlayer: Players,
+        targetZone: ZonesNames,
+        cardInstanceToMove: CardInstance,
+        /** (default 0) (number > 0 uniquement) L'index auquel insérer la carte dans l'array de la zone */ indexInTargetZone: number = 0
+    ) => {
+        const validate_moveCard = (): { success: true } | { success: false, error: string | any[] } => {
+            if (sourceZonePlayer === targetZonePlayer && sourceZone === targetZone) {
+                return { success: false, error: "[matchManager/moveCardBetweenZones_emits] Error: sourceZone and targetZone are the same\n" };
+            }
+
+            const cardExists = this._boardComposition[sourceZonePlayer][sourceZone].content
+                .some(cardInstance => cardInstance.uuid === cardInstanceToMove.uuid);
+            if (!cardExists) {
+                return { success: false, error: ["[matchManager/moveCardBetweenZones_emits] Error: CardInstance doesn't exist in SourceZone\n", { cardInstanceToMove }] };
+            };
+
+            return { success: true }
+        }
+
+        // Validation
+        const validationResults = validate_moveCard()
+        if (!validationResults.success) {
+            console.error(...validationResults.error);
+            return;
+        }
+
+        this.removeCardFromZone_mayEmit(sourceZonePlayer, sourceZone, cardInstanceToMove.uuid, false);
+        this.addCardToZone_mayEmit(targetZonePlayer, targetZone, cardInstanceToMove, indexInTargetZone, false);
+
+        this.emit()
+        this._options.logAllEmits && console.log(`[MatchManager/moveCardBetweenZones_emits] Moved card from ${sourceZonePlayer}-${sourceZone} to ${targetZonePlayer}-${targetZone}`)
+    }
+
+    askToMoveCardBetweenZones = (
+        sourceZonePlayer: Players,
+        sourceZone: ZonesNames,
+        targetZonePlayer: Players,
+        targetZone: ZonesNames,
+        cardInstanceToMove: CardInstance,
+        /** (default 0) (number > 0 uniquement) L'index auquel insérer la carte dans l'array de la zone */ indexInTargetZone: number = 0
+    ) => {
+        const validate_moveCard = (): { success: true } | { success: false, error: string | any[] } => {
+            if (sourceZonePlayer === targetZonePlayer && sourceZone === targetZone) {
+                return { success: false, error: "[matchManager/moveCardBetweenZones_emits] Error: sourceZone and targetZone are the same\n" };
+            }
+
+            const cardExists = this._boardComposition[sourceZonePlayer][sourceZone].content
+                .some(cardInstance => cardInstance.uuid === cardInstanceToMove.uuid);
+            if (!cardExists) {
+                return { success: false, error: ["[matchManager/moveCardBetweenZones_emits] Error: CardInstance doesn't exist in SourceZone\n", { cardInstanceToMove }] };
+            };
+
+            return { success: true }
+        }
+
+        // Validation
+        const validationResults = validate_moveCard()
+        if (!validationResults.success) {
+            console.error(validationResults.error);
+            return;
+        }
+
+        this.removeCardFromZone_mayEmit(sourceZonePlayer, sourceZone, cardInstanceToMove.uuid, false);
+        this.addCardToZone_mayEmit(targetZonePlayer, targetZone, cardInstanceToMove, indexInTargetZone, false);
+
+        this.emit()
+        this._options.logAllEmits && console.log(`[MatchManager/moveCardBetweenZones_emits] Moved card from ${sourceZonePlayer}-${sourceZone} to ${targetZonePlayer}-${targetZone}`)
+    }
+
 
 
 
@@ -205,36 +404,20 @@ class MatchManager {
             return { success: true }
         }
 
-        const composeStartingBoard = (): Record<Players, HalfBoardZonesConfig> => {
-            let startingBoard = {} as Record<Players, HalfBoardZonesConfig>;
+        const createCardInstancesFromDeck = (deck: number[]): CardInstance[] => {
+            return deck.map((cardId) => new CardInstance(cards[cardId], true))
+        }
+
+        const populateStartingBoard = () => {
             for (const player of Object.keys(this._playersData) as Players[]) {
                 const playerData = this._playersData[player];
 
-                // Crée des cardInstances avec les ids du deck, leur donne une uuid et tout
-                const deck: CardInstance[] = playerData.deck.map((id => (
-                    { uuid: Utils.generateUUID(), card: cards[id], isFaceDown: true }
-                )));
-                const exDeck: CardInstance[] = playerData.exDeck.map((id => (
-                    { uuid: Utils.generateUUID(), card: cards[id], isFaceDown: true }
-                )));
+                const deckCards = createCardInstancesFromDeck(playerData.deck)
+                const exDeckCards = createCardInstancesFromDeck(playerData.exDeck)
 
-                startingBoard[player] = {
-                    hero: { readableName: "Héros", content: [] },
-                    swordL: { readableName: "Épée", content: [] },
-                    swordR: { readableName: "Épée", content: [] },
-                    shield: { readableName: "Bouclier", content: [] },
-                    archerL: { readableName: "Archer", content: [] },
-                    archerR: { readableName: "Archer", content: [] },
-                    field: { readableName: "Terrain", content: [] },
-                    deck: { readableName: "Deck", content: deck },
-                    exDeck: { readableName: "Extra Deck", content: exDeck },
-                    gy: { readableName: "Cimetière", content: [] },
-                    exGy: { readableName: "Extra Cimetière", content: [] },
-                    ban: { readableName: 'Bannie', content: [] },
-                    hand: { readableName: "Main", content: [] }
-                }
+                this.updateZone_mayEmit(player, "deck", () => deckCards)
+                this.updateZone_mayEmit(player, "exDeck", () => exDeckCards)
             }
-            return startingBoard
         }
 
 
@@ -244,13 +427,11 @@ class MatchManager {
         const result = validatePlayersData()
         if (!result.success) { console.error(result.error); return result }
 
-
-
         this.matchPhase_emits = "decidingFirstPlayer";
 
-        this.boardComposition_emits = composeStartingBoard()
+        populateStartingBoard()
 
-
+        if (this._options.debug) this.debug_enableDebugOptions()
 
         return { success: true }
     }

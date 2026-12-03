@@ -1,9 +1,14 @@
+import { AppContext } from "@/appContext"
+import { useContext } from "react";
 import styled from "styled-components"
 
 export default function Footer() {
+    const appContext = useContext(AppContext)
+    if (!appContext) throw new Error("useContext must be used within an AppProvider");
+    const { appState } = appContext;
     return (
         <StyledFooter>
-            <p>&copy; 2026 Hero Card Game</p>
+            <p>{"© 2026 Hero Card Game. v" + appState.appVersion} </p>
         </StyledFooter>
     )
 }

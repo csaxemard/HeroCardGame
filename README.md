@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.12
+v0.3.13
 
 
 
@@ -133,12 +133,23 @@ npm run build:shared   ->   tsc
 
 
 ### Tâches en cours
+- Add favicon ✓
+- Add version to footer ✓
 - (Déploiement) J'attend que eu.org me donne l'accord pour utiliser leur nom de domaine via cloudflare
 - (Match) Faire un match simple
     - Curent :
+    - Show card fullscreen on cardPreview Rclick ✓
+    - Show card preview on card Rclick ✓
+    - Add debug options functions ✓
+    - Add getCardInstanceByUuid ✓
+    - Add zone.hasSeveralCard style for fighting zones ✓
+    - Add drag and drop to move card between zones ✓
+    - Add cardInstancesLocations to matchManager ✓
+    - Add functions to update zones, (remove / add card, move card between zones) ✓
+    - Refactor CardInstance to a class instead of a type ✓
     - 
     - Next :
-    - Card preview on card Rclick (simple)
+    - Add Hand css several cards
     - Decide first player jsx
     - Decide first player fonction
     - Pioche, fonction
@@ -159,6 +170,7 @@ npm run build:shared   ->   tsc
         - 
         - RClick card preview pour afficher modal card fullscreen
         - Copier l'UI de dueling book (bouton Quitter le match, log à droite, profils)
+        - MatchManager : Functions add card should by default add at the end of zone array
     - 
     - Archives
         - RandomRotate cardContainers du deck et ombre (un minimum de style) ✓
@@ -262,6 +274,8 @@ npm run build:shared   ->   tsc
     - Option Nombre d'étoiles explicite
 - (MatchManager) config: Utiliser Zustand au lieu de mon système d'observer qui force des re-renders
     - C'est une bibliothèque qui fait exactement ça en arrière-plan mais qui le masque avec du sucre syntaxique
+- (Match) Ajouter liste des contrôles
+    - rclick card = card preview, rclick cardpreview = card fullscreen
 
 </details>
 

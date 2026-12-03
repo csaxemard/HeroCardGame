@@ -41,7 +41,7 @@ export default function ModalCardFullscreen({ cardId, onModalClosed }: ModalCard
     return (
         <div className="ModalCardFullscreen modal" onClick={handleClickModal}>
             <button className="removeModal charAsIcon" title="Fermer le modal (Échap)" onClick={onModalClosed}>⨉</button>
-            <Card card={card} />
+            <Card card={card} appearanceOptions={{showTechnicalMetadata: true, canDescriptionOverflow: true}} />
         </div>
     )
 }

@@ -1,4 +1,6 @@
-import { type Card } from "@/types/cardGameElements";
+import type { CardInstance } from "@/Core/Match/cardInstance";
+
+export type { CardInstance } from "@/Core/Match/cardInstance";
 
 
 
@@ -49,9 +51,3 @@ export interface PlayerData {
     exDeck: number[],
 }
 
-export interface CardInstance {
-    uuid: string,
-    card: Card
-    isFaceDown: boolean,
-    // token?: { name: string, amount: number }
-}
