@@ -258,6 +258,12 @@
 
 /* Responsive mobile (@media) */
 .Header {
+    @media (min-width: 1000px) {
+        .hamburgerMenu {
+            display: none;
+        }
+    }
+
     @media (max-width: 1000px) {
         header {
             .hamburgerMenu {
@@ -304,6 +310,10 @@
                     }
                 }
             }
+        }
+
+        button.hideHeader {
+            display: none;
         }
     }
 }

@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.13
+v0.3.14
 
 
 
@@ -95,7 +95,10 @@ npm run build:shared   ->   tsc
 - Vérifier tous les changements de fichiers, lancer le projet pour voir si rien n'a été oublié
 - `cd HeroCardGame` (racine du projet)
 - `npm run build:web`
-- Supprimer le contenu de `./herocardgame-web-static` (suaf .git), Remplacer par `./packages/web/dist` (Puis lancer ce dist en local pour tester une dernière fois)
+- `robocopy ./packages/web/dist ./herocardgame-web-static /mir`
+    - Supprime le contenu de `./herocardgame-web-static` (sauf .git), le remplace par `./packages/web/dist`
+- `start http://localhost:3000 && npx serve ./herocardgame-web-static`
+    - (Lancer ce dist en local pour tester une dernière fois)
 - `git commit -m "(SujetGlobal) Message. vX.Y.Z" && git pull && git push`
 - `cd ./herocardgame-web-static`
 - `git commit -m "vX.Y.Z" && git pull && git push` (le déploiement cloudflare est mis à jour automatiquement)

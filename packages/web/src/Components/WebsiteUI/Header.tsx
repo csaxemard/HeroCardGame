@@ -93,7 +93,7 @@ export default function Header({ headerIsHiddenByDefault = false }) {
             <header className={"" + (headerIsHidden ? " headerIsHidden" : "")}>
                 <Link to="/" className="appLogoLink">Hero Card Game</Link>
 
-                {/* <button 
+                <button 
                     className={`hamburgerMenu ${mobileMenuOpen ? 'open' : ''}`}
                     onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                     type="button"
@@ -102,7 +102,7 @@ export default function Header({ headerIsHiddenByDefault = false }) {
                     <span></span>
                     <span></span>
                     <span></span>
-                </button> */}
+                </button>
 
                 <nav className={`navbar ${mobileMenuOpen ? 'open' : ''}`}>
                     <button className="charAsIcon themeSwitch" type="button" role="switch"
