@@ -1,9 +1,10 @@
-import { useMemo, useState, useSyncExternalStore, type CSSProperties, type JSX } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type JSX } from "react";
 import type { HalfBoardZonesConfig, PlayerData, Players, ZonesNames, ZoneConfig, CardInstance } from "@/types/match";
 import "./Match.css"
 import MatchManager from "@/Core/Match/matchManager";
 import Card, { type CardProps } from "../CardGameElements/Card";
 import ModalCardFullscreen from "./ModalCardFullscreen";
+import { useNavigate } from "react-router";
 
 
 
@@ -30,15 +31,99 @@ export default function Match() {
 
     function hideModalCardFullscreen() { set_modalCardFullscreen({ isOpen: false, cardId: -1 }) }
 
+    function createMatchCenterJSX(): JSX.Element {
+        const matchEndCauseMsg: Record<"win" | "lose", Record<"noHeroLeft" | "cantDraw" | "gaveUp", string>> = {
+            win: {
+                noHeroLeft: "Vous avez vaincu les 3 héros de l'adversaire",
+                cantDraw: "L'adversaire n'a plus de carte à piocher",
+                gaveUp: "L'adversaire a abandonnné",
+            },
+            lose: {
+                noHeroLeft: "Vos 3 héros ont été vaincus",
+                cantDraw: "Vous n'avez plus de carte à piocher",
+                gaveUp: "Vous avez abandonné",
+            },
+        }
+
+        const decidingFirstPlayerJSX = (
+            matchManager.matchPhase.name == "decidingFirstPlayer" &&
+            <div className="matchCenter decidingFirstPlayer">
+                <p>--- Début du match ---</p>
+
+                {matchManager.matchPhase.data.step == "miniGame" &&
+                    <p className="miniGameText animateSlowBlink">Lancer de pièce...</p>
+                }
+
+                {matchManager.matchPhase.data.step == "waitingDecision" && (
+                    matchManager.matchPhase.data.decider == "p1" ?
+                        <>
+                            <p>Choisissez le joueur qui commencera la partie</p>
+                            <div className="flexHori">
+                                <button onClick={() => matchManager.setFirstPlayer("p1")}>Moi</button>
+                                <button onClick={() => matchManager.setFirstPlayer("p2")}>Adversaire</button>
+                            </div>
+                        </>
+                        : <p>Le joueur adverse décide qui commencera la partie<span className="animateSlowBlink">...</span></p>
+                )}
+
+                {matchManager.matchPhase.data.step == "decided" &&
+                    <p>{matchManager.matchPhase.data.firstPlayer == "p1" ? "Vous commencerez en premier" : "L'adversaire commencera en premier"}<span className="animateSlowBlink">...</span></p>
+                }
+            </div>
+        )
+        const duelJSX = (
+            matchManager.matchPhase.name == "duel" &&
+            <>
+                {matchManager.matchPhase.data.winner !== undefined &&
+                    <div
+                        className={"modal matchEnd" + (matchManager.matchPhase.data.winner == "p1" ? " p1Won" : "") + (hideModalMatchEnd ? " hideModalMatchEnd" : "")}>
+                        {!hideModalMatchEnd &&
+                            <div className="message">
+                                <p>{
+                                    matchEndCauseMsg
+                                    [matchManager.matchPhase.data.winner == "p1" ? "win" : "lose"]
+                                    [matchManager.matchPhase.data.defeatCause ?? "cantDraw"]}
+                                </p>
+                                <br />
+                                <p>
+                                    {matchManager.matchPhase.data.winner == "p1" ?
+                                        "Vous remportez" : "L'adversaire remporte"
+                                    } la victoire !
+                                </p>
+                            </div>
+                        }
+                    </div>
+                }
+
+                < BoardContainer matchManager={matchManager}
+                    cardContainer_callbackOnContextMenu={cardContainer_onContextMenuHandler} />
+            </>
+        )
 
 
-    // (usesHook)
+
+        return <>
+            <div className="matchCenter">
+                {matchManager.matchPhase.name == "decidingFirstPlayer" && decidingFirstPlayerJSX}
+                {matchManager.matchPhase.name == "duel" && duelJSX}
+            </div>
+        </>
+    }
+
+
+
+    // --- Hooks ---
+
+    const navigate = useNavigate()
+
     const [cardPreview, set_cardPreview] = useState<CardInstance | undefined>(undefined)
+    const [hideModalMatchEnd, set_hideModalMatchEnd] = useState(false)
+    const [modalCardFullscreen, set_modalCardFullscreen] = useState<{ isOpen: boolean, cardId: number }>({ isOpen: false, cardId: -1 })
 
-    // Init MatchManager (usesHook)
 
-    // Devtool : testPlayersData
-    const testPlayersData: Record<Players, PlayerData> = {
+    // create MatchManager
+
+    const testPlayersData: Record<Players, PlayerData> = {   // Devtool : Test player data
         p1: {
             name: "Christian",
             deck: [31, 31, 31, 33, 33, 33, 16, 16, 16, 2, 2, 2, 32, 32, 32, 111, 111, 111, 243, 243, 243, 17, 83, 83, 83, 10, 161, 146, 146, 146,],
@@ -55,39 +140,53 @@ export default function Match() {
         },
     }
 
-    const matchManager = useMemo(() => new MatchManager(testPlayersData.p1, testPlayersData.p2, { debug: true, logAllEmits: true, bypassValidatePlayersData: true }), []);   // // useMemo parce qu'on ne veut pas recréer l'instance de MatchManager à chaque re-render
+    const matchManager = useMemo(() => new MatchManager(testPlayersData.p1, testPlayersData.p2,
+        // { debug: true, bypassDecideFirstPlayer: true }
+    ), []);   // // useMemo parce qu'on ne veut pas recréer l'instance de MatchManager à chaque re-render
     useSyncExternalStore(matchManager.subscribe, () => matchManager.getObservedVersion());   // Permet de re-render Match à chaque fois qu'une variable de matchManager change
 
+    // Init match
+    useEffect(() => {
+        if (matchManager.matchPhase.name == "init") matchManager.initMatch();
+    }, [matchManager])
 
 
-    if (matchManager.matchPhase == "init") matchManager.initMatch();
 
-    // console.log(matchManager.boardComposition)
+    // --- JSX ---
 
-
-
-    // Handle modalCardFullscreen :
-    const [modalCardFullscreen, set_modalCardFullscreen] = useState<{ isOpen: boolean, cardId: number }>({ isOpen: false, cardId: -1 })
+    const matchCenterJSX = createMatchCenterJSX()
 
 
 
     return (
         <div className="Match">
             <div className="adaptiveArea">
-                <div className="side left">
+                <div className="matchSide left">
                     <div className="cardPreview" onContextMenu={cardPreview_onContextMenuHandler}>
-                        {cardPreview == undefined ? <></> : <Card card={cardPreview.card} appearanceOptions={{canDescriptionOverflow: true}}></Card>}
+                        {cardPreview == undefined ? <div className="noCard">Aperçu de carte</div> : <Card card={cardPreview.card} appearanceOptions={{ canDescriptionOverflow: true }}></Card>}
                     </div>
+
                     <div className="matchActions">
-                        <button className="giveUp" onClick={matchManager.giveUp}>Déclarer forfait</button>
-                        {matchManager.winner && <button className="exit">Quitter le match</button>}
+                        {matchManager.matchPhase.name == "decidingFirstPlayer"
+                            && <button className="exit" onClick={() => navigate("/")}>Quitter le match</button>
+                        }
+
+                        {matchManager.matchPhase.name == "duel"
+                            && (matchManager.matchPhase.data.winner == undefined ?
+                                <button className="giveUp" onClick={matchManager.giveUp}>Déclarer forfait</button>
+                                :
+                                <>
+                                    <button className="hidematchEndModal" onClick={() => set_hideModalMatchEnd(!hideModalMatchEnd)}>Voir / cacher le plateau</button>
+                                    <button className="exit" onClick={() => navigate("/")}>Quitter le match</button>
+                                </>
+                            )
+                        }
                     </div>
                 </div>
 
-                <BoardContainer matchManager={matchManager}
-                    cardContainer_callbackOnContextMenu={cardContainer_onContextMenuHandler} />
+                {matchCenterJSX}
 
-                <div className="side right">
+                <div className="matchSide right">
                     <div className="profile p2"></div>
                     <div className="matchLog"></div>
                     <div className="profile p1"></div>
@@ -113,7 +212,7 @@ function BoardContainer({ matchManager, /** default empy function */ cardContain
         const cardInstance = matchManager.getCardInstanceByUuid(draggedCard)
         if (cardInstance == undefined) return;
 
-        matchManager.askToMoveCardBetweenZones(cardLocation.player, cardLocation.zone, player, zone, cardInstance)
+        matchManager.moveCardBetweenZones_emits(cardLocation.player, cardLocation.zone, player, zone, cardInstance)
     }
 
     function createHandJSX(player: Players): JSX.Element {

@@ -184,6 +184,11 @@ button {
     max-width: 100vw;
 }
 
+/* Concernant les animations */
+.animateSlowBlink{
+    animation: var(--animateSlowBlink);
+}
+
 
 
 /* App */

@@ -1,7 +1,6 @@
-// import type { Card_Type } from "@/types/cardGameElements";
 import type { SuccessResultsStandard } from "@/types/globalApp";
 import { CardInstance } from "./cardInstance";
-import type { HalfBoardZonesConfig, PlayerData, Players, ZonesNames } from "@/types/match";
+import type { HalfBoardZonesConfig, MatchPhase, PlayerData, Players, ZonesNames } from "@/types/match";
 import { cards } from "../CardGameElements/allCards";
 
 
@@ -43,6 +42,7 @@ const VALID_DECK_DETAILS = {
 interface Options {
     debug?: boolean,
     bypassValidatePlayersData?: boolean,
+    bypassDecideFirstPlayer?: boolean,
     logAllEmits?: boolean,
 }
 
@@ -68,7 +68,6 @@ interface Options {
 class MatchManager {
     // Observer system
 
-    // Explications fonctionnement Observer system : (Voir Obsidian > React > Tutos et procédures > Observer system)
     private _listeners = new Set<() => void>();
     private _observedVersion = 0;
 
@@ -80,55 +79,48 @@ class MatchManager {
         return () => this._listeners.delete(callback);
     };
 
-    private emit() { this._observedVersion++; this._listeners.forEach(listener => listener()); }
+    private emit() {
+        this._observedVersion++;
+        this._listeners.forEach(listener => listener());
+    }
+    // Explications fonctionnement Observer system : (Voir Obsidian > React > Tutos et procédures > Observer system)
+    /** */
 
 
 
-    private _playersData: Record<Players, PlayerData>;
+    // Variables
+
     private _options: Options;
-    private _error: string | undefined = undefined;
-    private _matchPhase: "init" | "decidingFirstPlayer" | "duel" | "end" = "init";
-    // private _duelUuid: string;
-    // private _matchLog = [];
-    // matchPhase decidingFirstPlayer vars :
-    // private _firstPlayerDecider: Players | undefined = undefined;
-    // private _firstPlayer: Players | undefined = undefined;
-    // matchPhase duel vars :
-    // private _currentPlayer: Players | undefined = undefined;
-    // private _turnNb: number | undefined = undefined;
-    // private _turnPhase: "standby" | "draw" | "flip" | "battle" | "shift" | undefined = undefined;
+    private _playersData: Record<Players, PlayerData>;
+    private _matchPhase: MatchPhase = { name: "init" }
     private _boardComposition: Record<Players, HalfBoardZonesConfig>;
+    /** - Une liste de référence qui indique où est chaque cardInstance sur le plateau.
+     * Doit être modifiée à chaque fois que matchManager.boardComposition est modifié */
     private _cardInstancesLocations = new Map<string, { player: Players; zone: ZonesNames }>();
-    // matchPhase end vars
-    private _winner: Players | undefined = undefined;
+
+    // Variables unused yet
+    // private _matchLog = [];
+    // private _error: string | undefined = undefined;
+    // private _history: GameState[] = [];
+    // private _historyIndex = 0;
+    // /** - Contient toutes les données de gameplay qui changent au cours du match */
+    // private _matchState: MatchState = { }
+    // private _duelUuid: string;
+    /** */
 
 
-    // Getters and setters
 
-    public get error() { return this._error }
+    // Public getters (accès externe pour lire certaines variables privées)
+
     public get matchPhase() { return this._matchPhase }
     public get boardComposition() { return this._boardComposition; }
     /** - Une liste de référence qui indique où est chaque cardInstance sur le plateau.
      * Doit être modifiée à chaque fois que matchManager.boardComposition est modifié */
     public get cardInstancesLocations() { return this._cardInstancesLocations; }
-    public get winner() { return this._winner }
-    // private set error_emits(value: string | undefined) {
-    //     this.logAnEmit("error", this.error, value);
-    //     this._error = value; this.emit();
-    // }
-    private set matchPhase_emits(value: "init" | "decidingFirstPlayer" | "duel" | "end") {
-        this.logAnEmit("matchPhase", this.matchPhase, value);
-        this._matchPhase = value; this.emit();
-    }
-    private set boardComposition_emits(value: Record<Players, HalfBoardZonesConfig>) {
-        this.logAnEmit("boardComposition", this.boardComposition, value);
-        this._boardComposition = value; this.emit();
-    }
-    private set winner_emits(value: Players | undefined) {
-        this.logAnEmit("winner", this.winner, value);
-        this._winner = value; this.emit();
-    }
 
+    // Setters emitting
+
+    private set matchPhase_emits(value: MatchPhase) { this.emit(); this._matchPhase = value }
 
 
 
@@ -158,14 +150,16 @@ class MatchManager {
 
 
 
-    // --- Methods for devtools and debugging ---
+    // ## Methods for devtools and debugging
 
     debug_enableDebugOptions = () => {
         const windowc = (window as any)
 
         windowc.boardComposition = this.boardComposition;
 
-        windowc.flipZoneCards = (player: Players, zone: ZonesNames) => {
+        windowc.d_flipZoneCards = (player: Players, zone: ZonesNames) => {
+            if (!["duel", "end"].includes(this.matchPhase.name)) return;
+
             this.updateZone_mayEmit(player, zone, (prevCardInstances) => (
                 prevCardInstances.map(cardinstance => {
                     cardinstance.isFaceDown = false
@@ -174,11 +168,15 @@ class MatchManager {
             ))
         }
 
-        windowc.moveCard = (sourceZonePlayer: Players, sourceZone: ZonesNames, targetZonePlayer: Players, targetZone: ZonesNames, cardInstanceToMove: CardInstance, indexInTargetZone?: number) => {
+        windowc.d_moveCard = (sourceZonePlayer: Players, sourceZone: ZonesNames, targetZonePlayer: Players, targetZone: ZonesNames, cardInstanceToMove: CardInstance, indexInTargetZone?: number) => {
+            if (!["duel", "end"].includes(this.matchPhase.name)) return;
+
             this.moveCardBetweenZones_emits(sourceZonePlayer, sourceZone, targetZonePlayer, targetZone, cardInstanceToMove, indexInTargetZone)
         }
 
-        windowc.moveRandomCardsFromZone = (numberToMove: number, sourceZonePlayer: Players, sourceZone: ZonesNames,) => {
+        windowc.d_moveRandomCardsFromZone = (numberToMove: number, sourceZonePlayer: Players, sourceZone: ZonesNames,) => {
+            if (!["duel", "end"].includes(this.matchPhase.name)) return;
+
             const zonenames = ["hero", "swordL", "swordR", "shield", "archerL", "archerR", "field", "deck", "exDeck", "gy", "exGy", "ban", "hand"] as ZonesNames[]
 
             for (let i = 0; i < numberToMove; i++) {
@@ -191,11 +189,16 @@ class MatchManager {
 
 
 
-    // --- Methods for managing this class ---
+    // ## Methods for managing this class (and its systems)
 
-    private logAnEmit = (variableName: string, previousValue: any, newValue: any) => {
-        this._options.logAllEmits && console.log(`[MatchManager] Update ${variableName} :`, previousValue, "->", newValue)
-    }
+    /**
+     * - Pause quelques temps sans pauser l'exécution du code (boutons etc)
+     * - Usage : `await this.wait(3)` 
+     * - Si la fonction appelant doit attendre, rends-la async et retourne Promise<sonReturnTypeNormal>
+     * - Les appels de la fonction appelante doivent aussi être async ou utiliser .then
+     */
+    private wait = (seconds: number) => new Promise(callbackResolve => setTimeout(callbackResolve, seconds * 1000));
+
 
     getCardInstanceByUuid = (uuid: string): CardInstance | undefined => {
         const loc = this._cardInstancesLocations.get(uuid);
@@ -203,9 +206,35 @@ class MatchManager {
         return this._boardComposition[loc.player][loc.zone].content.find(ci => ci.uuid === uuid);
     };
 
+    // Tests historique undo redo :
+
+    // private commit(next: GameState) {
+    //     this._history = this._history.slice(0, this._historyIndex + 1); // coupe le futur si on était revenu en arrière
+    //     this._history.push(structuredClone(next));
+    //     this._historyIndex++;
+    //     this._gameState = next;
+    //     this.emit();
+    // }
+
+    // undo() {
+    //     if (this._historyIndex === 0) return;
+    //     this._historyIndex--;
+    //     this._gameState = structuredClone(this._history[this._historyIndex]);
+    //     this.emit();
+    // }
+
+    // redo() {
+    //     if (this._historyIndex >= this._history.length - 1) return;
+    //     this._historyIndex++;
+    //     this._gameState = structuredClone(this._history[this._historyIndex]);
+    //     this.emit();
+    // }
+    /** */
 
 
-    // --- Methods for updating the board ---
+    // ## Methods to edit match variables
+
+    // ### Board actions
 
     /**
      * - Change le contenu d'une zone de _boardComposition
@@ -216,7 +245,7 @@ class MatchManager {
      * this.updateZone("p2", "hand", previousCards => previousCards.filter(cardInstance => cardInstance.uuid !== "uuidSpecifique"));   // Supprimer une carte de la zone
      * ```
      */
-    private updateZone_mayEmit = (
+    updateZone_mayEmit = (
         player: Players,
         zone: ZonesNames,
         callbackUpdateZoneContent: (prevCardInstances: CardInstance[]) => CardInstance[],
@@ -241,12 +270,11 @@ class MatchManager {
         for (const ci of newZoneContent) this._cardInstancesLocations.set(ci.uuid, { player, zone });
 
 
-        if (shouldEmit) this.boardComposition_emits = newBoardComposition;
-        else this._boardComposition = newBoardComposition;
-
+        this._boardComposition = newBoardComposition
+        if (shouldEmit) this.emit();
     }
 
-    private removeCardFromZone_mayEmit = (
+    removeCardFromZone_mayEmit = (
         zonePlayer: Players, zone: ZonesNames,
         /** Uuid de la CardInstance à enlever */ uuid: string,
         /** (default: true) */ shouldEmit: boolean = true
@@ -264,9 +292,9 @@ class MatchManager {
             (prevCardInstances) => prevCardInstances.filter(ci => ci.uuid !== uuid),
             shouldEmit
         );
-    };
+    }
 
-    private addCardToZone_mayEmit = (
+    addCardToZone_mayEmit = (
         zonePlayer: Players,
         zone: ZonesNames,
         /** CardInstance à ajouter de la zone */ cardInstance: CardInstance,
@@ -282,10 +310,10 @@ class MatchManager {
             },
             shouldEmit
         );
-    };
+    }
 
     /** - Déplace une carte d'une zone à une autre */
-    private moveCardBetweenZones_emits = (
+    moveCardBetweenZones_emits = (
         sourceZonePlayer: Players,
         sourceZone: ZonesNames,
         targetZonePlayer: Players,
@@ -321,49 +349,11 @@ class MatchManager {
         this._options.logAllEmits && console.log(`[MatchManager/moveCardBetweenZones_emits] Moved card from ${sourceZonePlayer}-${sourceZone} to ${targetZonePlayer}-${targetZone}`)
     }
 
-    askToMoveCardBetweenZones = (
-        sourceZonePlayer: Players,
-        sourceZone: ZonesNames,
-        targetZonePlayer: Players,
-        targetZone: ZonesNames,
-        cardInstanceToMove: CardInstance,
-        /** (default 0) (number > 0 uniquement) L'index auquel insérer la carte dans l'array de la zone */ indexInTargetZone: number = 0
-    ) => {
-        const validate_moveCard = (): { success: true } | { success: false, error: string | any[] } => {
-            if (sourceZonePlayer === targetZonePlayer && sourceZone === targetZone) {
-                return { success: false, error: "[matchManager/moveCardBetweenZones_emits] Error: sourceZone and targetZone are the same\n" };
-            }
+    // ### MatchPhase actions
 
-            const cardExists = this._boardComposition[sourceZonePlayer][sourceZone].content
-                .some(cardInstance => cardInstance.uuid === cardInstanceToMove.uuid);
-            if (!cardExists) {
-                return { success: false, error: ["[matchManager/moveCardBetweenZones_emits] Error: CardInstance doesn't exist in SourceZone\n", { cardInstanceToMove }] };
-            };
+    // #### matchPhase init
 
-            return { success: true }
-        }
-
-        // Validation
-        const validationResults = validate_moveCard()
-        if (!validationResults.success) {
-            console.error(validationResults.error);
-            return;
-        }
-
-        this.removeCardFromZone_mayEmit(sourceZonePlayer, sourceZone, cardInstanceToMove.uuid, false);
-        this.addCardToZone_mayEmit(targetZonePlayer, targetZone, cardInstanceToMove, indexInTargetZone, false);
-
-        this.emit()
-        this._options.logAllEmits && console.log(`[MatchManager/moveCardBetweenZones_emits] Moved card from ${sourceZonePlayer}-${sourceZone} to ${targetZonePlayer}-${targetZone}`)
-    }
-
-
-
-
-    // --- Methods for matchPhase init ---
-
-
-    initMatch(): SuccessResultsStandard {
+    initMatch = (): void => {
         const validatePlayersData = (): SuccessResultsStandard => {
             if (this._options.bypassValidatePlayersData) return { success: true }   // devtool-on bypassValidatePlayersData
 
@@ -397,13 +387,65 @@ class MatchManager {
                 if (!maxDarkHeroesOk) error = `Erreur [MatchManager], joueur ${player}: ${ERROR_MSGS.tooManyDarkHeroes}`
                 if (!maxMultiHeroesOk) error = `Erreur [MatchManager], joueur ${player}: ${ERROR_MSGS.tooManyMultiHeroes}`
                 if (!maxHalfHeroesOk) error = `Erreur [MatchManager], joueur ${player}: ${ERROR_MSGS.tooManyHalfHeroes}`
-
             });
 
             if (error) return { success: false, error }
             return { success: true }
         }
 
+
+
+        // Validations
+
+        if (this._matchPhase.name != "init") { console.error(`Erreur [MatchManager]: ${ERROR_MSGS.wrongInitGameCall}`); return; }
+        const result = validatePlayersData()
+        if (!result.success) { console.error(result.error); return; }
+
+        // Init match
+
+        if (this._options.debug) this.debug_enableDebugOptions()
+
+        if (this._options.bypassDecideFirstPlayer) {
+            this.matchPhase_emits = { name: "decidingFirstPlayer", data: { step: "decided", firstPlayer: "p1" } }
+            this.startDuel()
+            return
+        }
+
+        this._decideFirstPlayer()
+    }
+
+    // #### matchPhase decidingFirstPlayer 
+
+    _decideFirstPlayer = async (): Promise<void> => {
+        const tossACoin = (): Players => {
+            return Math.random() < .5 ? "p1" : "p2"
+        }
+
+        if (this.matchPhase.name !== "init") return;
+        
+        this.matchPhase_emits = { name: "decidingFirstPlayer", data: { step: "miniGame" } };
+        await this.wait(2)
+        const firstPlayerDecider = tossACoin()
+
+        this.matchPhase_emits = { name: "decidingFirstPlayer", data: { step: "waitingDecision", decider: firstPlayerDecider } }
+
+        if (firstPlayerDecider == "p2") {
+            await this.wait(3)
+            this.setFirstPlayer(tossACoin())
+        }
+    }
+
+    setFirstPlayer = async (player: Players) => {
+        this.matchPhase_emits = { name: "decidingFirstPlayer", data: { step: "decided", firstPlayer: player } }
+
+        await this.wait(3)
+
+        this.startDuel()
+    }
+
+    // #### matchPhase duel
+
+    startDuel = () => {
         const createCardInstancesFromDeck = (deck: number[]): CardInstance[] => {
             return deck.map((cardId) => new CardInstance(cards[cardId], true))
         }
@@ -420,38 +462,31 @@ class MatchManager {
             }
         }
 
-
-
-        // Validations
-        if (this._matchPhase != "init") return { success: false, error: `Erreur [${import.meta.url.split("/").at(-1)}]: ${ERROR_MSGS.wrongInitGameCall}` };
-        const result = validatePlayersData()
-        if (!result.success) { console.error(result.error); return result }
-
-        this.matchPhase_emits = "decidingFirstPlayer";
-
         populateStartingBoard()
 
-        if (this._options.debug) this.debug_enableDebugOptions()
+        if (this._matchPhase.name === "decidingFirstPlayer" && this._matchPhase.data.step === "decided") {
+            const firstPlayer = this._matchPhase.data.firstPlayer;
 
-        return { success: true }
+            this.matchPhase_emits = {
+                name: "duel", data: {
+                    currentPlayer: firstPlayer,
+                    turnNb: 0,
+                    winner: undefined,
+                    defeatCause: undefined,
+                    turnPhase: { name: "standby" }
+                }
+            }
+        }
+
     }
-
-
-
-    // --- Methods for matchPhase decidingFirstPlayer ---
 
     giveUp = (): void => {
-        this.winner_emits = "p2"
+        if (this._matchPhase.name != "duel") return
+
+        this._matchPhase.data.winner = "p2"
+        this._matchPhase.data.defeatCause = "gaveUp"
+        this.emit()
     }
-
-
-
-    // --- Methods for matchPhase duel ---
-
-
-
-    // --- Methods for matchPhase end ---
-
 }
 
 

@@ -12,5 +12,4 @@ export type AppState = {
     headerHeight: string,
 }
 
-export type SuccessResultsStandard = { success: true } | { success: false, error: string }
-
+export type SuccessResultsStandard = { success: true } | { success: false, error: string | any[] }

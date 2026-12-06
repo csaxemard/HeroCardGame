@@ -19,7 +19,11 @@
         --adaptive3pxInCqw: min(calc(3 / 16.3 * 1cqw), calc(3 / 9.46 * 1cqh));
         --adaptive5pxInCqw: min(calc(5 / 16.3 * 1cqw), calc(5 / 9.46 * 1cqh));
         --adaptive12pxInCqw: min(calc(12 / 16.3 * 1cqw), calc(12 / 9.46 * 1cqh));
+        --adaptive13pxInCqw: min(calc(13 / 16.3 * 1cqw), calc(13 / 9.46 * 1cqh));
         --adaptive16pxInCqw: min(calc(16 / 16.3 * 1cqw), calc(16 / 9.46 * 1cqh));
+        --adaptive18pxInCqw: min(calc(18 / 16.3 * 1cqw), calc(18 / 9.46 * 1cqh));
+        --adaptive19_2pxInCqw: min(calc(19.2 / 16.3 * 1cqw), calc(19.2 / 9.46 * 1cqh));
+        --adaptive20pxInCqw: min(calc(20 / 16.3 * 1cqw), calc(20 / 9.46 * 1cqh));
         --adaptive40pxInCqw: min(calc(40 / 16.3 * 1cqw), calc(40 / 9.46 * 1cqh));
 
         width: 100vw;
@@ -33,28 +37,134 @@
         grid-template-rows: 100%;
         /* overflow: hidden; */
 
-        .side {
+        .matchSide {
             height: 100%;
+            width: 100%;
             max-height: 100%;
-            border: 1px solid white;
+            max-width: 100%;
+
+            padding: 1%;
+            display: flex;
+            flex-direction: column;
+            /* align-items: center; */
+            gap: var(--adaptive20pxInCqw);
 
             .cardPreview {
                 aspect-ratio: 5/7;
                 width: 100%;
                 max-height: 100%;
+                max-width: 100%;
+                .noCard {
+                    width: 100%;
+                    height: 100%;
+                    border-radius: var(--adaptive12pxInCqw);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    border: 1px solid #fff9;
+                }
+            }
+
+            .matchActions {
+                height: 100%;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: repeat(5, 20%);
+                gap: var(--adaptive20pxInCqw);
+
+                button {
+                    border-radius: var(--adaptive12pxInCqw);
+                    padding: var(--adaptive13pxInCqw);
+                    font-size: var(--adaptive18pxInCqw);
+                }
+            }
+        }
+
+        .matchCenter {
+            position: relative;
+            aspect-ratio: 29.5 / 1;
+            height: 100%;
+            width: 100%;
+            max-height: 100%;
+            max-width: 100%;
+
+            .decidingFirstPlayer {
+                height: 100%;
+
+                display: flex;
+                flex-direction: column;
+                gap: 3cqh;
+                justify-content: center;
+                align-items: center;
+
+                font-size: 1.2em;
+                font-size: var(--adaptive19_2pxInCqw);
+
+                & > .flexHori {
+                    gap: 1.6em;
+
+                    button {
+                        /* width: 100px; */
+                        width: 7.5em;
+                        /* height: 50px; */
+                        height: 3.8em;
+                        border-radius: var(--adaptive12pxInCqw);
+                        font-size: var(--adaptive16pxInCqw);
+                    }
+                }
+
+            }
+
+            .matchEnd.modal {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                z-index: 100;
+                backdrop-filter: blur(var(--adaptive3pxInCqw));
+
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                &.hideModalMatchEnd {
+                    backdrop-filter: none;
+                }
+
+                &.p1Won .message {
+                    background-color: var(--bgColoredOrange);
+                    border-color: var(--bgColoredPurpleTop1);
+                    outline-color: var(--bgColoredOrange);
+                }
+
+                .message {
+                    padding: 2%;
+                    border-radius: var(--adaptive12pxInCqw);
+                    background-color: var(--bgColoredPurpleTop1);
+                    border: var(--adaptive2pxInCqw) solid var(--bgColoredOrange);
+                    outline: var(--adaptive5pxInCqw) solid var(--bgColoredPurpleTop1);
+                    font-size: var(--adaptive19_2pxInCqw);
+
+                    p {
+                        text-align: center;
+                    }
+                }
+
+                button {
+                    position: absolute;
+                    right: 50px;
+                    bottom: 50px;
+                }
             }
         }
     }
 }
 
 .BoardContainer {
-    aspect-ratio: 29.5 / 1;
     height: 100%;
     width: 100%;
     max-height: 100%;
     max-width: 100%;
-
-    border: 1px solid white;
+    position: relative;
 
     /* display: flex; */
     display: grid;
@@ -67,12 +177,41 @@
     .hand {
         height: 100%;
         width: 100%;
+        max-height: 100%;
+        max-width: 100%;
         overflow-y: hidden;
         overflow-x: auto;
+
+        padding: 1%;
         display: flex;
+        flex-direction: row-reverse;
         align-items: center;
-        justify-content: center;
-        border: 1px solid white;
+        gap: 1%;
+
+        &.p2 {
+            rotate: 180deg;
+            overflow: hidden;
+        }
+
+        &.p1 {
+            .cardContainer.canTranslateOnHover {
+                transition: margin-top .2s, border-bottom .2s;
+
+                &:hover {
+                    margin-top: -100px;
+                    border-bottom: 100px solid transparent;
+                }
+            }
+        }
+
+        .CardContainer {
+            height: 100%;
+            max-height: 100%;
+            flex: 0 0 auto;
+            border-color: transparent;
+            margin-top: 0;
+            border-bottom: 0 solid transparent;
+        }
     }
 
     .board {
@@ -106,7 +245,6 @@
         row-gap: calc(100% / 59);
         justify-items: center;
         justify-content: center;
-        border: 1px solid white;
 
         &.transitionPerspective-start {
             transform: perspective(500px) translate3d(0, 0, 0) rotateX(80deg) !important;
@@ -268,9 +406,9 @@
                         &:nth-child(1) {
                             scale: .8;
                             z-index: 1;
-                            
+
                         }
-                        
+
                         &:nth-child(n+2) {
                             scale: 1;
                         }

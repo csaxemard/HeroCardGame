@@ -30,6 +30,12 @@
             }
         },
         {
+            "label": "[Web] Dev --host",
+            "type": "shell",
+            "command": "cd ${workspaceFolder} && npm run devHost:web",
+            "problemMatcher": []
+        },
+        {
             "label": "[Web] Build",
             "type": "shell",
             "command": "cd ${workspaceFolder} && npm run build:web",

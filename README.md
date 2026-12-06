@@ -1,13 +1,11 @@
 # Hero Card Game
-v0.3.14
+v0.3.15
 
 
 
 ## Concept
-Ce projet adapte au format numérique le jeu de cartes [Hero Card Game](https://www.instagram.com/hero_cardgame/), créé par Gricha Saxemard.  
-- Plateformes cibles : Application web
-- Site web actuel : [herocardgame.pages.dev](https://herocardgame.pages.dev)
-
+Cette application web adapte au format numérique le jeu de cartes [Hero Card Game](https://www.instagram.com/hero_cardgame/), créé par Gricha Saxemard.  
+- Site web : [herocardgame.fr.eu.org](https://herocardgame.fr.eu.org)
 
 
 <br>
@@ -60,7 +58,8 @@ HeroCardGame/
 ### Liens techniques
 - Dépôt Github monorepo : [github.com/csaxemard/HeroCardGame](https://github.com/csaxemard/HeroCardGame)
 - Dépôt Github site web statique : [github.com/csaxemard/HeroCardGame-web-static](https://github.com/csaxemard/HeroCardGame-web-static)
-- Site statique cloudflare : [herocardgame.pages.dev](https://herocardgame.pages.dev)
+- Site web : [herocardgame.fr.eu.org](https://herocardgame.fr.eu.org)
+- Site statique cloudflare : [herocardgame.pages.dev](https://herocardgame.pages.dev/)
 
 </details>
 
@@ -84,6 +83,7 @@ npm run dev:back       ->   start http://localhost:3000 && tsx watch src/index.t
 npm run build:back     ->   tsc
 npm run start:back     ->   node dist/index.js
 npm run dev:web        ->   vite
+npm run devHost:web    ->   vite --host   // Permet de lancer sur un mobile du réseau local
 npm run build:web      ->   tsc && vite build
 npm run dev:mobile     ->   expo start
 npm run build:mobile   ->   expo build
@@ -91,11 +91,12 @@ npm run build:shared   ->   tsc
 ```
 
 ### Instructions de commit
+- Commenter les options de devtools et options de debug (pour l'instant dans Match.tsx)
 - Incrémenter le numéro de version dans README.md et App.tsx
 - Vérifier tous les changements de fichiers, lancer le projet pour voir si rien n'a été oublié
 - `cd HeroCardGame` (racine du projet)
 - `npm run build:web`
-- `robocopy ./packages/web/dist ./herocardgame-web-static /mir`
+- `robocopy ./packages/web/dist ./herocardgame-web-static /mir /XD ".git"`
     - Supprime le contenu de `./herocardgame-web-static` (sauf .git), le remplace par `./packages/web/dist`
 - `start http://localhost:3000 && npx serve ./herocardgame-web-static`
     - (Lancer ce dist en local pour tester une dernière fois)
@@ -136,27 +137,14 @@ npm run build:shared   ->   tsc
 
 
 ### Tâches en cours
-- Add favicon ✓
-- Add version to footer ✓
-- (Déploiement) J'attend que eu.org me donne l'accord pour utiliser leur nom de domaine via cloudflare
 - (Match) Faire un match simple
     - Curent :
-    - Show card fullscreen on cardPreview Rclick ✓
-    - Show card preview on card Rclick ✓
-    - Add debug options functions ✓
-    - Add getCardInstanceByUuid ✓
-    - Add zone.hasSeveralCard style for fighting zones ✓
-    - Add drag and drop to move card between zones ✓
-    - Add cardInstancesLocations to matchManager ✓
-    - Add functions to update zones, (remove / add card, move card between zones) ✓
-    - Refactor CardInstance to a class instead of a type ✓
+    - Add log to side right
     - 
     - Next :
-    - Add Hand css several cards
-    - Decide first player jsx
-    - Decide first player fonction
     - Pioche, fonction
     - Pioche + hand, jsx
+    - Improve Hand css (wrapper cardContainer)
     - 
     - Futures
         - Bouton pour switch les phases de la partie
@@ -174,73 +162,6 @@ npm run build:shared   ->   tsc
         - RClick card preview pour afficher modal card fullscreen
         - Copier l'UI de dueling book (bouton Quitter le match, log à droite, profils)
         - MatchManager : Functions add card should by default add at the end of zone array
-    - 
-    - Archives
-        - RandomRotate cardContainers du deck et ombre (un minimum de style) ✓
-        - Match : Séparer Board et CardContainer dans des composants internes à Match ✓
-        - Ajouter uuid aux CardInstances
-        - Ajouter les éléments d'UI du plateau du match (mains, créer jsx du board en fonction de l'état du jeu du MatchManager) ✓
-        - Match responsive layout ✓
-        - Préparer des decks ✓
-            <details><summary><h4 style="display: inline-block; width: 90%;">Decks</h4></summary>
-            
-            - SheepSheep
-                - Deck (30) :
-                - 31 Petit mouton *3
-                - 33 Mouton bouffi gris *3
-                - 16 Dragon de la Lumière *3
-                - (Mouton nuage *3)
-                - 2 Mouton légendaire *3
-                - 32 MoutMouton *3
-                - 111 Gardienne des moutons *3
-                - 243 Mouton des montagnes *3
-                - 17 Mini ange céleste *1
-                - 83 Elixir de résurrection *3
-                - 10 Sad robot *1
-                - 161 Sacrifiez vos rêves *1
-                - 146 Alliance des royaumes SheepSheep *3
-                
-                - Extradeck (12) :
-                - 34 Loukine IV, Roi Mouton Doré *3 (héros)
-                - 82 Grichoune VI, Roi Mouton Noir de la Nuit *3 (dark)
-                - 126 Crikinou V, Roi Mouton Arc-en-Ciel *3 (multi)
-                - 264 Dounietchka VII, Reine Moutonne des Rêves *3 (half)
-            - GigaBeast
-                - Deck (30) :
-                - 171 Berceau des Giga Beast *3
-                - 38 Chat Géant des Prairies * 2
-                - 165 Chiot Géant des Montagnes * 2
-                - 168 Lapin Géant des Forêts * 2
-                - 170 Cheval Géant des Nuages * 1
-                - 172 Sur les Traces des Giga Beast * 3
-                - 433 Rainbowpath Giga Beast * 2
-                - 431 Wake Up Giga Beast *3
-                - 432 Playtime Giga Beast *2
-                - 434 Daycare Giga Beast *3
-                - 83 Élixir de Résurrection *2
-                - 17 Mini Ange Celeste *1
-                - 16 Dragon de la Lumière *3
-
-                - exDeck (11) :
-                - 169 Ours, Bête Colossale des Cascades * 3 (héro)
-                - 500 Gabbinella, Sorcière de l'Académie de Magie * 3 (dark)
-                - 175 Panda, Bête Titanesque des Mondes * 1 (multi)
-                - 127 Anatheos, Dragon Prismatique Arc-en-Ciel * 1 (multi)
-                - 173 Hamster, Bête Gigantesque des Champs * 3 (half)
-            ```ts
-            p1: {
-                name: "Christian",
-                deck: [31, 31, 31, 33, 33, 33, 16, 16, 16, 2, 2, 2, 32, 32, 32, 111, 111, 111, 243, 243, 243, 17, 83, 83, 83, 10, 161, 146, 146, 146,],
-                exDeck: [34, 34, 34, 82, 82, 82, 126, 126, 126, 264, 264, 264,]
-            },
-            p2: {
-                name: "SadRobot2026",
-                deck: [171, 171, 171, 38, 38, 165, 165, 168, 168, 170, 172, 172, 172, 433, 433, 431, 431, 431, 432, 432, 434, 434, 434, 83, 83, 17, 16, 16, 16,],
-                exDeck: [169, 169, 169, 500, 500, 500, 175, 127, 173, 173, 173,]
-            },
-            ```
-            </details>
-        - Ajouter les artworks ✓
     - 
     - Concept :
     - Juste attaque et défense, on se tape dessus, une invocation normale par tour
@@ -293,8 +214,68 @@ npm run build:shared   ->   tsc
 - Il faut que j'arrête de faire du refactoring.
     - Tout n'a pas besoin d'être parfait avant de passer à l'étape suivante.
     - Si ça pose problème plus tard je changerai, mais je laisse la décision simple pour l'instant.
+
 - Il faut que j'arrête de voir le projet comme un jeu multijoueur (dans un premier temps)
     - Il faut que je le voie plutôt comme un jeu solo et je ferai les ajustements après, pour rester simple.
+
+<details><summary><h4 style="display: inline-block; width: 90%;">Decks</h4></summary>
+
+- SheepSheep
+    - Deck (30) :
+    - 31 Petit mouton *3
+    - 33 Mouton bouffi gris *3
+    - 16 Dragon de la Lumière *3
+    - (Mouton nuage *3)
+    - 2 Mouton légendaire *3
+    - 32 MoutMouton *3
+    - 111 Gardienne des moutons *3
+    - 243 Mouton des montagnes *3
+    - 17 Mini ange céleste *1
+    - 83 Elixir de résurrection *3
+    - 10 Sad robot *1
+    - 161 Sacrifiez vos rêves *1
+    - 146 Alliance des royaumes SheepSheep *3
+    
+    - Extradeck (12) :
+    - 34 Loukine IV, Roi Mouton Doré *3 (héros)
+    - 82 Grichoune VI, Roi Mouton Noir de la Nuit *3 (dark)
+    - 126 Crikinou V, Roi Mouton Arc-en-Ciel *3 (multi)
+    - 264 Dounietchka VII, Reine Moutonne des Rêves *3 (half)
+- GigaBeast
+    - Deck (30) :
+    - 171 Berceau des Giga Beast *3
+    - 38 Chat Géant des Prairies * 2
+    - 165 Chiot Géant des Montagnes * 2
+    - 168 Lapin Géant des Forêts * 2
+    - 170 Cheval Géant des Nuages * 1
+    - 172 Sur les Traces des Giga Beast * 3
+    - 433 Rainbowpath Giga Beast * 2
+    - 431 Wake Up Giga Beast *3
+    - 432 Playtime Giga Beast *2
+    - 434 Daycare Giga Beast *3
+    - 83 Élixir de Résurrection *2
+    - 17 Mini Ange Celeste *1
+    - 16 Dragon de la Lumière *3
+
+    - exDeck (11) :
+    - 169 Ours, Bête Colossale des Cascades * 3 (héro)
+    - 500 Gabbinella, Sorcière de l'Académie de Magie * 3 (dark)
+    - 175 Panda, Bête Titanesque des Mondes * 1 (multi)
+    - 127 Anatheos, Dragon Prismatique Arc-en-Ciel * 1 (multi)
+    - 173 Hamster, Bête Gigantesque des Champs * 3 (half)
+```ts
+p1: {
+    name: "Christian",
+    deck: [31, 31, 31, 33, 33, 33, 16, 16, 16, 2, 2, 2, 32, 32, 32, 111, 111, 111, 243, 243, 243, 17, 83, 83, 83, 10, 161, 146, 146, 146,],
+    exDeck: [34, 34, 34, 82, 82, 82, 126, 126, 126, 264, 264, 264,]
+},
+p2: {
+    name: "SadRobot2026",
+    deck: [171, 171, 171, 38, 38, 165, 165, 168, 168, 170, 172, 172, 172, 433, 433, 431, 431, 431, 432, 432, 434, 434, 434, 83, 83, 17, 16, 16, 16,],
+    exDeck: [169, 169, 169, 500, 500, 500, 175, 127, 173, 173, 173,]
+},
+```
+</details>
 
 </details>
 

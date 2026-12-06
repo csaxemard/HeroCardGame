@@ -13,6 +13,7 @@
         "build:back": "npm run build -w packages/back",
         "start:back": "npm run start -w packages/back",
         "dev:web": "npm run dev -w packages/web",
+        "devHost:web": "npm run devHost -w packages/web",
         "build:web": "npm run build -w packages/web",
         "dev:mobile": "npm run dev -w packages/mobile",
         "build:mobile": "npm run build -w packages/mobile",
@@ -22,5 +23,8 @@
         "@types/node": "^25.5.0",
         "tsx": "^4.21.0",
         "typescript": "^5.9.3"
+    },
+    "dependencies": {
+        "@dragdroptouch/drag-drop-touch": "^2.0.3"
     }
 }
