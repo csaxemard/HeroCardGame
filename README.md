@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.15
+v0.3.16
 
 
 
@@ -139,11 +139,11 @@ npm run build:shared   ->   tsc
 ### Tâches en cours
 - (Match) Faire un match simple
     - Curent :
-    - Add log to side right
     - 
     - Next :
-    - Pioche, fonction
-    - Pioche + hand, jsx
+    - Go to next turn
+    - Mettre un héro si aucun au début du tour
+    - Pioche
     - Improve Hand css (wrapper cardContainer)
     - 
     - Futures

@@ -51,7 +51,7 @@ export interface PlayerData {
     exDeck: number[],
 }
 
-export type MatchPhase =
+export type MatchPhase = (
     | { name: "init" }
     | {
         name: "decidingFirstPlayer",
@@ -75,5 +75,10 @@ export type MatchPhase =
             | { name: "end", },
         }
     }
+)
 
-
+export interface Message {
+    id: number;
+    text: string;
+    isCentered?: boolean;
+}

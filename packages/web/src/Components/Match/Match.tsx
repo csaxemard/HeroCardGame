@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type JSX } from "react";
-import type { HalfBoardZonesConfig, PlayerData, Players, ZonesNames, ZoneConfig, CardInstance } from "@/types/match";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type JSX } from "react";
+import type { HalfBoardZonesConfig, PlayerData, Players, ZonesNames, ZoneConfig, CardInstance, Message } from "@/types/match";
 import "./Match.css"
 import MatchManager from "@/Core/Match/matchManager";
 import Card, { type CardProps } from "../CardGameElements/Card";
@@ -187,9 +187,17 @@ export default function Match() {
                 {matchCenterJSX}
 
                 <div className="matchSide right">
-                    <div className="profile p2"></div>
-                    <div className="matchLog"></div>
-                    <div className="profile p1"></div>
+                    <div className="profile p2">
+                        <span className="name">{matchManager.playersData.p2.name}</span>
+                        <div className="profileIcon charAsIcon">👑</div>
+                    </div>
+
+                    <MatchLog />
+                    
+                    <div className="profile p1">
+                        <span className="name">{matchManager.playersData.p1.name}</span>
+                        <div className="profileIcon charAsIcon">🦆</div>
+                    </div>
                 </div>
             </div>
 
@@ -348,4 +356,84 @@ function CardContainer({
             <Card {...cardProps}></Card>
         </div >
     )
+}
+
+
+
+// Variable stockée en dehors du composant (global au module). Permet d'exposer une fonction que d'autres fichiers peuvent appeler
+let addMatchLog_internal: ((text: string, isCentered?: boolean) => void) | null = null;
+
+// Fonction wrapper exportée, qui appelle addMatchLog_internal
+/**
+ * Ajoute text à la MatchLog si elle existe
+ */
+export const addMatchLog = (text: string, isCentered: boolean = false) => {
+    if (addMatchLog_internal) {
+        addMatchLog_internal(text, isCentered ?? false); // appelle la vraie fonction qui modifie le state
+    } else {
+        console.warn("MatchLog non montée, message ignoré :", text);
+    }
+};
+
+
+
+/**
+ * --- Exemple d'utilisation dans un composant ---
+ * ```
+ * import MatchLog, { addMatchLog } from "@/Components/Game/MatchLog";
+ * import { useEffect } from "react";
+ * 
+ * export default function Debug() {
+ *     useEffect(() => {
+ *         (window as any).a = addMatchLog
+ *         addMatchLog("Début de la partie...");
+ *         addMatchLog("Le joueur a choisi l'épée");
+ *         addMatchLog("Monstre vaincu !");
+ *     }, [])
+ * 
+ *     return (
+ *         <div>
+ *             <MatchLog />
+ *         </div>
+ *     )
+ * }
+ * ```
+ */
+function MatchLog() {
+    const [messages, setMessages] = useState<Message[]>([]);   // messages: tableau des messages affichés;   setMessages: modifie le state et déclenche le re-render
+
+    const nextIdRef = useRef(0);   // Ref qui persiste entre les rendus sans déclencher de re-render.   nextIdRef.current donne l'ID unique pour le prochain message
+    const scrollContainerRef = useRef<HTMLDivElement>(null);   // Ref pour accéder directement au DOM du conteneur scrollable
+
+    useEffect(() => {
+        // On remplit addMatchLog_internal qui est externe avec une fonction qui modifie le state
+        addMatchLog_internal = (text: string, isCentered: boolean = false) => {
+            setMessages(prev => [...prev, { id: nextIdRef.current++, text, isCentered }]);
+        };
+
+        return () => {   // Le return contient un callback exécuté quand le composant est démonté
+            addMatchLog_internal = null; // Évite les appels sur un composant disparu
+        };
+    }, []);    // S'exécute une seule fois au premier render du composant
+
+    useEffect(() => {
+        if (scrollContainerRef.current) {
+            // scrollContainerRef.current.scrollTop = 0; // Force le scroll tout en haut
+            scrollContainerRef.current.scrollTo(0, scrollContainerRef.current.scrollHeight); // Force le scroll tout en bas
+        }
+    }, [messages]);
+
+    return (
+        <div className="MatchLog">
+            <div className="log-header">Historique</div>
+
+            <div className="messages" ref={scrollContainerRef}>
+                {messages.map(msg => (
+                    <div key={msg.id} className={"message animatefadeInDownward" + (msg.isCentered ? " textCentered" : "")}>
+                        {msg.text}
+                    </div>
+                ))}
+            </div>
+        </div >
+    );
 }

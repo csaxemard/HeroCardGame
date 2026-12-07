@@ -2,6 +2,7 @@ import type { SuccessResultsStandard } from "@/types/globalApp";
 import { CardInstance } from "./cardInstance";
 import type { HalfBoardZonesConfig, MatchPhase, PlayerData, Players, ZonesNames } from "@/types/match";
 import { cards } from "../CardGameElements/allCards";
+import { addMatchLog } from "@/Components/Match/Match";
 
 
 
@@ -112,6 +113,7 @@ class MatchManager {
 
     // Public getters (accès externe pour lire certaines variables privées)
 
+    public get playersData() { return this._playersData }
     public get matchPhase() { return this._matchPhase }
     public get boardComposition() { return this._boardComposition; }
     /** - Une liste de référence qui indique où est chaque cardInstance sur le plateau.
@@ -478,6 +480,7 @@ class MatchManager {
             }
         }
 
+        if (this.matchPhase.name == "duel") addMatchLog((this.matchPhase.data.currentPlayer == "p1" ? "Vous commencez" : "L'adversaire commence") + " en premier",)
     }
 
     giveUp = (): void => {

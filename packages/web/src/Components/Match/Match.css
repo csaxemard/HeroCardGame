@@ -17,7 +17,9 @@
         --adaptive1_5pxInCqw: min(calc(1.5 / 16.3 * 1cqw), calc(1.5 / 9.46 * 1cqh));
         --adaptive2pxInCqw: min(calc(2 / 16.3 * 1cqw), calc(2 / 9.46 * 1cqh));
         --adaptive3pxInCqw: min(calc(3 / 16.3 * 1cqw), calc(3 / 9.46 * 1cqh));
+        --adaptive4pxInCqw: min(calc(3 / 16.3 * 1cqw), calc(3 / 9.46 * 1cqh));
         --adaptive5pxInCqw: min(calc(5 / 16.3 * 1cqw), calc(5 / 9.46 * 1cqh));
+        --adaptive8pxInCqw: min(calc(8 / 16.3 * 1cqw), calc(8 / 9.46 * 1cqh));
         --adaptive12pxInCqw: min(calc(12 / 16.3 * 1cqw), calc(12 / 9.46 * 1cqh));
         --adaptive13pxInCqw: min(calc(13 / 16.3 * 1cqw), calc(13 / 9.46 * 1cqh));
         --adaptive16pxInCqw: min(calc(16 / 16.3 * 1cqw), calc(16 / 9.46 * 1cqh));
@@ -31,11 +33,12 @@
         max-width: 100vw;
         max-height: calc(100vh - var(--headerHeight));
 
+        font-size: var(--adaptive16pxInCqw);
+
         padding: .5%;
         display: grid;
         grid-template-columns: 20% 60% 20%;
         grid-template-rows: 100%;
-        /* overflow: hidden; */
 
         .matchSide {
             height: 100%;
@@ -46,14 +49,28 @@
             padding: 1%;
             display: flex;
             flex-direction: column;
-            /* align-items: center; */
+            align-items: center;
             gap: var(--adaptive20pxInCqw);
+
+            &.right {
+                .profile {
+                    height: 10%;
+                    display: flex;
+                    align-items: center;
+                    gap: 10%;
+
+                    &.p1 {
+                        justify-self: end;
+                    }
+                }
+            }
 
             .cardPreview {
                 aspect-ratio: 5/7;
                 width: 100%;
                 max-height: 100%;
                 max-width: 100%;
+
                 .noCard {
                     width: 100%;
                     height: 100%;
@@ -384,7 +401,7 @@
                 &.gy, &.ban {
                     overflow: hidden;
                     align-items: start;
-                    filter: brightness(.5);
+                    /* filter: brightness(.5); */
                 }
 
                 &.deck, &.exDeck {
@@ -470,4 +487,81 @@
             rotate: var(--randomRotate);
         }
     }
+}
+
+.MatchLog {
+    position: relative;
+    height: 100%;
+    max-height: 100%;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+
+    /* background: #313138; */
+    background: var(--bgColoredPurple);
+    background: var(--bgLowerTransparent1);
+    background: #0002;
+    border-radius: var(--adaptive12pxInCqw);
+    box-shadow: 0 var(--adaptive4pxInCqw) var(--adaptive12pxInCqw) rgba(0, 0, 0, 0.1);
+
+    display: grid;
+    grid-template-rows: 8% 92%;
+
+    .log-header {
+        width: 100%;
+
+        /* background: #2a2a3a; */
+        /* background: var(--bgColoredPurpleTop1); */
+        /* background: var(--bgHigherTransparent1); */
+        /* background: #36363c; */
+        /* color: #fff; */
+        font-weight: 600;
+        /* font-size: 14px; */
+        /* border-bottom: 1px solid #3a3a4a; */
+        border-bottom: 1px solid #fff3;
+
+        padding: 12px 16px;
+    }
+
+    .messages {
+        width: 100%;
+        overflow-y: auto;
+
+        padding: var(--adaptive12pxInCqw);
+        padding-bottom: var(--adaptive12pxInCqw);
+        display: flex;
+        flex-direction: column;
+        gap: var(--adaptive8pxInCqw);
+
+        &::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        &::-webkit-scrollbar-track {
+            /* background: #2a2a3a;
+            background: var(--bgHigherTransparent1); */
+            }
+
+        &::-webkit-scrollbar-thumb {
+            background: #5a5a6e;
+            background: var(--bgHigherTransparent3);
+                border-radius: 3px;
+        }
+
+        .message {
+            /* background: #2e2e39; */
+            /* background: #2a2a3a; */
+            /* background: var(--bgColoredPurpleTop1); */
+            background: var(--bgHigherTransparent1);
+            /* color: #e0e0e0; */
+            border-radius: var(--adaptive8pxInCqw);
+            /* font-size: 13px; */
+            line-height: 1.4;
+            word-wrap: break-word;
+            white-space: break-spaces;
+
+            padding: 4% 5%;
+        }
+    }
+
 }

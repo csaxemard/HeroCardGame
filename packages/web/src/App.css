@@ -23,6 +23,7 @@
     --fullHeightWithHeader: calc(100vh - var(--headerHeight));
     --animateFadeIn: fadeIn 1s ease forwards;
     --animateSlowBlink: slowBlink 2s ease infinite;
+    --animateFadeInDownward: fadeInDownward 1s ease;
     /* Les variables de thèmes sont stockées dans le appState et générées automatiquement */
 }
 
@@ -100,7 +101,7 @@ button {
         background-color: var(--bgHigherTransparent4);
         /* scale: .9; */
         transition: var(--transitionDefaultsBtnActive);
-        
+
     }
 }
 
@@ -185,8 +186,11 @@ button {
 }
 
 /* Concernant les animations */
-.animateSlowBlink{
+.animateSlowBlink {
     animation: var(--animateSlowBlink);
+}
+.animatefadeInDownward {
+    animation: var(--animateFadeInDownward);
 }
 
 
@@ -234,5 +238,17 @@ button {
 
     100% {
         opacity: 1;
+    }
+}
+
+@keyframes fadeInDownward {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
