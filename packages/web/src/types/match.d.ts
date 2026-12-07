@@ -51,30 +51,32 @@ export interface PlayerData {
     exDeck: number[],
 }
 
+export type MatchPhaseNames = "init" | "decidingFirstPlayer" | "duel"
+export type MatchPhaseData_decidingFirstPlayer = (
+    | { step: "miniGame" }
+    | { step: "waitingDecision", decider: Players }
+    | { step: "decided", firstPlayer: Players }
+)
+export type MatchPhaseData_duel = {
+    firstPlayer: Players,
+    currentPlayer: Players,
+    turnNb: number,
+    winner: Players | undefined,
+    defeatCause: "noHeroLeft" | "cantDraw" | "gaveUp" | undefined,
+    turnPhase:
+    | { name: "standby", }
+    | { name: "draw", }
+    | { name: "flip", data: { remainingNormalSummons: number } }
+    | { name: "battle", data: { hasAttacked: string[] }, }
+    | { name: "shift", }
+    | { name: "end", },
+}
+
+
 export type MatchPhase = (
     | { name: "init" }
-    | {
-        name: "decidingFirstPlayer",
-        data:
-        | { step: "miniGame" }
-        | { step: "waitingDecision", decider: Players }
-        | { step: "decided", firstPlayer: Players }
-    }
-    | {
-        name: "duel", data: {
-            currentPlayer: Players,
-            turnNb: number,
-            winner: Players | undefined,
-            defeatCause: "noHeroLeft" | "cantDraw" | "gaveUp" | undefined,
-            turnPhase:
-            | { name: "standby", }
-            | { name: "draw", }
-            | { name: "flip", data: { remainingNormalSummons: number } }
-            | { name: "battle", data: { hasAttacked: string[] }, }
-            | { name: "shift", }
-            | { name: "end", },
-        }
-    }
+    | { name: "decidingFirstPlayer", data: MatchPhaseData_decidingFirstPlayer }
+    | { name: "duel", data: MatchPhaseData_duel }
 )
 
 export interface Message {

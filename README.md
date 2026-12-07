@@ -141,9 +141,8 @@ npm run build:shared   ->   tsc
     - Curent :
     - 
     - Next :
-    - Go to next turn
-    - Mettre un héro si aucun au début du tour
     - Pioche
+    - Mettre un héro si aucun au début du tour
     - Improve Hand css (wrapper cardContainer)
     - 
     - Futures
@@ -169,6 +168,7 @@ npm run build:shared   ->   tsc
 
 ### Tâches suivantes
 
+- (Match style) fix : Sur mobile le texte est trop petit, il s'appuie sur le width de mon écran et pas du sien.
 - (Card game elements) fix : Card flickering on first rendering (because it waits for correct cardCurrentWidth to be computed).
     - Maybe with css cqw as in Match.css ?
 

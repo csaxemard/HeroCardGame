@@ -1,6 +1,6 @@
 import type { SuccessResultsStandard } from "@/types/globalApp";
 import { CardInstance } from "./cardInstance";
-import type { HalfBoardZonesConfig, MatchPhase, PlayerData, Players, ZonesNames } from "@/types/match";
+import type { HalfBoardZonesConfig, MatchPhase, MatchPhaseData_duel, PlayerData, Players, ZonesNames } from "@/types/match";
 import { cards } from "../CardGameElements/allCards";
 import { addMatchLog } from "@/Components/Match/Match";
 
@@ -235,6 +235,7 @@ class MatchManager {
 
 
     // ## Methods to edit match variables
+    /** */
 
     // ### Board actions
 
@@ -424,7 +425,7 @@ class MatchManager {
         }
 
         if (this.matchPhase.name !== "init") return;
-        
+
         this.matchPhase_emits = { name: "decidingFirstPlayer", data: { step: "miniGame" } };
         await this.wait(2)
         const firstPlayerDecider = tossACoin()
@@ -447,7 +448,13 @@ class MatchManager {
 
     // #### matchPhase duel
 
-    startDuel = () => {
+    private _updateMatchPhaseDuelData_mayEmit = (newDuelData: Partial<MatchPhaseData_duel>, /** (Default true) */ shouldEmit: boolean = true) => {
+        if (this.matchPhase.name != "duel") return;
+        this._matchPhase = { ...this.matchPhase, data: { ...this.matchPhase.data, ...newDuelData } }
+        if (shouldEmit) this.emit();
+    }
+
+    startDuel = async () => {
         const createCardInstancesFromDeck = (deck: number[]): CardInstance[] => {
             return deck.map((cardId) => new CardInstance(cards[cardId], true))
         }
@@ -464,23 +471,46 @@ class MatchManager {
             }
         }
 
+
+
+        // Validation
+
+        if (!(this._matchPhase.name === "decidingFirstPlayer" && this._matchPhase.data.step === "decided")) return;
+
+        // Crée le board initial
+
         populateStartingBoard()
 
-        if (this._matchPhase.name === "decidingFirstPlayer" && this._matchPhase.data.step === "decided") {
-            const firstPlayer = this._matchPhase.data.firstPlayer;
+        // Go to turn 1
 
-            this.matchPhase_emits = {
-                name: "duel", data: {
-                    currentPlayer: firstPlayer,
-                    turnNb: 0,
-                    winner: undefined,
-                    defeatCause: undefined,
-                    turnPhase: { name: "standby" }
-                }
+        const firstPlayer = this._matchPhase.data.firstPlayer;
+        this.matchPhase_emits = {
+            name: "duel", data: {
+                firstPlayer: firstPlayer,
+                currentPlayer: firstPlayer,
+                turnNb: 1,
+                winner: undefined,
+                defeatCause: undefined,
+                turnPhase: { name: "standby" },
             }
         }
 
-        if (this.matchPhase.name == "duel") addMatchLog((this.matchPhase.data.currentPlayer == "p1" ? "Vous commencez" : "L'adversaire commence") + " en premier",)
+        if (this.matchPhase.name == "duel") {
+            const playerText = (this.matchPhase.data.currentPlayer == "p1" ? "Vous commencez" : "L'adversaire commence") + " en premier";
+            addMatchLog(`--- Tour ${this.matchPhase.data.turnNb} ---\n${playerText}`, true);
+        }
+    }
+
+    private _switchPlayerTurn_emits = () => {
+        if (this.matchPhase.name != "duel") return;
+
+        let maybeNewTurnNb = this.matchPhase.data.turnNb + (this.matchPhase.data.currentPlayer == this.matchPhase.data.firstPlayer ? 0 : 1);
+        const newCurrentPlayer = this.matchPhase.data.currentPlayer == "p1" ? "p2" : "p1"
+
+        this._updateMatchPhaseDuelData_mayEmit({ currentPlayer: newCurrentPlayer, turnNb: maybeNewTurnNb })
+
+        const playerText = this.matchPhase.data.currentPlayer == "p1" ? "Vous" : "Adversaire"
+        addMatchLog(`--- Tour ${this.matchPhase.data.turnNb} ---\n${playerText}`, true);
     }
 
     giveUp = (): void => {
