@@ -15,4 +15,21 @@ export default class Utils {
             return v.toString(16);
         });
     }
+
+    static arrayShuffle<T>(array: T[]): T[] {
+        const a = [...array];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    /**
+     * - Pause quelques temps sans pauser l'exécution du code (boutons etc)
+     * - Usage : `await this.wait(3)` 
+     * - Si la fonction appelant doit attendre, rends-la async et retourne Promise<sonReturnTypeNormal>
+     * - Les appels de la fonction appelante doivent aussi être async ou utiliser .then
+     */
+    static wait = (seconds: number) => new Promise(resolve => setTimeout(resolve, seconds * 1000));
 }

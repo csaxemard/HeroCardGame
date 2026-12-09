@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.16
+v0.3.18
 
 
 
@@ -22,7 +22,6 @@ Cette application web adapte au format numérique le jeu de cartes [Hero Card Ga
     - Motion
     - React router
     - Styled components
-    - Uuid
 - Outils dev : Typescript
 
 ### Architecture de fichiers
@@ -139,9 +138,9 @@ npm run build:shared   ->   tsc
 ### Tâches en cours
 - (Match) Faire un match simple
     - Curent :
+    - Pioche
     - 
     - Next :
-    - Pioche
     - Mettre un héro si aucun au début du tour
     - Improve Hand css (wrapper cardContainer)
     - 

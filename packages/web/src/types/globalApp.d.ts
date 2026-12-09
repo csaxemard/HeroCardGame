@@ -12,4 +12,8 @@ export type AppState = {
     headerHeight: string,
 }
 
-export type SuccessResultsStandard = { success: true } | { success: false, error: string | any[] }
+/** - Si pas besoin de data, mettre undefined comme paramètre de type */
+export type SuccessResults<T = void> = (
+    (T extends void ? { success: true } : { success: true; data: T })
+    | { success: false, error: any[] }
+)

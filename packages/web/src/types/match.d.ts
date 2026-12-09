@@ -14,33 +14,11 @@ export type Players = "p2" | "p1";
 
 export type ZonesNames = "hero" | "swordL" | "swordR" | "shield" | "archerL" | "archerR" | "field" | "deck" | "exDeck" | "gy" | "exGy" | "ban" | "hand";
 export type ZonesReadableNames = "Héros" | "Épée" | "Bouclier" | "Archer" | "Terrain" | "Deck" | "Extra Deck" | "Cimetière" | "Extra Cimetière" | "Bannie" | "Main";
+export type ZoneContent = CardInstance[];
+export type HalfBoardZones = Record<ZonesNames, ZoneContent>;
+export type Board = Record<Players, HalfBoardZones>;
 
-// export type FightingZoneConfig = { readableName: ZonesReadableNames, content: CardInstance[] };
-// export type DeckZoneConfig = { readableName: ZonesReadableNames, content: CardInstance[] };
-// export type GyZoneConfig = { readableName: ZonesReadableNames, content: CardInstance[] };
-// export type HandZoneConfig = { readableName: ZonesReadableNames, content: CardInstance[] };
-
-// export type ZoneConfig = FightingZoneConfig | DeckZoneConfig | GyZoneConfig | HandZoneConfig;
-export type ZoneConfig = { readableName: ZonesReadableNames, content: CardInstance[] };
-
-export type HalfBoardZonesConfig = Record<ZonesNames, ZoneConfig>
-
-// export interface HalfBoardZonesConfig {
-//     hero: ZoneConfig,
-//     swordL: ZoneConfig,
-//     swordR: ZoneConfig,
-//     shield: ZoneConfig,
-//     archerL: ZoneConfig,
-//     archerR: ZoneConfig,
-//     field: ZoneConfig,
-//     deck: ZoneConfig,
-//     exDeck: ZoneConfig,
-//     gy: ZoneConfig,
-//     exGy: ZoneConfig,
-//     ban: ZoneConfig,
-//     hand: ZoneConfig,
-// }
-
+export type CardsLocations = Map<string, { player: Players; zone: ZonesNames }>;
 
 
 // --- About the match ---
@@ -51,25 +29,36 @@ export interface PlayerData {
     exDeck: number[],
 }
 
-export type MatchPhaseNames = "init" | "decidingFirstPlayer" | "duel"
+export type MatchPhasesNames = "init" | "decidingFirstPlayer" | "duel";
+export type TurnPhasesNames = "standby" | "draw" | "flip" | "battle" | "shift" | "end";
+
 export type MatchPhaseData_decidingFirstPlayer = (
     | { step: "miniGame" }
     | { step: "waitingDecision", decider: Players }
     | { step: "decided", firstPlayer: Players }
 )
+
+export type TurnPhaseData_standby = {}
+export type TurnPhaseData_draw = {}
+export type TurnPhaseData_flip = { remainingNormalSummons: number }
+export type TurnPhaseData_battle = { hasAttacked: string[] }
+export type TurnPhaseData_shift = { hasShifted: string[] }
+export type TurnPhaseData_end = {}
+export type DefeatCauses = "noHeroLeft" | "cantDraw" | "gaveUp"
+
 export type MatchPhaseData_duel = {
     firstPlayer: Players,
     currentPlayer: Players,
     turnNb: number,
     winner: Players | undefined,
-    defeatCause: "noHeroLeft" | "cantDraw" | "gaveUp" | undefined,
+    defeatCause: DefeatCauses | undefined,
     turnPhase:
-    | { name: "standby", }
-    | { name: "draw", }
-    | { name: "flip", data: { remainingNormalSummons: number } }
-    | { name: "battle", data: { hasAttacked: string[] }, }
-    | { name: "shift", }
-    | { name: "end", },
+    | { name: "standby", data: TurnPhaseData_standby }
+    | { name: "draw", data: TurnPhaseData_draw }
+    | { name: "flip", data: TurnPhaseData_flip }
+    | { name: "battle", data: TurnPhaseData_battle, }
+    | { name: "shift", data: TurnPhaseData_shift, }
+    | { name: "end", data: TurnPhaseData_end },
 }
 
 
@@ -78,6 +67,10 @@ export type MatchPhase = (
     | { name: "decidingFirstPlayer", data: MatchPhaseData_decidingFirstPlayer }
     | { name: "duel", data: MatchPhaseData_duel }
 )
+
+
+
+// --- About the match logs ---
 
 export interface Message {
     id: number;

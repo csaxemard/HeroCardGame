@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type JSX } from "react";
-import type { HalfBoardZonesConfig, PlayerData, Players, ZonesNames, ZoneConfig, CardInstance, Message } from "@/types/match";
+import type { HalfBoardZones, PlayerData, Players, ZonesNames, ZoneContent, CardInstance, ZonesReadableNames } from "@/types/match";
 import "./Match.css"
 import MatchManager from "@/Core/Match/matchManager";
 import Card, { type CardProps } from "../CardGameElements/Card";
 import ModalCardFullscreen from "./ModalCardFullscreen";
 import { useNavigate } from "react-router";
+import { MatchLogStore } from "@/Core/Match/matchLogStore";
 
 
 
@@ -34,59 +35,59 @@ export default function Match() {
     function createMatchCenterJSX(): JSX.Element {
         const matchEndCauseMsg: Record<"win" | "lose", Record<"noHeroLeft" | "cantDraw" | "gaveUp", string>> = {
             win: {
-                noHeroLeft: "Vous avez vaincu les 3 héros de l'adversaire",
-                cantDraw: "L'adversaire n'a plus de carte à piocher",
-                gaveUp: "L'adversaire a abandonnné",
+                noHeroLeft: "Vous avez vaincu les 3 héros de l'adversaire.",
+                cantDraw: "L'adversaire n'a plus de carte à piocher.",
+                gaveUp: "L'adversaire a abandonnné.",
             },
             lose: {
-                noHeroLeft: "Vos 3 héros ont été vaincus",
-                cantDraw: "Vous n'avez plus de carte à piocher",
-                gaveUp: "Vous avez abandonné",
+                noHeroLeft: "Vos 3 héros ont été vaincus.",
+                cantDraw: "Vous n'avez plus de carte à piocher.",
+                gaveUp: "Vous avez abandonné.",
             },
         }
 
         const decidingFirstPlayerJSX = (
-            matchManager.matchPhase.name == "decidingFirstPlayer" &&
+            matchM.matchPhase.name == "decidingFirstPlayer" &&
             <div className="matchCenter decidingFirstPlayer">
                 <p>--- Début du match ---</p>
 
-                {matchManager.matchPhase.data.step == "miniGame" &&
+                {matchM.matchPhase.data.step == "miniGame" &&
                     <p className="miniGameText animateSlowBlink">Lancer de pièce...</p>
                 }
 
-                {matchManager.matchPhase.data.step == "waitingDecision" && (
-                    matchManager.matchPhase.data.decider == "p1" ?
+                {matchM.matchPhase.data.step == "waitingDecision" && (
+                    matchM.matchPhase.data.decider == "p1" ?
                         <>
                             <p>Choisissez le joueur qui commencera la partie</p>
                             <div className="flexHori">
-                                <button onClick={() => matchManager.setFirstPlayer("p1")}>Moi</button>
-                                <button onClick={() => matchManager.setFirstPlayer("p2")}>Adversaire</button>
+                                <button onClick={() => matchM.setFirstPlayer("p1")}>Moi</button>
+                                <button onClick={() => matchM.setFirstPlayer("p2")}>Adversaire</button>
                             </div>
                         </>
                         : <p>Le joueur adverse décide qui commencera la partie<span className="animateSlowBlink">...</span></p>
                 )}
 
-                {matchManager.matchPhase.data.step == "decided" &&
-                    <p>{matchManager.matchPhase.data.firstPlayer == "p1" ? "Vous commencerez en premier" : "L'adversaire commencera en premier"}<span className="animateSlowBlink">...</span></p>
+                {matchM.matchPhase.data.step == "decided" &&
+                    <p>{matchM.matchPhase.data.firstPlayer == "p1" ? "Vous commencerez en premier" : "L'adversaire commencera en premier"}<span className="animateSlowBlink">...</span></p>
                 }
             </div>
         )
         const duelJSX = (
-            matchManager.matchPhase.name == "duel" &&
+            matchM.matchPhase.name == "duel" &&
             <>
-                {matchManager.matchPhase.data.winner !== undefined &&
+                {matchM.matchPhase.data.winner !== undefined &&
                     <div
-                        className={"modal matchEnd" + (matchManager.matchPhase.data.winner == "p1" ? " p1Won" : "") + (hideModalMatchEnd ? " hideModalMatchEnd" : "")}>
+                        className={"modal matchEnd" + (matchM.matchPhase.data.winner == "p1" ? " p1Won" : "") + (hideModalMatchEnd ? " hideModalMatchEnd" : "")}>
                         {!hideModalMatchEnd &&
                             <div className="message">
                                 <p>{
                                     matchEndCauseMsg
-                                    [matchManager.matchPhase.data.winner == "p1" ? "win" : "lose"]
-                                    [matchManager.matchPhase.data.defeatCause ?? "cantDraw"]}
+                                    [matchM.matchPhase.data.winner == "p1" ? "win" : "lose"]
+                                    [matchM.matchPhase.data.defeatCause ?? "cantDraw"]}
                                 </p>
                                 <br />
                                 <p>
-                                    {matchManager.matchPhase.data.winner == "p1" ?
+                                    {matchM.matchPhase.data.winner == "p1" ?
                                         "Vous remportez" : "L'adversaire remporte"
                                     } la victoire !
                                 </p>
@@ -95,7 +96,7 @@ export default function Match() {
                     </div>
                 }
 
-                < BoardContainer matchManager={matchManager}
+                < BoardContainer matchM={matchM}
                     cardContainer_callbackOnContextMenu={cardContainer_onContextMenuHandler} />
             </>
         )
@@ -104,8 +105,8 @@ export default function Match() {
 
         return <>
             <div className="matchCenter">
-                {matchManager.matchPhase.name == "decidingFirstPlayer" && decidingFirstPlayerJSX}
-                {matchManager.matchPhase.name == "duel" && duelJSX}
+                {matchM.matchPhase.name == "decidingFirstPlayer" && decidingFirstPlayerJSX}
+                {matchM.matchPhase.name == "duel" && duelJSX}
             </div>
         </>
     }
@@ -140,15 +141,20 @@ export default function Match() {
         },
     }
 
-    const matchManager = useMemo(() => new MatchManager(testPlayersData.p1, testPlayersData.p2,
-        // { debug: true, bypassDecideFirstPlayer: true }
-    ), []);   // // useMemo parce qu'on ne veut pas recréer l'instance de MatchManager à chaque re-render
-    useSyncExternalStore(matchManager.subscribe, () => matchManager.getObservedVersion());   // Permet de re-render Match à chaque fois qu'une variable de matchManager change
+    const logStore = useMemo(() => new MatchLogStore(), []);
+
+    const matchM = useMemo(() => new MatchManager(
+        testPlayersData.p1, testPlayersData.p2,
+        { debug: true, bypassDecideFirstPlayer: true },
+        logStore,
+    ), [logStore]);   // // useMemo parce qu'on ne veut pas recréer l'instance de MatchManager à chaque re-render
+    useSyncExternalStore(matchM.subscribe, () => matchM.getObservedVersion());   // Permet de re-render Match à chaque fois qu'une variable de matchM change
 
     // Init match
     useEffect(() => {
-        if (matchManager.matchPhase.name == "init") matchManager.initMatch();
-    }, [matchManager])
+        if (matchM.matchPhase.name == "init") matchM.initMatch();
+    }, [matchM])
+
 
 
 
@@ -167,13 +173,13 @@ export default function Match() {
                     </div>
 
                     <div className="matchActions">
-                        {matchManager.matchPhase.name == "decidingFirstPlayer"
+                        {matchM.matchPhase.name == "decidingFirstPlayer"
                             && <button className="exit" onClick={() => navigate("/")}>Quitter le match</button>
                         }
 
-                        {matchManager.matchPhase.name == "duel"
-                            && (matchManager.matchPhase.data.winner == undefined ?
-                                <button className="giveUp" onClick={matchManager.giveUp}>Déclarer forfait</button>
+                        {matchM.matchPhase.name == "duel"
+                            && (matchM.matchPhase.data.winner == undefined ?
+                                <button className="giveUp" onClick={() => matchM.giveUp("p1")}>Déclarer forfait</button>
                                 :
                                 <>
                                     <button className="hidematchEndModal" onClick={() => set_hideModalMatchEnd(!hideModalMatchEnd)}>Voir / cacher le plateau</button>
@@ -188,14 +194,14 @@ export default function Match() {
 
                 <div className="matchSide right">
                     <div className="profile p2">
-                        <span className="name">{matchManager.playersData.p2.name}</span>
+                        <span className="name">{matchM.playersData.p2.name}</span>
                         <div className="profileIcon charAsIcon">👑</div>
                     </div>
 
-                    <MatchLog />
-                    
+                    <MatchLog store={logStore} />
+
                     <div className="profile p1">
-                        <span className="name">{matchManager.playersData.p1.name}</span>
+                        <span className="name">{matchM.playersData.p1.name}</span>
                         <div className="profileIcon charAsIcon">🦆</div>
                     </div>
                 </div>
@@ -208,23 +214,42 @@ export default function Match() {
 
 
 /**
- * - Crée le plateau du match, avec le contenu de boardComposition (tiré du matchManager)
+ * - Crée le plateau du match, avec le contenu de board (tiré du matchM)
  */
-function BoardContainer({ matchManager, /** default empy function */ cardContainer_callbackOnContextMenu = () => { } }: { matchManager: MatchManager, cardContainer_callbackOnContextMenu: ((e: React.MouseEvent, cardInstance: CardInstance) => void) }) {
+function BoardContainer({
+    matchM,
+      /** - (Default empy function) */ cardContainer_callbackOnContextMenu = () => { }
+}: {
+    matchM: MatchManager,
+    cardContainer_callbackOnContextMenu: ((e: React.MouseEvent, cardInstance: CardInstance) => void)
+}) {
+    // Functions
+
     function zone_onDropHandler(player: Players, zone: ZonesNames) {
         if (draggedCard == undefined) return;
 
-        const cardLocation = matchManager.cardInstancesLocations.get(draggedCard)
+        const cardLocation = matchM.cardsLocations.get(draggedCard)
         if (cardLocation == undefined) return;
 
-        const cardInstance = matchManager.getCardInstanceByUuid(draggedCard)
+        const cardInstance = matchM.getCardInstanceByUuid(draggedCard)
         if (cardInstance == undefined) return;
 
-        matchManager.moveCardBetweenZones_emits(cardLocation.player, cardLocation.zone, player, zone, cardInstance)
+        // matchM.moveCardBetweenZones_emits(cardLocation.player, cardLocation.zone, player, zone, cardInstance)
+    }
+
+    function zone_onClickHandler(player: Players, zone: ZonesNames) {
+        const canDraw = (
+            zone == "deck"
+            && matchM.matchPhase.name == "duel"
+            && matchM.matchPhase.data.turnPhase.name == "draw"
+        )
+        if (canDraw) {
+            matchM.drawCard(player)
+        }
     }
 
     function createHandJSX(player: Players): JSX.Element {
-        const handContent = matchManager.boardComposition[player].hand.content;
+        const handContent = matchM.board[player].hand;
 
         const handContentJSX = (handContent.length == 0 ?
             <></>
@@ -247,17 +272,45 @@ function BoardContainer({ matchManager, /** default empy function */ cardContain
 
     function createBoardJSX(): JSX.Element {
         let zonesJSX: JSX.Element[] = []
+        const zonesReadableNames: Record<ZonesNames, ZonesReadableNames> = {
+            hero: "Héros",
+            swordL: "Épée",
+            swordR: "Épée",
+            shield: "Bouclier",
+            archerL: "Archer",
+            archerR: "Archer",
+            field: "Terrain",
+            deck: "Deck",
+            exDeck: "Extra Deck",
+            gy: "Cimetière",
+            exGy: "Extra Cimetière",
+            ban: "Bannie",
+            hand: "Main",
+        }
 
-        for (const [player, halfBoardZonesConfig] of (Object.entries(matchManager.boardComposition) as [Players, HalfBoardZonesConfig][])) {
-            for (const [zoneName, zoneConfig] of (Object.entries(halfBoardZonesConfig) as [ZonesNames, ZoneConfig][])) {
+        /* Note : ordre d'affichage des cartes d'une zone
+            Chaque zone contient CardInstance[]
+            zone[0] est affiché derrière zone[1] qui est derrière ... zone[-1]
+            zone[-1] est affiché au dessus de la pile
+        */
+
+        for (const [player, HalfBoardZones] of (Object.entries(matchM.board) as [Players, HalfBoardZones][])) {
+            for (const [zoneName, zoneContent] of (Object.entries(HalfBoardZones) as [ZonesNames, ZoneContent][])) {
                 if (zoneName == "hand") continue;
 
                 // Clamp le nombre de cartes à afficher si deck zone
-                const zoneContent = ["deck", "exDeck"].includes(zoneName) ? zoneConfig.content.filter((_, index) => index < 7) : zoneConfig.content
+                // Todo : Clamp à partir de la fin
+                // Todo : ne plus clap les cartes des decks, mais enleve la shadow au cartes en dessous de 7 (à tester)
+                const zoneContentClamped = ["deck", "exDeck"].includes(zoneName)
+                    ? zoneContent.slice(0, 7)
+                    : zoneContent;
+                // console.log(["deck", "exDeck"].includes(zoneName), zoneContent.splice(7, 3))
+                // const zoneContentClamped = ["deck", "exDeck"].includes(zoneName) ? zoneContent.splice(7) : zoneContent
+                // const zoneContentClamped = zoneContent
 
-                const hasCard: boolean = zoneConfig.content.length > 0;
-                const hasSeveralCards: boolean = zoneConfig.content.length > 1;
-                const dataNbCards = hasCard ? zoneConfig.content.length : undefined    // data retourne un str, pour le content du before
+                const hasCard: boolean = zoneContent.length > 0;
+                const hasSeveralCards: boolean = zoneContent.length > 1;
+                const dataNbCards = hasCard ? zoneContent.length : undefined    // data retourne un str, pour le content du before
                 const enableRandomRotate = ["deck", "exDeck"].includes(zoneName)
 
                 const classes = (
@@ -266,10 +319,10 @@ function BoardContainer({ matchManager, /** default empy function */ cardContain
                     + (hasCard && hasSeveralCards ? " hasSeveralCards" : "")
                 )
 
-                const styles = hasCard ? { "--nbCards": `${zoneConfig.content.length}`, } as CSSProperties : {}
+                const styles = hasCard ? { "--nbCards": `${zoneContent.length}`, } as CSSProperties : {}
 
                 const contentJSX: JSX.Element[] | string = (hasCard ?
-                    zoneContent.map((cardInstance, index) => (
+                    zoneContentClamped.map((cardInstance, index) => (
                         <CardContainer key={cardInstance.uuid}
                             cardProps={{ card: cardInstance.card, isFaceDown: cardInstance.isFaceDown }}
                             indexInZone={hasSeveralCards ? index : undefined}
@@ -278,7 +331,7 @@ function BoardContainer({ matchManager, /** default empy function */ cardContain
                             callbackOnDragEnd={() => set_draggedCard(undefined)}
                             callbackOnContextMenu={(e) => cardContainer_callbackOnContextMenu(e, cardInstance)}
                         />
-                    )) : zoneConfig.readableName
+                    )) : zonesReadableNames[zoneName]
                 );
 
                 zonesJSX.push(
@@ -342,8 +395,6 @@ function CardContainer({
             : {}
     ), [randomRotate]);
 
-
-
     return (
         <div
             className={"CardContainer" + (randomRotate ? " randomRotate" : "")}
@@ -359,62 +410,23 @@ function CardContainer({
 }
 
 
-
-// Variable stockée en dehors du composant (global au module). Permet d'exposer une fonction que d'autres fichiers peuvent appeler
-let addMatchLog_internal: ((text: string, isCentered?: boolean) => void) | null = null;
-
-// Fonction wrapper exportée, qui appelle addMatchLog_internal
 /**
- * Ajoute text à la MatchLog si elle existe
- */
-export const addMatchLog = (text: string, isCentered: boolean = false) => {
-    if (addMatchLog_internal) {
-        addMatchLog_internal(text, isCentered ?? false); // appelle la vraie fonction qui modifie le state
-    } else {
-        console.warn("MatchLog non montée, message ignoré :", text);
-    }
-};
-
-
-
-/**
- * --- Exemple d'utilisation dans un composant ---
- * ```
- * import MatchLog, { addMatchLog } from "@/Components/Game/MatchLog";
- * import { useEffect } from "react";
- * 
- * export default function Debug() {
- *     useEffect(() => {
- *         (window as any).a = addMatchLog
- *         addMatchLog("Début de la partie...");
- *         addMatchLog("Le joueur a choisi l'épée");
- *         addMatchLog("Monstre vaincu !");
- *     }, [])
- * 
- *     return (
- *         <div>
- *             <MatchLog />
- *         </div>
- *     )
- * }
+ * - Affiche l'historique des messages du match.
+ * - Lit les messages depuis un `MatchLogStore` via `useSyncExternalStore` : Seuls MatchLog re-render, pas Board.
+ * - Scroll automatiquement vers le bas à chaque nouveau message.
+ *
+ * #### Props
+ * - `store` : store observable contenant les messages (`subscribe`, `getSnapshot`, `add`)
+ *
+ * #### Usage
+ * ```tsx
+ * const logStore = useMemo(() => new MatchLogStore(), []);
+ * <MatchLog store={logStore} />
  * ```
  */
-function MatchLog() {
-    const [messages, setMessages] = useState<Message[]>([]);   // messages: tableau des messages affichés;   setMessages: modifie le state et déclenche le re-render
-
-    const nextIdRef = useRef(0);   // Ref qui persiste entre les rendus sans déclencher de re-render.   nextIdRef.current donne l'ID unique pour le prochain message
+function MatchLog({ store }: { store: MatchLogStore }) {
+    const messages = useSyncExternalStore(store.subscribe, store.getSnapshot);
     const scrollContainerRef = useRef<HTMLDivElement>(null);   // Ref pour accéder directement au DOM du conteneur scrollable
-
-    useEffect(() => {
-        // On remplit addMatchLog_internal qui est externe avec une fonction qui modifie le state
-        addMatchLog_internal = (text: string, isCentered: boolean = false) => {
-            setMessages(prev => [...prev, { id: nextIdRef.current++, text, isCentered }]);
-        };
-
-        return () => {   // Le return contient un callback exécuté quand le composant est démonté
-            addMatchLog_internal = null; // Évite les appels sur un composant disparu
-        };
-    }, []);    // S'exécute une seule fois au premier render du composant
 
     useEffect(() => {
         if (scrollContainerRef.current) {

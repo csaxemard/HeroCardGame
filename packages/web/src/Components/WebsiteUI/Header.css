@@ -33,8 +33,10 @@
     }
 }
 
+/* Style */
 .Header {
     position: relative;
+    z-index: 200;
 
     header {
         width: 100%;
