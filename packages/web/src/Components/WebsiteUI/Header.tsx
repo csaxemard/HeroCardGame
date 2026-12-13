@@ -3,7 +3,7 @@ import "./Header.css"
 import { updateThemeInLocalStorage } from "@/themes";
 import { useContext, useEffect, useState, type CSSProperties } from "react";
 import { AppContext } from "@/appContext";
-import type { AppState } from "@/types/globalApp";
+import type { AppState } from "@/Types/GlobalApp";
 
 
 
@@ -58,6 +58,16 @@ export default function Header({ headerIsHiddenByDefault = false }) {
         set_headerIsHidden(!headerIsHidden)
     }
 
+    function toggleFullscreen() {
+        if (document.fullscreenElement) {
+            document.exitFullscreen()
+            set_fullscreenIsOn(false)
+            return;
+        }
+        else document.querySelector(`body`)?.requestFullscreen()
+        set_fullscreenIsOn(true)
+    }
+
     function closeMobileMenu() {
         setMobileMenuOpen(false);
     }
@@ -65,8 +75,9 @@ export default function Header({ headerIsHiddenByDefault = false }) {
 
 
     // --- Logic ---
-    
+
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [fullscreenIsOn, set_fullscreenIsOn] = useState(false);
 
     // Context
     const appContext = useContext(AppContext)
@@ -93,7 +104,7 @@ export default function Header({ headerIsHiddenByDefault = false }) {
             <header className={"" + (headerIsHidden ? " headerIsHidden" : "")}>
                 <Link to="/" className="appLogoLink">Hero Card Game</Link>
 
-                <button 
+                <button
                     className={`hamburgerMenu ${mobileMenuOpen ? 'open' : ''}`}
                     onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                     type="button"
@@ -128,9 +139,11 @@ export default function Header({ headerIsHiddenByDefault = false }) {
                     <NavLink to="/" className="navLink navDrawerItem" onClick={closeMobileMenu}>Accueil</NavLink>
 
                     <div className="hideHeaderBtnPlaceholder"></div>
+                    <div className="hideHeaderBtnPlaceholder"></div>
                 </nav >
             </header >
             <button className={"hideHeader charAsIcon" + (headerIsHidden ? " headerIsHidden" : "")} title="Afficher / Masquer le bandeau de navigation" onClick={() => hideHeader()}>{headerIsHidden ? "▽" : "△"}</button>
+            <button className={"fullscreen charAsIcon" + (fullscreenIsOn ? " fullscreen" : "")} title="Activer / Désactiver le mode plein écran" onClick={() => toggleFullscreen()}>{fullscreenIsOn ? "◱" : "⛶"}</button>
         </div>
     )
 }

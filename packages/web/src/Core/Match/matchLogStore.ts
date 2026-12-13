@@ -1,4 +1,4 @@
-import type { Message } from "@/types/match";
+import type { Message } from "@/Types/Match";
 
 
 

@@ -1,4 +1,4 @@
-import type { CardCollectionsAcronyms } from "@/types/cardGameElements";
+import type { CardCollectionsAcronyms } from "@/Types/CardGameElements";
 
 export const cardCollections: Record<CardCollectionsAcronyms, string> = {
     LADL: "Les Armes de Légende",

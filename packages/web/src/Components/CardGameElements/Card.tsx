@@ -1,4 +1,4 @@
-import type { Card_Type, CardCategories, CardTypes } from "@/types/cardGameElements"
+import type { Card_Type, CardCategories, CardTypes } from "@/Types/CardGameElements"
 import "./Card.css"
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type JSX } from "react";
 
@@ -8,7 +8,7 @@ export interface CardProps {
     /** - La carte à afficher */ card: Card_Type | undefined,
     /** - (default false) Affiche la carte en face cachée */ isFaceDown?: boolean,
     /** - (default {}) Pour ajouter des CssVars par exemple */ customStyle?: CSSProperties,
-    /** - Ajoute des options concernant l'apparence de la carte */
+    /** - (default {}) Ajoute des options concernant l'apparence de la carte */
     appearanceOptions?: {
         /** - (default false) Permet de scroller la description pour afficher tout le texte */ canDescriptionOverflow?: boolean,
         /** - (default false) Affiche la référence de la carte et le copyright */ showTechnicalMetadata?: boolean,
@@ -112,7 +112,7 @@ function Content({
                 <div className={"starsContainer" + (explicitStarNb ? " explicitStarNb" : "")} style={{ "--nbStars": `"${card.stars}"` } as CSSProperties}>
                     {[...Array(card.stars)].map((_, i) => (
                         <div key={i} className="star">
-                            <img src="/images/cardDesignElements/star.png" alt="star" />
+                            <img src="/images/cardDesignElements/star.png" alt="star" draggable="false" />
                         </div>
                     ))}
                 </div>),
@@ -139,7 +139,7 @@ function Content({
             </div>
 
             <div className="imgArea">
-                <img className="artwork" src={`/images/cardArtworks/${card.id}.jpg`} alt="work" />
+                <img className="artwork" src={`/images/cardArtworks/${card.id}.jpg`} alt="work" draggable="false" />
 
                 {monstresCategories.includes(card.category) && reusableElements.starsContainer}
 
@@ -263,7 +263,7 @@ function Content({
         classes += " isFaceDown"
         // + (isExtraDeck ? " isExtraDeck" : "")
 
-        content = <img className="cardBack" src={imgSrc} />
+        content = <img className="cardBack" draggable="false" src={imgSrc} />
     } else {
         const designElementsByTypes: Record<string, Record<CardTypes, string>> = {
             icons: { "water": "🌊", fire: "🔥", force: "⚔️", magic: "🌀", multicolored: "🌈", plant: "🌳", wind: "🪽" },

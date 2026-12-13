@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from "react";
 import ClassicLayout from "@/Layouts/ClassicLayout";
 import Card from "@/Components/CardGameElements/Card";
-import type { Card_Type } from "@/types/cardGameElements";
+import type { Card_Type } from "@/Types/CardGameElements";
 import { cards } from "@/Core/CardGameElements/allCards";
 import styled from "styled-components";
 

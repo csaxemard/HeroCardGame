@@ -1,29 +1,17 @@
-.ModalChoseCards {
+.ModalChooseCards {
     position: absolute;
-    top: 0;
-    left: 0;
     width: 100%;
     height: 100%;
     z-index: 100;
     background-color: rgba(0, 0, 0, .3);
     backdrop-filter: blur(2px);
 
-    padding: 50px;
+    padding: var(--adaptive50pxInCqw);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 30px;
-
-    &::before {
-        position: absolute;
-        content: "";
-        top: 100%;
-        height: 100px;
-        width: 100%;
-
-        background-color: rgba(0, 0, 0, .3);
-    }
+    gap: var(--adaptive30pxInCqw);
 
 
     button.removeModal {
@@ -47,30 +35,27 @@
     }
 
     .cardsList {
-        position: relative;
-        width: fit-content;
-        max-width: 100%;
         height: fit-content;
-        max-height: 100%;
-        border-top: 5px solid goldenrod;
-        border-bottom: 5px solid goldenrod;
-        border-radius: 12px;
-        padding: 30px 20px;
+        width: 100%;
         overflow-y: auto;
 
+        border-top: var(--adaptive5pxInCqw) solid goldenrod;
+        border-bottom: var(--adaptive5pxInCqw) solid goldenrod;
+        border-radius: 12px;
+
+        padding: 2%;
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
         align-items: center;
-        gap: 20px;
 
-        img {
-            max-height: 100%;
-            height: calc(var(--fullHeightWithHeader) / 3);
-            border-radius: 1em;
-            aspect-ratio: 2142 / 2992;
+        &::-webkit-scrollbar-track {
+            margin: 2cqh 0;
+        }
+
+        .cardContainer {
+            width: var(--cardsWidth);
+            margin: 1.5%;
         }
     }
 }
-
-.after {}

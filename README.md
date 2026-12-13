@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.18
+v0.3.19
 
 
 
@@ -138,16 +138,12 @@ npm run build:shared   ->   tsc
 ### Tâches en cours
 - (Match) Faire un match simple
     - Curent :
-    - Pioche
+    - app fz adaptive
     - 
     - Next :
-    - Mettre un héro si aucun au début du tour
-    - Improve Hand css (wrapper cardContainer)
     - 
     - Futures
-        - Bouton pour switch les phases de la partie
-        - Draw phase : Pioche 4
-        - Standby : Propose de mettre un héro si aucun
+        - Improve Hand css (wrapper cardContainer)
         - Battle : Bouton pour Héros tape héros, si héros adv def < héro atk, héros adv cimetière (skip flip)
         - Tour adversaire
         - Flip : Me permet d'invoquer normalement 1 seule fois
@@ -168,6 +164,7 @@ npm run build:shared   ->   tsc
 ### Tâches suivantes
 
 - (Match style) fix : Sur mobile le texte est trop petit, il s'appuie sur le width de mon écran et pas du sien.
+- (Match) fix: Si un autre modal apparaît alors que modalMatchEnd est ouvert ça le remplace (eg : On abandonne pendant qu'on pioche les 4 premières cartes)
 - (Card game elements) fix : Card flickering on first rendering (because it waits for correct cardCurrentWidth to be computed).
     - Maybe with css cqw as in Match.css ?
 

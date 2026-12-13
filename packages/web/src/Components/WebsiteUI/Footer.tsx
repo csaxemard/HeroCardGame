@@ -22,7 +22,7 @@ const StyledFooter = styled.footer`
     background-color: var(--bg);
 
     p {
-        font-size: small;
+        font-size: .8em;
         color: var(--textSub1);
     }
 `

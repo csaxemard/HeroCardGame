@@ -15,5 +15,5 @@ export type AppState = {
 /** - Si pas besoin de data, mettre undefined comme paramètre de type */
 export type SuccessResults<T = void> = (
     (T extends void ? { success: true } : { success: true; data: T })
-    | { success: false, error: any[] }
+    | { success: false, error: any[] | string }
 )

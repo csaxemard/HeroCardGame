@@ -1,6 +1,6 @@
 // --- Functions ---
 
-import type { Theme } from "@/types/globalApp";
+import type { Theme } from "@/Types/GlobalApp";
 
 /**
  * Crée une balise `<style>` dans le `<head>`, qui applique les variables des thèmes à #app  
@@ -69,6 +69,7 @@ const themes = {
     bgTop1: ["#f0f0f0", "#505050"],
     bgTop2: ["#e0e0e0", "#606060"],
     bgTop3: ["#f0f0f0", "#707070"],
+    bgLow1: ["#dfdfdf", "#2e2e2e"],
     bgLowerTransparent1: ["#fff3", "#0003"],
     bgLowerTransparent2: ["#fff6", "#0006"],
     bgLowerTransparent3: ["#fff9", "#0009"],

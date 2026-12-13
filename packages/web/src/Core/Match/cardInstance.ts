@@ -1,4 +1,4 @@
-import type { Card_Type } from "@/types/cardGameElements";
+import type { Card_Type } from "@/Types/CardGameElements";
 import Utils from "@/utils";
 
 export class CardInstance {

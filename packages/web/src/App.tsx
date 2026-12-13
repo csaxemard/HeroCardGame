@@ -4,7 +4,7 @@ import router from "./router"
 import { AppContext } from "./appContext"
 import { useState } from "react";
 import { getCurrentThemeInitialValue } from "./themes";
-import type { AppState } from "@/types/globalApp";
+import type { AppState } from "@/Types/GlobalApp";
 import { enableDragDropTouch } from '@dragdroptouch/drag-drop-touch';
 
 
@@ -19,7 +19,7 @@ export default function App() {
     const [appState, setAppState] = useState<AppState>({
         // Constantes :
         appTitleBase: "Hero Card Game",
-        appVersion: "0.3.18",
+        appVersion: "0.3.19",
         // Mutables :
         currentTheme: currentThemeInitialValue,
         headerHeight: "70px",

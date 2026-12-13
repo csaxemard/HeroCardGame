@@ -1,4 +1,4 @@
-import type { Card_Type } from "@/types/cardGameElements";
+import type { Card_Type } from "@/Types/CardGameElements";
 
 export const cards: Record<number, Card_Type> = {
     1: { id: 1, name: "Heaven, héros de la destinée", category: "hero", family: "WingsOfDestiny", type: "wind", stars: 8, atk: 3000, def: 2500, collection: "WOD", idInCollection: 1 },

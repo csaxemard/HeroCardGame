@@ -30,31 +30,31 @@ export interface PlayerData {
 }
 
 export type MatchPhasesNames = "init" | "decidingFirstPlayer" | "duel";
-export type TurnPhasesNames = "standby" | "draw" | "flip" | "battle" | "shift" | "end";
+export type TurnPhasesNames = "draw" | "standby" | "flip" | "battle" | "shift" | "end";
 
-export type MatchPhaseData_decidingFirstPlayer = (
+export type DecidingFirstPlayer_PhaseData = (
     | { step: "miniGame" }
     | { step: "waitingDecision", decider: Players }
     | { step: "decided", firstPlayer: Players }
 )
 
 export type TurnPhaseData_standby = {}
-export type TurnPhaseData_draw = {}
+export type TurnPhaseData_draw = { drawsRemaining: number}
 export type TurnPhaseData_flip = { remainingNormalSummons: number }
 export type TurnPhaseData_battle = { hasAttacked: string[] }
 export type TurnPhaseData_shift = { hasShifted: string[] }
 export type TurnPhaseData_end = {}
 export type DefeatCauses = "noHeroLeft" | "cantDraw" | "gaveUp"
 
-export type MatchPhaseData_duel = {
+export type DuelData = {
     firstPlayer: Players,
     currentPlayer: Players,
-    turnNb: number,
+    /** nombre positif. Commence à 1 */ turn: number,
     winner: Players | undefined,
     defeatCause: DefeatCauses | undefined,
     turnPhase:
-    | { name: "standby", data: TurnPhaseData_standby }
     | { name: "draw", data: TurnPhaseData_draw }
+    | { name: "standby", data: TurnPhaseData_standby }
     | { name: "flip", data: TurnPhaseData_flip }
     | { name: "battle", data: TurnPhaseData_battle, }
     | { name: "shift", data: TurnPhaseData_shift, }
@@ -62,11 +62,11 @@ export type MatchPhaseData_duel = {
 }
 
 
-export type MatchPhase = (
-    | { name: "init" }
-    | { name: "decidingFirstPlayer", data: MatchPhaseData_decidingFirstPlayer }
-    | { name: "duel", data: MatchPhaseData_duel }
-)
+// export type MatchPhase = (
+//     | { name: "init" }
+//     | { name: "decidingFirstPlayer", data: MatchPhaseData_decidingFirstPlayer }
+//     | { name: "duel", data: MatchPhaseData_duel }
+// )
 
 
 

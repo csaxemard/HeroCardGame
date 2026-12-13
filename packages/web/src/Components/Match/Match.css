@@ -1,9 +1,5 @@
 .Match {
-    display: flex;
-    justify-content: center;
-
-    .adaptiveArea {
-        /* Calcul dynamique des tailles en fonction de la largeur de adaptiveArea :
+    /* Calcul dynamique des tailles en fonction de la largeur de adaptiveArea :
             100 cqw = 100% du container width
             1 cqw = adaptiveAreaFullscreenWidth / 100 = 16.3 px
             adaptiveAreaFullscreenWidth = 1626.03 (height 946.51)
@@ -12,125 +8,144 @@
             Donc : --adaptive16pxInCqw: calc(16 / 16.3 * 1cqw);
             Usage: font-size: var(--adaptive16pxInCqw);
         */
-        /* --adaptive1_5pxInCqw: calc(12 / 16.3 * 1cqw); */
-        --adaptive1pxInCqw: min(calc(1 / 16.3 * 1cqw), calc(1 / 9.46 * 1cqh));
-        --adaptive1_5pxInCqw: min(calc(1.5 / 16.3 * 1cqw), calc(1.5 / 9.46 * 1cqh));
-        --adaptive2pxInCqw: min(calc(2 / 16.3 * 1cqw), calc(2 / 9.46 * 1cqh));
-        --adaptive3pxInCqw: min(calc(3 / 16.3 * 1cqw), calc(3 / 9.46 * 1cqh));
-        --adaptive4pxInCqw: min(calc(3 / 16.3 * 1cqw), calc(3 / 9.46 * 1cqh));
-        --adaptive5pxInCqw: min(calc(5 / 16.3 * 1cqw), calc(5 / 9.46 * 1cqh));
-        --adaptive8pxInCqw: min(calc(8 / 16.3 * 1cqw), calc(8 / 9.46 * 1cqh));
-        --adaptive12pxInCqw: min(calc(12 / 16.3 * 1cqw), calc(12 / 9.46 * 1cqh));
-        --adaptive13pxInCqw: min(calc(13 / 16.3 * 1cqw), calc(13 / 9.46 * 1cqh));
-        --adaptive16pxInCqw: min(calc(16 / 16.3 * 1cqw), calc(16 / 9.46 * 1cqh));
-        --adaptive18pxInCqw: min(calc(18 / 16.3 * 1cqw), calc(18 / 9.46 * 1cqh));
-        --adaptive19_2pxInCqw: min(calc(19.2 / 16.3 * 1cqw), calc(19.2 / 9.46 * 1cqh));
-        --adaptive20pxInCqw: min(calc(20 / 16.3 * 1cqw), calc(20 / 9.46 * 1cqh));
-        --adaptive40pxInCqw: min(calc(40 / 16.3 * 1cqw), calc(40 / 9.46 * 1cqh));
-        font-size: var(--adaptive16pxInCqw);
-        
-        width: 100vw;
+    /* --adaptive1_5pxInCqw: calc(12 / 16.3 * 1cqw); */
+    --adaptive1pxInCqw: min(calc(1 / 16.3 * 1cqw), calc(1 / 9.46 * 1cqh));
+    --adaptive1_5pxInCqw: min(calc(1.5 / 16.3 * 1cqw), calc(1.5 / 9.46 * 1cqh));
+    --adaptive2pxInCqw: min(calc(2 / 16.3 * 1cqw), calc(2 / 9.46 * 1cqh));
+    --adaptive3pxInCqw: min(calc(3 / 16.3 * 1cqw), calc(3 / 9.46 * 1cqh));
+    --adaptive4pxInCqw: min(calc(3 / 16.3 * 1cqw), calc(3 / 9.46 * 1cqh));
+    --adaptive5pxInCqw: min(calc(5 / 16.3 * 1cqw), calc(5 / 9.46 * 1cqh));
+    --adaptive8pxInCqw: min(calc(8 / 16.3 * 1cqw), calc(8 / 9.46 * 1cqh));
+    --adaptive10_8pxInCqw: min(calc(10.8 / 16.3 * 1cqw), calc(10.8 / 9.46 * 1cqh));
+    --adaptive12pxInCqw: min(calc(12 / 16.3 * 1cqw), calc(12 / 9.46 * 1cqh));
+    --adaptive13pxInCqw: min(calc(13 / 16.3 * 1cqw), calc(13 / 9.46 * 1cqh));
+    --adaptive16pxInCqw: min(calc(16 / 16.3 * 1cqw), calc(16 / 9.46 * 1cqh));
+    --adaptive18pxInCqw: min(calc(18 / 16.3 * 1cqw), calc(18 / 9.46 * 1cqh));
+    --adaptive19_2pxInCqw: min(calc(19.2 / 16.3 * 1cqw), calc(19.2 / 9.46 * 1cqh));
+    --adaptive20pxInCqw: min(calc(20 / 16.3 * 1cqw), calc(20 / 9.46 * 1cqh));
+    --adaptive30pxInCqw: min(calc(30 / 16.3 * 1cqw), calc(30 / 9.46 * 1cqh));
+    --adaptive40pxInCqw: min(calc(40 / 16.3 * 1cqw), calc(40 / 9.46 * 1cqh));
+    --adaptive50pxInCqw: min(calc(50 / 16.3 * 1cqw), calc(50 / 9.46 * 1cqh));
+    font-size: var(--adaptive16pxInCqw);
+
+    /* New : */
+    /* aspect-ratio: 1920 / 1080; */
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    margin: auto;
+    overflow: hidden;
+
+    /* prev : */
+    /* width: 100vw;
         height: calc(100vh - var(--headerHeight));
         max-width: 100vw;
-        max-height: calc(100vh - var(--headerHeight));
+        max-height: calc(100vh - var(--headerHeight)); */
 
-        font-size: var(--adaptive16pxInCqw);
+    font-size: var(--adaptive16pxInCqw);
 
-        padding: .5%;
-        display: grid;
-        grid-template-columns: 20% 60% 20%;
-        grid-template-rows: 100%;
+    padding: .5%;
+    display: grid;
+    grid-template-columns: 20% 60% 20%;
+    grid-template-rows: 100%;
 
-        .matchSide {
-            height: 100%;
-            width: 100%;
-            max-height: 100%;
-            max-width: 100%;
+    .matchSide {
+        height: 100%;
+        width: 100%;
+        max-height: 100%;
+        max-width: 100%;
 
-            padding: 1%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: var(--adaptive20pxInCqw);
+        padding: 0 2%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--adaptive20pxInCqw);
 
-            &.right {
-                .profile {
-                    height: 10%;
-                    display: flex;
-                    align-items: center;
-                    gap: 10%;
+        &.right {
+            .profile {
+                height: 10%;
+                display: flex;
+                align-items: center;
+                gap: 10%;
 
-                    &.p1 {
-                        justify-self: end;
-                    }
-                }
-            }
-
-            .cardPreview {
-                aspect-ratio: 5/7;
-                width: 100%;
-                max-height: 100%;
-                max-width: 100%;
-
-                .noCard {
-                    width: 100%;
-                    height: 100%;
-                    border-radius: var(--adaptive12pxInCqw);
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    border: 1px solid #fff9;
-                }
-            }
-
-            .matchActions {
-                height: 100%;
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                grid-template-rows: repeat(5, 20%);
-                gap: var(--adaptive20pxInCqw);
-
-                button {
-                    border-radius: var(--adaptive12pxInCqw);
-                    padding: var(--adaptive13pxInCqw);
-                    font-size: var(--adaptive18pxInCqw);
+                &.p1 {
+                    justify-self: end;
                 }
             }
         }
 
-        .matchCenter {
-            position: relative;
-            aspect-ratio: 29.5 / 1;
-            height: 100%;
+        .cardPreview {
+            aspect-ratio: 5/7;
             width: 100%;
             max-height: 100%;
             max-width: 100%;
 
-            .decidingFirstPlayer {
+            .noCard {
+                width: 100%;
                 height: 100%;
-
+                border-radius: var(--adaptive12pxInCqw);
                 display: flex;
-                flex-direction: column;
-                gap: 3cqh;
                 justify-content: center;
                 align-items: center;
+                border: 1px solid #fff9;
+            }
+        }
 
-                font-size: 1.2em;
-                font-size: var(--adaptive19_2pxInCqw);
+        .matchActions {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: repeat(5, 20%);
+            gap: var(--adaptive20pxInCqw);
 
-                & > .flexHori {
-                    gap: 1.6em;
+            button {
+                border-radius: var(--adaptive12pxInCqw);
+                padding: var(--adaptive13pxInCqw);
+                font-size: var(--adaptive18pxInCqw);
+            }
+        }
+    }
 
-                    button {
-                        /* width: 100px; */
-                        width: 7.5em;
-                        /* height: 50px; */
-                        height: 3.8em;
-                        border-radius: var(--adaptive12pxInCqw);
-                        font-size: var(--adaptive16pxInCqw);
-                    }
+    .matchCenter {
+        position: relative;
+        aspect-ratio: 29.5 / 1;
+        height: 100%;
+        width: 100%;
+        max-height: 100%;
+        max-width: 100%;
+
+        .decidingFirstPlayer {
+            height: 100%;
+
+            display: flex;
+            flex-direction: column;
+            gap: 3cqh;
+            justify-content: center;
+            align-items: center;
+
+            font-size: 1.2em;
+            font-size: var(--adaptive19_2pxInCqw);
+
+            & > .flexHori {
+                gap: 1.6em;
+
+                button {
+                    /* width: 100px; */
+                    width: 7.5em;
+                    /* height: 50px; */
+                    height: 3.8em;
+                    border-radius: var(--adaptive12pxInCqw);
+                    font-size: var(--adaptive16pxInCqw);
                 }
+            }
 
+        }
+
+        .matchCenterModal {
+            &.hidden {
+                visibility: hidden;
             }
 
             .matchEnd.modal {
@@ -175,6 +190,7 @@
             }
         }
     }
+
 }
 
 .BoardContainer {
@@ -390,6 +406,7 @@
 
             &.hasNoCard {
                 padding: 5%;
+                border-radius: var(--adaptive10_8pxInCqw);
                 border-radius: var(--adaptive12pxInCqw);
                 border-width: var(--adaptive1_5pxInCqw);
                 border-width: 1.5px;
@@ -478,6 +495,65 @@
                 }
             }
         }
+
+        .phaseSwitches {
+            height: 100%;
+            width: 100%;
+            grid-row-end: span 2;
+
+            display: grid;
+            grid-template-columns: 50% 50%;
+            grid-template-rows: repeat(4, 1fr);
+            gap: 5%;
+            padding: 0 10%;
+
+
+            &.p1 {
+                --borderColor: cornflowerblue;
+                grid-row-start: 7;
+                grid-column-start: 6;
+            }
+
+            &.p2 {
+                --borderColor: darksalmon;
+                grid-row-start: 1;
+                grid-column-start: 2;
+            }
+
+            .phaseSwitch, .nextPhase {
+                padding: var(--adaptive5pxInCqw);
+                border-radius: var(--adaptive12pxInCqw);
+                padding-block: 0;
+                padding-inline: 0;
+                overflow: hidden;
+                word-break: break-all;
+                border: var(--adaptive3pxInCqw) solid transparent;
+                font-size: var(--adaptive12pxInCqw);
+                transition: var(--transitionDefaults), border-color .2s ease-in;
+
+                &.isCurrentPhase {
+                    border-color: var(--borderColor);
+                    cursor: unset;
+                }
+            }
+
+            .phaseSwitch {
+                /* prov disable click phase switches */
+                cursor: unset;
+
+                &:hover {
+                    background-color: var(--bgHigherTransparent1);
+                }
+
+                &:active {
+                    background-color: var(--bgHigherTransparent1);
+                }
+            }
+
+            .nextPhase {
+                grid-column-start: span 2;
+            }
+        }
     }
 }
 
@@ -541,12 +617,12 @@
         &::-webkit-scrollbar-track {
             /* background: #2a2a3a;
             background: var(--bgHigherTransparent1); */
-            }
+        }
 
         &::-webkit-scrollbar-thumb {
             background: #5a5a6e;
             background: var(--bgHigherTransparent3);
-                border-radius: 3px;
+            border-radius: 3px;
         }
 
         .message {
@@ -565,4 +641,16 @@
         }
     }
 
+}
+
+
+/* Animations */
+@keyframes borderFadeIn {
+    0% {
+        border-color: transparent;
+    }
+
+    100% {
+        border-color: var(--borderColor);
+    }
 }

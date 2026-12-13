@@ -1,0 +1,21 @@
+#App.ClassicLayout {
+    & > .adaptiveArea {
+        aspect-ratio: 1920 / 1080;
+        width: min(100%, calc(100vh * 1920 / 1080));
+        margin: auto;
+        overflow: hidden;
+        container-type: size;
+
+        /* font-size: .98cqw; */
+        font-size: 1cqw;
+
+        background-color: var(--bg);
+
+        display: flex;
+        flex-direction: column;
+
+        & > main {
+            flex: 1;
+        }
+    }
+}

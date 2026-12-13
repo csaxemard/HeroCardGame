@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import "./ModalCardFullscreen.css"
 import { cards } from "@/Core/CardGameElements/allCards"
-import type { Card_Type } from "@/types/cardGameElements"
+import type { Card_Type } from "@/Types/CardGameElements"
 import Card from "@/Components/CardGameElements/Card"
 
 

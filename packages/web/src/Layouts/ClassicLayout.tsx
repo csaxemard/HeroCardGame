@@ -1,12 +1,12 @@
 import { useContext, type CSSProperties, type ReactNode } from "react"
+import "./ClassicLayout.css";
 import Header from "@/Components/WebsiteUI/Header"
 import Footer from "@/Components/WebsiteUI/Footer"
 import { AppContext } from "@/appContext";
 import SvgSprites from "@/Components/WebsiteUI/SvgSprites";
 
 interface Props {
-    /** - Default value : false */
-    hideFooter?: boolean;
+    /** - (Default false) */ hideFooter?: boolean;
     headerIsHiddenByDefault?: boolean,
     children: ReactNode;
 }
@@ -29,18 +29,16 @@ export default function ClassicLayout({ headerIsHiddenByDefault = false, hideFoo
     if (!appContext) throw new Error("useContext must be used within an AppProvider");
     const { appState } = appContext;
 
-    // useEffect(() => {
-    // }, [appState.headerHeight])
-
-
 
 
     return (
-        <div id="App" className={appState.currentTheme} style={{ "--headerHeight": appState.headerHeight } as CSSProperties}>
-            <Header headerIsHiddenByDefault={headerIsHiddenByDefault} />
-            {children}
-            {!hideFooter && <Footer />}
-            <SvgSprites />
+        <div id="App" className={"ClassicLayout " + appState.currentTheme} style={{ "--headerHeight": appState.headerHeight } as CSSProperties}>
+            <div className="adaptiveArea">
+                <Header headerIsHiddenByDefault={headerIsHiddenByDefault} />
+                {children}
+                {!hideFooter && <Footer />}
+                <SvgSprites />
+            </div>
         </div>
     )
 }

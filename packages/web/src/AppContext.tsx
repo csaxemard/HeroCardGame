@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import type { AppState } from '@/types/globalApp';
+import type { AppState } from '@/Types/GlobalApp';
 
 
 
