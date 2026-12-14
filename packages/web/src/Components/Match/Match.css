@@ -46,7 +46,7 @@
 
     font-size: var(--adaptive16pxInCqw);
 
-    padding: .5%;
+    padding: 0 .5%;
     display: grid;
     grid-template-columns: 20% 60% 20%;
     grid-template-rows: 100%;
@@ -57,7 +57,7 @@
         max-height: 100%;
         max-width: 100%;
 
-        padding: 0 2%;
+        padding: 2%;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -114,8 +114,6 @@
         aspect-ratio: 29.5 / 1;
         height: 100%;
         width: 100%;
-        max-height: 100%;
-        max-width: 100%;
 
         .decidingFirstPlayer {
             height: 100%;
@@ -145,6 +143,11 @@
         }
 
         .matchCenterModal {
+            position: absolute;
+            height: 100%;
+            width: 100%;
+            z-index: 300;
+
             &.hidden {
                 visibility: hidden;
             }
@@ -153,7 +156,6 @@
                 position: absolute;
                 width: 100%;
                 height: 100%;
-                z-index: 100;
                 backdrop-filter: blur(var(--adaptive3pxInCqw));
 
                 display: flex;
@@ -191,12 +193,12 @@
             }
         }
     }
-
 }
 
 .BoardContainer {
     height: 100%;
     width: 100%;
+    min-width: 0;
     max-height: 100%;
     max-width: 100%;
     position: relative;
@@ -210,42 +212,62 @@
     justify-items: center;
 
     .hand {
+        --nb-cards: attr(data-nb-cards);
+
+        position: relative;
         height: 100%;
         width: 100%;
+        min-width: 0;
         max-height: 100%;
         max-width: 100%;
-        overflow-y: hidden;
-        overflow-x: auto;
+        /* overflow-y: hidden;
+        overflow-x: auto; */
 
-        padding: 1%;
         display: flex;
-        flex-direction: row-reverse;
+        justify-content: center;
         align-items: center;
         gap: 1%;
 
         &.p2 {
-            rotate: 180deg;
-            overflow: hidden;
+            .CardContainer .Card {
+                rotate: 180deg;
+            }
+
+            margin-top: -4%;
+            flex-direction: row-reverse;
         }
 
-        &.p1 {
-            .cardContainer.canTranslateOnHover {
-                transition: margin-top .2s, border-bottom .2s;
+        &.p1 .CardContainer {
+            margin-top: 4%;
+            transition: var(--transitionDefaults), margin .1s;
 
-                &:hover {
-                    margin-top: -100px;
-                    border-bottom: 100px solid transparent;
+            &:hover {
+                position: relative;
+                margin-top: -4%;
+
+                &::before {
+                    /* buffer zone so the pointer doesn't leave the card when the card translates on hover */
+                    content: "";
+                    position: absolute;
+                    height: 150%;
+                    width: 100%;
+
+                    background-color: transparent;
                 }
             }
         }
 
+        --card-w: 87px;
+        /* largeur carte */
+        --max-overlap: 50px;
+
         .CardContainer {
-            height: 100%;
-            max-height: 100%;
-            flex: 0 0 auto;
-            border-color: transparent;
-            margin-top: 0;
-            border-bottom: 0 solid transparent;
+            height: 150%;
+            flex-shrink: 0;
+
+            & {
+                margin-left: var(--cardsMarginLeft)
+            }
         }
     }
 
@@ -401,8 +423,11 @@
             }
 
             &.p2 {
+                .CardContainer > .Card {
+                    rotate: 180deg;
+                }
+
                 border-color: darksalmon;
-                rotate: 180deg;
             }
 
             &.hasNoCard {
@@ -418,8 +443,11 @@
 
             &.hasCard {
                 &.gy, &.ban {
-                    overflow: hidden;
-                    align-items: start;
+                    .CardContainer {
+                        max-height: 100%;
+                        overflow: hidden;
+                    }
+
                     /* filter: brightness(.5); */
                 }
 
@@ -441,7 +469,7 @@
                     > .CardContainer {
                         &:nth-child(1) {
                             scale: .8;
-                            z-index: 1;
+                            z-index: 51;
 
                         }
 
@@ -470,7 +498,7 @@
                         aspect-ratio: 1/1;
                         width: 30%;
                         translate: 0 calc(-1 * var(--adaptive40pxInCqw));
-                        /* z-index: 100; */
+                        z-index: 100;
 
                         border-radius: 100%;
                         background-color: #fff9;
@@ -487,7 +515,15 @@
                     }
 
                     &.p2::after {
-                        rotate: 180deg;
+                        /* rotate: 180deg; */
+                        translate: 0 var(--adaptive40pxInCqw);
+                    }
+
+                    &.gy, &.exGy, &.ban {
+                        &::after {
+
+                            translate: 0;
+                        }
                     }
                 }
 
@@ -559,6 +595,9 @@
 }
 
 .CardContainer {
+    /* position: relative; */
+    z-index: 50;
+
     &.randomRotate {
         &:nth-child(-n+7) {
             transform-origin: center;
@@ -641,8 +680,9 @@
             padding: 4% 5%;
         }
     }
-
 }
+
+
 
 
 /* Animations */

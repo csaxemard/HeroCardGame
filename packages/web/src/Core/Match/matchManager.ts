@@ -7,6 +7,7 @@ import _decidingFirstPlayer_actions from "./matchM_actions/decidingFirstPlayer_a
 import _duel_actions from "./matchM_actions/duel_actions";
 import _board_queries from "./matchM_queries/board_queries";
 import _matchM_asserts, { type TurnPhaseForName } from "./matchM_asserts";
+import Utils from "@/utils";
 
 
 
@@ -129,6 +130,9 @@ export default class MatchManager implements MatchMAssertsPublic {
      */
     public get board(): Readonly<Board> { return this._board; }
 
+    public justDrewCardByClic = false
+    public justChoseCard = false
+
 
 
 
@@ -229,7 +233,7 @@ export default class MatchManager implements MatchMAssertsPublic {
      * - Invoque un héros normal si la zone héros est vide
      * - Puis, passe à la standby phase, et à la flip phase
      */
-    summonCard = async (player: Players, cardToSummon: CardInstance, zone: ZonesNames) => { await _duel_actions._summonCard(this, player, cardToSummon, zone) }
+    summonCard = async (player: Players, cardToSummon: CardInstance, zone: ZonesNames) => { await _duel_actions._summonCard(this, player, cardToSummon, zone); this.justChoseCard = false }
 
     /** 
      * Abandonne le duel pour l'un des joueurs
@@ -249,6 +253,14 @@ export default class MatchManager implements MatchMAssertsPublic {
     moveCardBetweenZones = (sourceZonePlayer: Players, sourceZone: ZonesNames, targetZonePlayer: Players, targetZone: ZonesNames, cardInstanceToMove: CardInstance) => {
         _board_mutations._moveCardBetweenZones(this, sourceZonePlayer, sourceZone, targetZonePlayer, targetZone, cardInstanceToMove)
         this._emit();
+    }
+    // Prov test draw
+    debug_drawCard = async (player: Players) => {
+        this.justDrewCardByClic = true
+        _board_mutations._drawCard(this, player)
+        this._emit();
+        await Utils.wait(1);
+        this.justDrewCardByClic = false
     }
 
     // Queries

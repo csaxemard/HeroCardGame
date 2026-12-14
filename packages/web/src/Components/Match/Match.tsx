@@ -52,6 +52,11 @@ export default function Match() {
 
 
     function createMatchCenterJSX(): JSX.Element {
+        function modalChooseCards_onCardChoice(card: CardInstance) {
+            matchM.summonCard("p1", card, "hero");
+            set_modalMatchCenter({ isOpen: false })
+        }
+
         const decidingFirstPlayerJSX = (
             matchM.matchPhase == "decidingFirstPlayer" &&
             <div className="matchCenter decidingFirstPlayer">
@@ -88,13 +93,12 @@ export default function Match() {
                     {
                         (modalMatchCenter.modalType == "chooseCards" &&
                             <ModalChooseCards
-                                cards={[...matchM.board.p1.exDeck.filter(card => card.card.category == "hero")
-                                ].map(card => ({ ...card, isFaceDown: false }))
-                                }
-                                choiceText={"Choisissez votre héros"}
-                                cb_onCardChoice={(card) => { matchM.summonCard("p1", card, "hero"); set_modalMatchCenter({ isOpen: false }) }}
-                                cb_onCardRClick={(card) => { if (!card.isFaceDown) set_cardPreview(card) }}
-                            />
+                            matchM={matchM}
+                            cards={[...matchM.board.p1.exDeck.filter(card => card.card.category == "hero")
+                            ].map(card => ({ ...card, isFaceDown: false }))}
+                            choiceText={"Choisissez votre héros"}
+                            cb_onCardChoice={(card) => { modalChooseCards_onCardChoice(card); } }
+                            cb_onCardRClick={(card) => { if (!card.isFaceDown) set_cardPreview(card); } }                             />
                         )
                         || (modalMatchCenter.modalType == "matchEnd" &&
                             <div

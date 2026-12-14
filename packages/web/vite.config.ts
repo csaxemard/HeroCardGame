@@ -4,6 +4,8 @@ import path from 'path';
 
 // https://vite.dev/config/
 export default defineConfig({
+    build: {rolldownOptions: {output: {codeSplitting: true}},},
+    
     plugins: [react()],
     resolve: {
         alias: {

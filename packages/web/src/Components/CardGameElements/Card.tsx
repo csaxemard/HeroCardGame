@@ -222,11 +222,13 @@ function Content({
 
         const observer = new ResizeObserver(entries => {
             for (const entry of entries) {
-                set_cardCurrentWidth(entry.target.getBoundingClientRect().width);
+                // getBoundingClientRect includes Motion transforms; borderBoxSize reports the layout width.
+                const borderBox = entry.borderBoxSize[0];
+                set_cardCurrentWidth(borderBox?.inlineSize ?? entry.contentRect.width);
             }
         })
 
-        observer.observe(card_ref.current)
+        observer.observe(card_ref.current, { box: "border-box" })
         return () => observer.disconnect()
     }, [card.id])
 
@@ -238,7 +240,7 @@ function Content({
         if (!el || !parent) return;
 
         const textWidth = el.scrollWidth;
-        const containerWidth = parent.getBoundingClientRect().width;
+        const containerWidth = parent.offsetWidth;
         if (!textWidth || !containerWidth) return;
         set_cardNameXScale(Math.min(containerWidth / textWidth, 1));
     }, [card.name, cardCurrentWidth, isFaceDown]);

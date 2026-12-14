@@ -1,6 +1,6 @@
 import type MatchManager from "@/Core/Match/matchManager";
 import type { CardInstance, Players, ZonesNames, ZonesReadableNames, ZoneContent, HalfBoardZones } from "@/Types/Match";
-import { type CSSProperties, type JSX, useState } from "react";
+import { type CSSProperties, type JSX, useLayoutEffect, useRef, useState } from "react";
 import CardContainer from "./CardContainer";
 import { orderedTurnPhases } from "@/Core/Match/match_constants";
 
@@ -28,13 +28,13 @@ export default function BoardContainer({
     }
 
     function zone_onClickHandler(player: Players, zone: ZonesNames) {
-        const canDraw = (
-            zone == "deck"
-            && matchM.matchPhase == "duel"
-            && matchM.duel.turnPhase.name == "draw"
-        )
-        if (canDraw) {
-            matchM.drawCard(player)
+        // const canDraw = (
+        //     zone == "deck"
+        //     && matchM.matchPhase == "duel"
+        //     && matchM.duel.turnPhase.name == "draw"
+        // )
+        if (zone == "deck") {
+            matchM.debug_drawCard(player)
         }
     }
 
@@ -65,8 +65,11 @@ export default function BoardContainer({
 
         const handContentJSX = (handContent.length == 0 ?
             <></>
-            : handContent.map((cardInstance) =>
-                <CardContainer key={cardInstance.uuid} cardProps={{ card: cardInstance.card, isFaceDown: player == "p2" }}
+            : handContent.map((cardInstance, index) =>
+                <CardContainer key={cardInstance.uuid} matchM={matchM} cardUuid={cardInstance.uuid}
+                    cardProps={{ card: cardInstance.card, isFaceDown: cardInstance.isFaceDown }}
+                    zone="hand"
+                    indexInZone={index}
                     callbackOnDragStart={() => set_draggedCard(cardInstance)}
                     callbackOnDragEnd={() => set_draggedCard(undefined)}
                     cb_onRClick={() => { cb_onCardRClick(cardInstance) }}
@@ -75,7 +78,7 @@ export default function BoardContainer({
         );
 
         return (
-            <div className={`hand ${player}`}
+            <div ref={player == "p1" ? handP1_ref : handP2_ref} className={`hand ${player}`}
                 onDragOver={e => e.preventDefault()}
                 onDrop={() => zone_onDropHandler(player, "hand")}
                 onClick={() => zone_onClickHandler(player, "hand")}
@@ -116,11 +119,9 @@ export default function BoardContainer({
                 // Todo : Clamp à partir de la fin
                 // Todo : ne plus clap les cartes des decks, mais enleve la shadow au cartes en dessous de 7 (à tester)
                 const zoneContentClamped = ["deck", "exDeck"].includes(zoneName)
-                    ? zoneContent.slice(0, 7)
+                    // ? zoneContent.slice(-7)
+                    ? zoneContent.slice(-7)
                     : zoneContent;
-                // console.log(["deck", "exDeck"].includes(zoneName), zoneContent.splice(7, 3))
-                // const zoneContentClamped = ["deck", "exDeck"].includes(zoneName) ? zoneContent.splice(7) : zoneContent
-                // const zoneContentClamped = zoneContent
 
                 const hasCard: boolean = zoneContent.length > 0;
                 const hasSeveralCards: boolean = zoneContent.length > 1;
@@ -137,8 +138,9 @@ export default function BoardContainer({
 
                 const contentJSX: JSX.Element[] | string = (hasCard ?
                     zoneContentClamped.map((cardInstance, index) => (
-                        <CardContainer key={cardInstance.uuid}
+                        <CardContainer key={cardInstance.uuid} matchM={matchM} cardUuid={cardInstance.uuid}
                             cardProps={{ card: cardInstance.card, isFaceDown: cardInstance.isFaceDown }}
+                            zone={zoneName}
                             indexInZone={hasSeveralCards ? index : undefined}
                             randomRotate={enableRandomRotate}
                             callbackOnDragStart={() => set_draggedCard(cardInstance)}
@@ -197,8 +199,57 @@ export default function BoardContainer({
         )
     }
 
+    function adjustHandOverlap(container: HTMLElement) {
+        const cards = Array.from(container.children) as HTMLElement[];
+        if (cards.length < 8) {
+            for (const c of cards) c.style.marginLeft = "0px";
+            return;
+        }
+        const containerWidth = container.clientWidth;
+        const cardWidth = cards[0].offsetWidth;
+        const columnGap = getComputedStyle(container).columnGap;
+        const gap = columnGap.endsWith("%")
+            ? containerWidth * parseFloat(columnGap) / 100
+            : parseFloat(columnGap) || 0;
+        const totalWidth = cards.length * cardWidth + (cards.length - 1) * gap;
+
+        if (totalWidth > containerWidth) {
+            const deficit = totalWidth - containerWidth;
+            const marginLeft = deficit / (cards.length - 1);
+            for (let i = 1; i < cards.length; i++) {
+                cards[i].style.marginLeft = `-${marginLeft}px`;
+            }
+        } else {
+            for (let i = 1; i < cards.length; i++) {
+                cards[i].style.marginLeft = "0px";
+            }
+        }
+    };
+
+
+    // --- Hooks ---
 
     const [draggedCard, set_draggedCard] = useState<CardInstance | undefined>()
+
+    // Ajuste l'overlap quand nouvelle carte ou window resized
+    const handP1_ref = useRef<HTMLDivElement>(null);
+    const handP2_ref = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const container = handP1_ref.current;
+        const containerP2 = handP2_ref.current;
+        if (!container || !containerP2) return;
+
+        adjustHandOverlap(container);
+        adjustHandOverlap(containerP2);
+
+        const observer = new ResizeObserver(() => adjustHandOverlap(container));
+        observer.observe(container);
+        observer.observe(containerP2);
+        return () => observer.disconnect();
+    }, [matchM.observedVersion]);
+
+
 
 
 
