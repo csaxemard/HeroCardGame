@@ -30,6 +30,7 @@
 
     /* New : */
     /* aspect-ratio: 1920 / 1080; */
+    position: relative;
     width: 100%;
     height: 100%;
     max-width: 100%;

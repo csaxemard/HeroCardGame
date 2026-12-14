@@ -3,13 +3,12 @@
     bottom: 0;
     left: 0;
     width: 100%;
-    height: var(--fullHeightWithHeader);
-    padding: 20px;
+    height: 100%;
     padding: 5%;
     z-index: 100;
 
     /* background-color: rgba(0, 0, 0, .3); */
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(.12cqw);
 
     display: flex;
     flex-direction: column;
@@ -18,22 +17,19 @@
 
     button.removeModal {
         position: absolute;
-        top: 50px;
-        right: 50px;
-        height: 2em;
-        width: 2em;
+        aspect-ratio: 1/1;
+        height: 3.8cqw;
+        top: 5.5cqh;
+        right: 3cqw;
         z-index: 120;
 
-        border: 2px solid white;
+        border: .15cqw solid white;
         background-color: darkgoldenrod;
-        border-radius: 3em;
-
+        border-radius: 100cqw;
         font-size: 2em;
-    }
 
-    img.cardWholeImg {
-        height: calc(100% - 100px);
-        border-radius: 1em;
-        z-index: 110;
+        @media (max-width: 1000px) {
+            height: 5cqw;
+        }
     }
 }

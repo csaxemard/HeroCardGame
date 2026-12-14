@@ -179,8 +179,8 @@ export default function Match() {
 
     const matchM = useMemo(() => new MatchManager(
         testPlayersData.p1, testPlayersData.p2,
-        {},
-        // { debug: true, bypassDecideFirstPlayer: true },
+        // {},
+        { debug: true, bypassDecideFirstPlayer: true },
         logStore,
     ), [logStore]);   // // useMemo parce qu'on ne veut pas recréer l'instance de MatchManager à chaque re-render
     useSyncExternalStore(matchM.subscribe, () => matchM.observedVersion);   // Permet de re-render Match à chaque fois qu'une variable de matchM change
