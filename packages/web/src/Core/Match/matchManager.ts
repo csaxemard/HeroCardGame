@@ -13,6 +13,11 @@ import Utils from "@/utils";
 
 interface Options {
     debug?: boolean,
+    noAnim?:boolean,
+    canAlwaysSummon?: boolean
+    canAlwaysDraw?: boolean
+    canSuummonFromAnywhere?: boolean
+    customStart?: undefined | ((matchM: MatchManager) => void),
     bypassValidatePlayersData?: boolean,
     bypassDecideFirstPlayer?: boolean,
     logAllEmits?: boolean,
@@ -26,7 +31,7 @@ interface MatchMAssertsPublic {
         duel: DuelData & { turnPhase: TurnPhaseForName<Name> };
     },
 
-    assertCanSwitchTurnPhase(phase: TurnPhasesNames): boolean,
+    checkCanSwitchTurnPhase(phase: TurnPhasesNames): boolean,
 }
 
 
@@ -43,7 +48,6 @@ export default class MatchManager implements MatchMAssertsPublic {
 
     private _listeners = new Set<() => void>();
     private _observedVersion = 0;
-
 
     public get observedVersion(): number { return this._observedVersion }
 
@@ -163,14 +167,14 @@ export default class MatchManager implements MatchMAssertsPublic {
         windowc._board = this._board;
 
         windowc.d_flipZoneCards = (player: Players, zone: ZonesNames) => {
-            if (!["duel", "end"].includes(this._matchPhase)) return;
-
             _board_mutations._updateZoneContent(this, player, zone, (prevCardInstances) => (
                 prevCardInstances.map(cardinstance => {
+                    console.log('a')
                     cardinstance.isFaceDown = false
                     return cardinstance;
                 })
             ))
+            this._emit();
         }
 
         windowc.d_moveCard = (sourceZonePlayer: Players, sourceZone: ZonesNames, targetZonePlayer: Players, targetZone: ZonesNames, cardInstanceToMove: CardInstance, indexInTargetZone?: number) => {
@@ -233,7 +237,7 @@ export default class MatchManager implements MatchMAssertsPublic {
      * - Invoque un héros normal si la zone héros est vide
      * - Puis, passe à la standby phase, et à la flip phase
      */
-    summonCard = async (player: Players, cardToSummon: CardInstance, zone: ZonesNames) => { await _duel_actions._summonCard(this, player, cardToSummon, zone); this.justChoseCard = false }
+    summonCard = (summoningPlayer: Players, cardToSummon: CardInstance, targetZone: ZonesNames) => { _duel_actions._summonCard(this, summoningPlayer, cardToSummon, targetZone); this.justChoseCard = false }
 
     /** 
      * Abandonne le duel pour l'un des joueurs
@@ -295,5 +299,15 @@ export default class MatchManager implements MatchMAssertsPublic {
     /**
      * - Returns true if this turn phase is allowed to end
      */
-    assertCanSwitchTurnPhase(phase: TurnPhasesNames) { return _matchM_asserts._assertCanSwitchTurnPhase(this, phase) }
+    checkCanSwitchTurnPhase(phase: TurnPhasesNames) { return _matchM_asserts._checkCanSwitchTurnPhase(this, phase) }
+
+    /**
+     * - Retourne true si on a le droit de piocher
+     */
+    checkCanDraw(player: Players) { return _matchM_asserts._checkCanDraw(this, player) }
+
+    /**
+     * - Retourne true si on a le droit de faire une invocation
+     */
+    checkCanSummon(summoningPlayer: Players, cardToSummon: CardInstance, targetZone: ZonesNames) { return _matchM_asserts._checkCanSummon(this, summoningPlayer, cardToSummon, targetZone) }
 }

@@ -49,17 +49,17 @@ const _duel_actions = {
         _board_mutations._populateStartingBoard(matchM, matchM.playersData)
         matchM._emit();
 
-        await Utils.wait(.5)
+        if (!matchM._options.customStart) await Utils.wait(.5)
 
         matchM._log("Chaque joueur pioche 4 cartes")
         for (let i = 0; i < 4; i++) {
             _board_mutations._drawCard(matchM, "p1")
             _board_mutations._drawCard(matchM, "p2")
             matchM._emit();
-            await Utils.wait(.2);
+            if (!matchM._options.customStart) await Utils.wait(.2);
         }
+        if (!matchM._options.customStart) await Utils.wait(.8)
 
-        await Utils.wait(.8)
 
         // Go to turn 1
         matchM._duel = {
@@ -74,6 +74,15 @@ const _duel_actions = {
             }
         }
         matchM._emit();
+
+        // debug custom start state
+        if (matchM._options.customStart != undefined) {
+            matchM._options.customStart(matchM)
+            matchM._emit()
+            await Utils.wait(1)
+            _duel_actions._endAPhase(matchM, "end")
+            return
+        }
 
         _duel_actions._startAPhase(matchM, "draw")
     },
@@ -113,13 +122,30 @@ const _duel_actions = {
                 await _duel_actions._endAPhase(matchM, "standby")
                 break;
             case "flip":
+                _matchM_asserts._assertTurnPhase(matchM, phase)
+                matchM._log("Invocations normales restantes : " + matchM.duel.turnPhase.data.remainingNormalSummons)
                 // C'est l'appui sur le bouton "Phase suivante" qui appellera endAPhase(flip)
                 break;
             case "battle":
-                // C'est l'appui sur le bouton "Phase suivante" qui appellera endAPhase(battle)
+                if (matchM.duel.turn == 1&& matchM.duel.currentPlayer == matchM.duel.firstPlayer) {
+                    await Utils.wait(1);
+                    await _duel_actions._endAPhase(matchM, "battle")
+                }
+                // C'est l'appui sur le bouton "Phase suivante" qui appellera endAPhase(battle) (sauf tour 1)
                 break;
             case "shift":
-                // C'est l'appui sur le bouton "Phase suivante" qui appellera endAPhase(battle)
+                const halfHeroesOnPlayerBoard = Object.values(matchM.board[matchM.duel.currentPlayer]).flat()
+                    .filter(card => card.card.category === "halfHero")
+
+
+                if (halfHeroesOnPlayerBoard.length > 0 && matchM.duel.turn > 1) {
+                    // On attend que le player appuie sur phase suivante
+                    break;
+                } else if (halfHeroesOnPlayerBoard.length == 0) {
+                    matchM._log("Vous n'avez pas de demi-héros à déplacer")
+                } else matchM._log("On ne déplace pas de demi-héros au premier tour")
+                await Utils.wait(1);
+                await _duel_actions._endAPhase(matchM, "shift")
                 break;
             case "end":
                 await Utils.wait(1);
@@ -140,13 +166,12 @@ const _duel_actions = {
         matchM: MatchManager,
         phase: TurnPhasesNames,
     ) => {
-        if (!_matchM_asserts._assertCanSwitchTurnPhase(matchM, phase)) return;
+        if (!_matchM_asserts._checkCanSwitchTurnPhase(matchM, phase)) return;
 
         switch (phase) {
             case "draw":
                 if (matchM.duel.turn == 1) await Utils.wait(1);
-                    
-                
+
                 _duel_mutations._goToNextTurnPhase(matchM, "standby")
                 matchM._emit();
                 await _duel_actions._startAPhase(matchM, "standby")
@@ -188,6 +213,7 @@ const _duel_actions = {
         matchM: MatchManager,
         player: Players
     ) => {
+        // Si draw phase normale
         if (matchM.duel.turnPhase.name == "draw" && matchM.duel.currentPlayer == player && matchM.duel.turnPhase.data.drawsRemaining > 0) {
             _matchM_asserts._assertTurnPhase(matchM, "draw")
 
@@ -217,20 +243,18 @@ const _duel_actions = {
      */
     _summonCard: async (
         matchM: MatchManager,
-        player: Players,
+        summoningPlayer: Players,
         cardToSummon: CardInstance,
-        zone: ZonesNames,
+        targetZone: ZonesNames,
     ) => {
         _matchM_asserts._assertMatchPhaseIsDuel(matchM)
 
-        const cardLocation = _board_queries._getCardLocation(matchM, cardToSummon.uuid)
+        const canSummon = _matchM_asserts._checkCanSummon(matchM, summoningPlayer, cardToSummon, targetZone)
+        if (!canSummon) throw new Error("[_summonCard] Invocation non autorisée");
 
-        if (cardLocation == undefined) throw new Error("[_summonCard] La carte n'existe pas sur le plateau");
-        if (cardLocation.player != player) throw new Error("[_summonCard] Un joueur ne peut pas invoquer une carte de son adversaire");
-
-        // Invoque hero normal si aucun en draw phase
-        if (cardToSummon.card.category == "hero" && matchM.duel.turnPhase.name == "draw" && matchM.board[player].hero.length == 0) {
-            _board_mutations._moveCardBetweenZones(matchM, player, "exDeck", player, "hero", cardToSummon)
+        // Draw phase, invocation héro normal
+        if (matchM.duel.turnPhase.name == "draw") {
+            _board_mutations._moveCardBetweenZones(matchM, summoningPlayer, "exDeck", summoningPlayer, "hero", cardToSummon)
             matchM._emit();
 
             // C'est la dernière action de la draw phase, on peut endAPhase(draw)
@@ -238,8 +262,27 @@ const _duel_actions = {
             return;
         }
 
-        _board_mutations._moveCardBetweenZones(matchM, player, cardLocation.zone, player, zone, cardToSummon)
-        matchM._emit();
+        // Flip phase, invocation normale de la hand vers une zone monstre
+        if (matchM.duel.turnPhase.name == "flip") {
+            const loc = _board_queries._getCardLocation(matchM, cardToSummon.uuid)
+            if (loc == undefined) throw new Error("[_summonCard] La carte n'existe pas sur le plateau");
+            _board_mutations._moveCardBetweenZones(matchM, summoningPlayer, loc.zone, summoningPlayer, targetZone, cardToSummon)
+            _matchM_asserts._assertTurnPhase(matchM, "flip")
+            matchM._duel.turnPhase.data.remainingNormalSummons--
+            matchM._emit();
+            matchM._log("Invocations normales restantes : " + matchM.duel.turnPhase.data.remainingNormalSummons)
+            return;
+        }
+    },
+
+    /**
+     * 
+     */
+    _attack: (matchM: MatchManager, attackingPlayer: Players, attackingCard: CardInstance, defendingCard: CardInstance) => {
+        matchM
+        attackingPlayer
+        attackingCard.card.atk
+        defendingCard.card.def
     },
 
     /**

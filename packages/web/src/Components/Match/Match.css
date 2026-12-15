@@ -46,65 +46,74 @@
 
     font-size: var(--adaptive16pxInCqw);
 
-    padding: 0 .5%;
+    /* padding: 0 .5%; */
     display: grid;
     grid-template-columns: 20% 60% 20%;
     grid-template-rows: 100%;
 
     .matchSide {
+        min-height: 0;
+            min-width: 0;
         height: 100%;
         width: 100%;
         max-height: 100%;
         max-width: 100%;
 
         padding: 2%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: var(--adaptive20pxInCqw);
+
+        &.left {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--adaptive20pxInCqw);
+
+            .cardPreview {
+                    aspect-ratio: 5/7;
+                    width: 100%;
+                    max-height: 100%;
+                    max-width: 100%;
+            
+                    .noCard {
+                        width: 100%;
+                        height: 100%;
+                        border-radius: var(--adaptive12pxInCqw);
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        border: 1px solid #fff9;
+                    }
+                }
+            
+                .matchActions {
+                    width: 100%;
+                    height: 100%;
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    grid-template-rows: repeat(5, 20%);
+                    gap: var(--adaptive20pxInCqw);
+            
+                    button {
+                        border-radius: var(--adaptive12pxInCqw);
+                        padding: var(--adaptive13pxInCqw);
+                        font-size: var(--adaptive18pxInCqw);
+                    }
+                }
+        }
 
         &.right {
+            display: grid;
+            grid-template-rows: 10% 80% 10%;
+            justify-items: center;
+
             .profile {
-                height: 10%;
+                /* height: 100%; */
                 display: flex;
                 align-items: center;
                 gap: 10%;
 
                 &.p1 {
-                    justify-self: end;
+                    /* justify-self: end; */
                 }
-            }
-        }
-
-        .cardPreview {
-            aspect-ratio: 5/7;
-            width: 100%;
-            max-height: 100%;
-            max-width: 100%;
-
-            .noCard {
-                width: 100%;
-                height: 100%;
-                border-radius: var(--adaptive12pxInCqw);
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                border: 1px solid #fff9;
-            }
-        }
-
-        .matchActions {
-            width: 100%;
-            height: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: repeat(5, 20%);
-            gap: var(--adaptive20pxInCqw);
-
-            button {
-                border-radius: var(--adaptive12pxInCqw);
-                padding: var(--adaptive13pxInCqw);
-                font-size: var(--adaptive18pxInCqw);
             }
         }
     }
@@ -460,21 +469,15 @@
             }
 
             &.hasSeveralCards {
-                position: relative;
-
                 &.hero, &.archerR, &.swordR, &.archerL, &.swordL, &.shield, &.field {
-                    display: flex;
-                    align-items: start;
-
                     > .CardContainer {
                         &:nth-child(1) {
                             scale: .8;
-                            z-index: 51;
-
+                            z-index: calc(50 + var(--nbCards));
                         }
 
                         &:nth-child(n+2) {
-                            scale: 1;
+                            z-index: calc(50 - var(--indexInZone));
                         }
 
                         & > .Card {
@@ -598,6 +601,10 @@
     /* position: relative; */
     z-index: 50;
 
+    &[draggable="true"] {
+        cursor: pointer;
+    }
+
     &.randomRotate {
         &:nth-child(-n+7) {
             transform-origin: center;
@@ -607,16 +614,14 @@
 }
 
 .MatchLog {
-    position: relative;
     height: 100%;
     max-height: 100%;
     width: 100%;
-    max-width: 100%;
     overflow: hidden;
 
     /* background: #313138; */
-    background: var(--bgColoredPurple);
-    background: var(--bgLowerTransparent1);
+    /* background: var(--bgColoredPurple); */
+    /* background: var(--bgLowerTransparent1); */
     background: #0002;
     border-radius: var(--adaptive12pxInCqw);
     box-shadow: 0 var(--adaptive4pxInCqw) var(--adaptive12pxInCqw) rgba(0, 0, 0, 0.1);
@@ -646,9 +651,9 @@
 
         padding: var(--adaptive12pxInCqw);
         padding-bottom: var(--adaptive12pxInCqw);
-        display: flex;
-        flex-direction: column;
-        gap: var(--adaptive8pxInCqw);
+        /* display: flex;
+        flex-direction: column; */
+        /* gap: var(--adaptive8pxInCqw); */
 
         &::-webkit-scrollbar {
             width: 6px;
@@ -666,6 +671,7 @@
         }
 
         .message {
+            margin-bottom: var(--adaptive8pxInCqw);
             /* background: #2e2e39; */
             /* background: #2a2a3a; */
             /* background: var(--bgColoredPurpleTop1); */

@@ -24,17 +24,28 @@ export default function BoardContainer({
         const cardLocation = matchM.getCardLocation(draggedCard.uuid)
         if (cardLocation == undefined) return;
 
-        matchM.moveCardBetweenZones(cardLocation.player, cardLocation.zone, player, zone, draggedCard)
+        const canSummon = matchM.checkCanSummon(player, draggedCard, zone)
+        if (canSummon && zone != "hand") {
+            matchM.summonCard(player, draggedCard, zone)
+        } else if (matchM._options.canAlwaysSummon) {
+            matchM.moveCardBetweenZones(cardLocation.player, cardLocation.zone, player, zone, draggedCard)
+        }
     }
 
     function zone_onClickHandler(player: Players, zone: ZonesNames) {
-        // const canDraw = (
-        //     zone == "deck"
-        //     && matchM.matchPhase == "duel"
-        //     && matchM.duel.turnPhase.name == "draw"
-        // )
-        if (zone == "deck") {
-            matchM.debug_drawCard(player)
+        if (zone == "deck" && matchM.board[player].deck.length > 0) {
+            const canDraw = (
+                matchM.matchPhase == "duel"
+                && player == matchM.duel.currentPlayer
+                && matchM.duel.currentPlayer == "p1"
+                && matchM.checkCanDraw(player)
+            )
+
+            if (canDraw) matchM.drawCard(player)
+            else if (matchM._options.canAlwaysDraw) {
+                matchM.debug_drawCard(player)
+                return
+            }
         }
     }
 
@@ -63,12 +74,19 @@ export default function BoardContainer({
     function createHandJSX(player: Players): JSX.Element {
         const handContent = matchM.board[player].hand;
 
+        const areCardsDraggable = (
+            player == matchM.duel.currentPlayer
+            && matchM.duel.currentPlayer == "p1"
+            && (matchM.duel.turnPhase.name == "flip" && matchM.duel.turnPhase.data.remainingNormalSummons > 0)
+        )
+
         const handContentJSX = (handContent.length == 0 ?
             <></>
             : handContent.map((cardInstance, index) =>
                 <CardContainer key={cardInstance.uuid} matchM={matchM} cardUuid={cardInstance.uuid}
                     cardProps={{ card: cardInstance.card, isFaceDown: cardInstance.isFaceDown }}
                     zone="hand"
+                    draggable={areCardsDraggable}
                     indexInZone={index}
                     callbackOnDragStart={() => set_draggedCard(cardInstance)}
                     callbackOnDragEnd={() => set_draggedCard(undefined)}
@@ -121,7 +139,9 @@ export default function BoardContainer({
                 const zoneContentClamped = ["deck", "exDeck"].includes(zoneName)
                     // ? zoneContent.slice(-7)
                     ? zoneContent.slice(-7)
-                    : zoneContent;
+                    : zoneContent.toReversed();
+
+                const isDraggable = (matchM._options.canSuummonFromAnywhere)
 
                 const hasCard: boolean = zoneContent.length > 0;
                 const hasSeveralCards: boolean = zoneContent.length > 1;
@@ -141,6 +161,7 @@ export default function BoardContainer({
                         <CardContainer key={cardInstance.uuid} matchM={matchM} cardUuid={cardInstance.uuid}
                             cardProps={{ card: cardInstance.card, isFaceDown: cardInstance.isFaceDown }}
                             zone={zoneName}
+                            draggable={isDraggable}
                             indexInZone={hasSeveralCards ? index : undefined}
                             randomRotate={enableRandomRotate}
                             callbackOnDragStart={() => set_draggedCard(cardInstance)}
@@ -172,7 +193,7 @@ export default function BoardContainer({
     }
 
     function createPhaseSwitchesJSX(): JSX.Element {
-        const canSwitchTurnPhase = matchM.assertCanSwitchTurnPhase(matchM.duel.turnPhase.name) && !["standby", "end"].includes(matchM.duel.turnPhase.name)
+        const canSwitchTurnPhase = matchM.checkCanSwitchTurnPhase(matchM.duel.turnPhase.name) && !["draw", "standby", "end"].includes(matchM.duel.turnPhase.name) && (matchM.duel.turn == 1 && !["battle", "shift"].includes(matchM.duel.turnPhase.name))
 
         return (
             matchM.matchPhase == "duel" ? (

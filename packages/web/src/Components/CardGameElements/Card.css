@@ -281,6 +281,15 @@
                 scrollbar-width: thin;
             }
         }
+
+        .stats {
+            .increased {
+                color: #23740f !important;
+            }
+            .decreased {
+                color: #8f3545 !important;
+            }
+        }
     }
 
 

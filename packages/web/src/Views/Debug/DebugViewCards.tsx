@@ -79,7 +79,7 @@ export default function DebugViewCards() {
     // Change default rendered card (for oneByOne viewMode)
     useLayoutEffect(() => {
         // set_options(prev => ({ ...prev, cardId: 1 }))
-        set_options(prev => ({ ...prev, viewMode: "cardBacks" }))
+        set_options(prev => ({ ...prev, viewMode: "allTypesAndCategories" }))
     }, [])
 
     // Override default card artwork for test cards, (for allTypesAndCategories viewMode)
@@ -103,7 +103,7 @@ export default function DebugViewCards() {
                 </main>
             }
             {options.viewMode == "allTypesAndCategories" &&
-                <main className="DebugViewCards centered fullHeight">
+                <main className="DebugViewCards centered fullHeight" style={{overflow: "auto"}}>
                     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-evenly", gap: "1%", columnGap: "1%" }}>
                         {Array.from({ length: (1049 - 1001) / 1 + 1 }, (_, index) => 1001 + index * 1).map((value, i) =>
                             // <div key={i} style={{ width: "80px" }}>

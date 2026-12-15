@@ -10,6 +10,7 @@ import { matchEndCauseMsg } from "@/Core/Match/match_constants";
 import BoardContainer from "./BoardContainer";
 import MatchLog from "./MatchLog";
 import ModalChooseCards from "./ModalChooseCards";
+import P2_SadRobot2026_Simulator from "./P2_SadRobot2026_Simulator";
 
 
 
@@ -29,8 +30,6 @@ export default function Match() {
     function cardPreview_onContextMenuHandler(e: React.MouseEvent) {
         e.preventDefault()
         if (cardPreview?.card.id == undefined) return;
-
-        console.log({ cardPreviewcardid: cardPreview?.card.id })
 
         set_modalCardFullscreen({ isOpen: true, cardId: cardPreview?.card.id })
     }
@@ -93,12 +92,12 @@ export default function Match() {
                     {
                         (modalMatchCenter.modalType == "chooseCards" &&
                             <ModalChooseCards
-                            matchM={matchM}
-                            cards={[...matchM.board.p1.exDeck.filter(card => card.card.category == "hero")
-                            ].map(card => ({ ...card, isFaceDown: false }))}
-                            choiceText={"Choisissez votre héros"}
-                            cb_onCardChoice={(card) => { modalChooseCards_onCardChoice(card); } }
-                            cb_onCardRClick={(card) => { if (!card.isFaceDown) set_cardPreview(card); } }                             />
+                                matchM={matchM}
+                                cards={[...matchM.board.p1.exDeck.filter(card => card.card.category == "hero")
+                                ].map(card => ({ ...card, isFaceDown: false }))}
+                                choiceText={"Choisissez votre héros"}
+                                cb_onCardChoice={(card) => { modalChooseCards_onCardChoice(card); }}
+                                cb_onCardRClick={(card) => { if (!card.isFaceDown) set_cardPreview(card); }} />
                         )
                         || (modalMatchCenter.modalType == "matchEnd" &&
                             <div
@@ -136,7 +135,7 @@ export default function Match() {
             {matchM.matchPhase == "duel" && (
                 <>
                     {(matchM.duel.winner == undefined ?
-                        <button className="giveUp" onClick={() => matchM.giveUp("p1")}>Déclarer forfait</button>
+                        matchM.duel.turn > 0 && <button className="giveUp" onClick={() => matchM.giveUp("p1")}>Déclarer forfait</button>
                         : <button className="exit" onClick={() => navigate("/")}>Quitter le match</button>
                     )}
                     {(modalMatchCenter.isOpen &&
@@ -183,8 +182,39 @@ export default function Match() {
 
     const matchM = useMemo(() => new MatchManager(
         testPlayersData.p1, testPlayersData.p2,
+        // {canAlwaysDraw: true, canAlwaysSummon: true},
+        // { debug: true, bypassDecideFirstPlayer: true, canAlwaysDraw: true, canAlwaysSummon: true },
+        {bypassDecideFirstPlayer: true},
         // {},
-        { debug: true, bypassDecideFirstPlayer: true },
+        /*
+        {
+            debug: true, bypassDecideFirstPlayer: true, noAnim: true, canAlwaysDraw: true, canAlwaysSummon: true, customStart: (matchM) => {
+                matchM._matchPhase = "duel"
+
+                matchM._duel = {
+                    firstPlayer: "p1",
+                    currentPlayer: "p1",
+                    winner: undefined,
+                    defeatCause: undefined,
+                    turn: 1,
+                    turnPhase: { name: "end", data: {} }
+                }
+
+                const newHero = Object.values(matchM._board.p1).flat().find(c => c.card.id == 34)!
+                newHero.isFaceDown = false
+
+                const newSword = matchM._board.p1.hand.splice(0, 1)
+                matchM._board = {
+                    ...matchM.board,
+                    p1: {
+                        ...matchM.board.p1,
+                        hero: newHero ? [newHero] : [],
+                        swordR: newSword
+                    },
+                }
+            },
+        },
+        /**/
         logStore,
     ), [logStore]);   // // useMemo parce qu'on ne veut pas recréer l'instance de MatchManager à chaque re-render
     useSyncExternalStore(matchM.subscribe, () => matchM.observedVersion);   // Permet de re-render Match à chaque fois qu'une variable de matchM change
@@ -231,6 +261,8 @@ export default function Match() {
             </div>
 
             {modalCardFullscreen.isOpen && <ModalCardFullscreen cardId={modalCardFullscreen.cardId} onModalClosed={hideModalCardFullscreen} />}
+
+            <P2_SadRobot2026_Simulator matchM={matchM} />
         </div >
     )
 }

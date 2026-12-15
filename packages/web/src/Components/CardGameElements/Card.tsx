@@ -1,6 +1,7 @@
 import type { Card_Type, CardCategories, CardTypes } from "@/Types/CardGameElements"
 import "./Card.css"
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type JSX } from "react";
+import { cards } from "@/Core/CardGameElements/allCards";
 
 
 
@@ -98,6 +99,13 @@ function Content({
         heroesCategories: CardCategories[],
         typesIcons: Record<CardTypes, string>,
     ): JSX.Element {
+        function getStatClass(curr: number | "?" | undefined, base: number | "?" | undefined): string {
+            if (typeof curr !== "number" || typeof base !== "number") return ""
+            return curr > base ? " increased" : curr < base ? " decreased" : ""
+        }
+
+        
+        
         const categoryIcons = { artefact: "", champion: "", fighter: "", darkHero: "⏾", halfHero: "◐", hero: "✶", multiHero: "⭐", field: "✧" }
 
         const reusableElements: Record<string, React.JSX.Element> = {
@@ -122,6 +130,15 @@ function Content({
                     <span className="cardReference">{card.collection}-FR{String(card.id).padStart(3, "0")}</span>
                 </div>),
         }
+
+        
+
+        const baseCard = {...cards[card.id]}
+        if (!baseCard) throw new Error(`[Card] L'id ${card.id} ne correspond à aucune carte`)
+
+        const atkClass = getStatClass(card.atk, baseCard.atk)
+        const defClass = getStatClass(card.def, baseCard.def)
+                      
 
 
         const cardInnerLayout = <>
@@ -155,10 +172,10 @@ function Content({
                         <div className="stats">
                             <div className="statContainer atk">
                                 <span className="label">ATK</span>
-                                <span className="stat atk">{card.atk}</span>
+                                <span className={"stat atk" + atkClass}>{card.atk}</span>
                             </div>
                             <div className="statContainer def">
-                                <span className="stat def">{card.def}</span>
+                                <span className={"stat def" + defClass}>{card.def}</span>
                                 <span className="label">DEF</span>
                             </div>
                         </div>
@@ -174,11 +191,11 @@ function Content({
                 <div className="stats">
                     <div className="atk statContainer">
                         <span className="label">ATK</span>
-                        <span className="stat atk">{card.atk}</span>
+                        <span className={"stat atk" + atkClass}>{card.atk}</span>
                     </div>
                     <div className="def statContainer">
                         <span className="label">DEF</span>
-                        <span className="stat def">{card.def}</span>
+                        <span className={"stat def" + defClass}>{card.def}</span>
                     </div>
                 </div>
             </div>}
@@ -274,7 +291,8 @@ function Content({
             innerBgColorsGradientStart: { water: "#497cb6", fire: "#cb4141", force: "#b77647", magic: "#a45f8f", multicolored: "#ff90fb", plant: "#4b992c", wind: "#d09a00" },
             innerBgColorsGradientEnd: { water: "#032654", fire: "#430001", force: "#652b02", magic: "#3d042a", multicolored: "#77a8db", plant: "#124100", wind: "#9f6600" },
 
-            SecondAccentColorsForHeroes: { water: "#03162d", fire: "#2b0102", force: "#652b02", magic: "#190011", multicolored: "#74a9d0", plant: "#082200", wind: "#a96702" },
+            // SecondAccentColorsForHeroes: { water: "#03162d", fire: "#2b0102", force: "#652b02", magic: "#190011", multicolored: "#74a9d0", plant: "#082200", wind: "#a96702" },   // prev colors pipettées des fullCards
+            SecondAccentColorsForHeroes: { water: "#0a4790", fire: "#90292b", force: "#6d3c02", magic: "#7c0857", multicolored: "#74a9d0", plant: "#154a05", wind: "#a96702" },    // My custom colors
             SecondAccentColorsForDarkHeroes: { water: "", fire: "", force: "", magic: "#5d0b45", multicolored: "", plant: "", wind: "" },
             outerBgColorsForHalfHeroes: { water: "#9bb5d2", fire: "#d6adad", force: "#c8a489", magic: "#d9afcc", multicolored: "#c7d4ed", plant: "#c8ecb9", wind: "#e0d3b0" },
         };

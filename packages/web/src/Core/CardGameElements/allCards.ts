@@ -1,6 +1,6 @@
 import type { Card_Type } from "@/Types/CardGameElements";
 
-export const cards: Record<number, Card_Type> = {
+export const cards: Readonly<Record<number, Readonly<Card_Type>>> = {
     1: { id: 1, name: "Heaven, héros de la destinée", category: "hero", family: "WingsOfDestiny", type: "wind", stars: 8, atk: 3000, def: 2500, collection: "WOD", idInCollection: 1 },
     2: { id: 2, name: "Mouton Légendaire", category: "artefact", family: "SheepSheep", type: "wind", stars: 4, collection: "WOD", idInCollection: 2 },
     3: { id: 3, name: "Épée Démoniaque", category: "artefact", family: "", type: "force", stars: 1, description: "COMBAT : +300 ATK", collection: "WOD", idInCollection: 3 },
@@ -170,7 +170,7 @@ export const cards: Record<number, Card_Type> = {
     166: { id: 166, name: "Arcane IX : Le Rituel", category: "fighter", family: "SentinelleGardienna", type: "force", stars: 3, atk: 100, def: 400, collection: "RBGD" },
     167: { id: 167, name: "Arcane XIII", category: "darkHero", family: "SentinelleGardienna", type: "magic", stars: 8, atk: 1800, def: 3400, collection: "RBGD" },
     168: { id: 168, name: "Lapin Géant des Forêts", category: "fighter", family: "GigaBeast", type: "force", stars: 4, atk: 500, def: 700, collection: "RBGD" },
-    169: { id: 169, name: "Ours", category: "hero", family: "GigaBeast", type: "water", stars: 4, atk: 1900, def: 2000, collection: "RBGD" },
+    169: { id: 169, name: "Ours, Bête Colossale des Cascades", category: "hero", family: "GigaBeast", type: "water", stars: 4, atk: 1900, def: 2000, collection: "RBGD" },
     170: { id: 170, name: "Cheval Géant des Nuages", category: "fighter", family: "GigaBeast", type: "wind", stars: 5, atk: 700, def: 600, collection: "RBGD", idInCollection: 44 },
     171: { id: 171, name: "Berceau des Giga Beasts", category: "artefact", family: "GigaBeast", type: "force", stars: 6, collection: "RBGD" },
     172: { id: 172, name: "Sur les Traces des Giga Beasts", category: "field", family: "GigaBeast", type: "force", stars: 6, collection: "RBGD" },

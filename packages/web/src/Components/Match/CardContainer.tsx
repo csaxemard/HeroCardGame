@@ -13,6 +13,8 @@ export default function CardContainer({
     cardProps,
     customStyle = {},
     zone,
+    animationDelay = 0,
+    draggable = false,
     indexInZone,
     randomRotate = false,
     callbackOnDragStart = () => { },
@@ -24,8 +26,9 @@ export default function CardContainer({
     /** - (Default "") L'uuid de la cardInstance */ cardUuid?: string,
     /** - Les props à drill au composant Card */ cardProps: CardProps,
     customStyle?: CSSProperties,
-
     /** - La zone qui contient cette carte */ zone?: ZonesNames | "modalChooseCards",
+    /** - (Default 0) La zone qui contient cette carte */ animationDelay?: number,
+    /** - (Default false) Rend la carte draggable pour la dropper ailleurs, si on a le droit */ draggable?: boolean,
     /** - Permet de donner un style différent si zone hasSeveralCards */ indexInZone?: number | undefined,
     /** - (default false) Ajoute une légère rotation au CardContainer, pour plus de naturel */ randomRotate?: boolean,
     /** - (default empty callback) callback exécuté quand cardContainer onDragStart */ callbackOnDragStart?: () => void,
@@ -43,12 +46,17 @@ export default function CardContainer({
             : {}
     ), [randomRotate]);
 
+    // const loc = matchM.getCardLocation(cardUuid)
+    animationDelay
+
+    const noAnimations = matchM._options.noAnim ?? false;
+
     return (
         <motion.div
             ref={cardContainerRef}
             className={"CardContainer" + (randomRotate ? " randomRotate" : "")}
             style={{ ...randomRotateCssVars, "--indexInZone": indexInZone, ...customStyle } as CSSProperties}
-            draggable
+            draggable={draggable}
             onDragStart={callbackOnDragStart}
             onDragEnd={callbackOnDragEnd}
             // onLayoutAnimationStart={() => setHandOverflowDuringAnimation(true)}
@@ -60,7 +68,7 @@ export default function CardContainer({
             layout
             initial={false}
             // transition={{ type: "spring", stiffness: 500, damping: 50, duration: .3 }}
-            transition={{ type: "tween", duration: .3, ease: zone == "hero" ? "backIn" : "easeOut", delay: (zone == "hand" && matchM.justDrewCardByClic ) ? .3 : 0 }}
+            transition={{ type: "tween", duration: noAnimations ? 0 : .3, ease: zone == "hero" ? "backIn" : "easeOut", delay: (zone == "hand" && matchM.justDrewCardByClic) ? .3 : 0 }}
 
         >
             <Card {...cardProps}></Card>

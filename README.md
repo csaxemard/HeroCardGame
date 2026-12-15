@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.21
+v0.3.22
 
 
 
@@ -138,16 +138,14 @@ npm run build:shared   ->   tsc
 ### Tâches en cours
 - (Match) Faire un match simple
     - Curent :
-    - app fz adaptive
+    - Battle : me permet d'attaquer le héro adverse avec soit mon héros, soit un de mes combattans sur le terrain, si sur le terrain adverse il y a un combattant sur les zones épées, alors je ne peux target ceux là avant le héro, et un seul de mes héros / combattants peut faire une attaque par tour (1 seule attaque restante, comme l'invocation normale)
+        - Soit doit pas être si compliqué
+    - 
     - 
     - Next :
     - 
     - Futures
-        - Improve Hand css (wrapper cardContainer)
         - Battle : Bouton pour Héros tape héros, si héros adv def < héro atk, héros adv cimetière (skip flip)
-        - Tour adversaire
-        - Flip : Me permet d'invoquer normalement 1 seule fois
-        - Battle : me permet d'attaquer le héro adverse avec soit mon héros, soit un de mes combattans sur le terrain, si sur le terrain adverse il y a un combattant sur les zones épées, alors je ne peux target ceux là avant le héro, et un seul de mes héros / combattants peut faire une attaque par tour (1 seule attaque restante, comme l'invocation normale)
         - Shift : (Me permet de muter un demi-héros sur mon terrain du mode combattant vers le mode héros et inversement)
         - Flip : Poser toutes les cartes que je veux de ma main
         - Flip : Retourner une carte qui n'a pas été invoquée ce tour
@@ -164,6 +162,7 @@ npm run build:shared   ->   tsc
 ### Tâches suivantes
 
 - (Match style) fix : Sur mobile le texte est trop petit, il s'appuie sur le width de mon écran et pas du sien.
+- (Match style) fix : le match log quand il a trop de messages ça fait grandir la taille de match qui dépasse son overflow (il le dépasse de la même taille que headerHeight d'ailleurs)
 - (Match) fix: Si un autre modal apparaît alors que modalMatchEnd est ouvert ça le remplace (eg : On abandonne pendant qu'on pioche les 4 premières cartes)
 - (Card game elements) fix : Card flickering on first rendering (because it waits for correct cardCurrentWidth to be computed).
     - Maybe with css cqw as in Match.css ?
