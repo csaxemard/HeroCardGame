@@ -164,6 +164,8 @@ export default class MatchManager implements MatchMAssertsPublic {
     public _debug_enableDebugOptions = () => {
         const windowc = (window as any)
 
+        windowc.matchM = this;
+
         windowc._board = this._board;
 
         windowc.d_flipZoneCards = (player: Players, zone: ZonesNames) => {

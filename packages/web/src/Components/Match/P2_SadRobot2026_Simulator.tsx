@@ -27,7 +27,7 @@ export default function P2_SadRobot2026_Simulator({
                         cardToSummon.card.def += cardToSummon.card.def / 2
                     }
                     matchM.summonCard("p2", cardToSummon, "hero")
-                    rlog("Voici mon premier héro")
+                    rlog("Voici mon premier héros.")
                 }
             }
         }

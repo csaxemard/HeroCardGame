@@ -114,7 +114,7 @@ const _board_mutations = {
         // Validations
 
         if (sourceZonePlayer === targetZonePlayer && sourceZone === targetZone) {
-            throw new Error("[_moveCardBetweenZones] La zone source est la même que la zone cible");
+            return;   // [_moveCardBetweenZones] La zone source est la même que la zone cible
         }
 
         const cardExists = matchM.board[sourceZonePlayer][sourceZone].some(card => card.uuid === cardToMove.uuid);
@@ -154,7 +154,7 @@ const _board_mutations = {
      * - Déplace une carte du dessus du deck d'un joueur à sa main, et la retourne face recto si P1
      * - ### Private for matchManager modules (Accès autorisé uniquement aux modules situés dans `@/Core/Match/`)
     */
-   _drawCard: (
+    _drawCard: (
         matchM: MatchManager,
         player: Players,
     ): void => {

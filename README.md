@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.22
+v0.3.23
 
 
 
@@ -139,7 +139,8 @@ npm run build:shared   ->   tsc
 - (Match) Faire un match simple
     - Curent :
     - Battle : me permet d'attaquer le héro adverse avec soit mon héros, soit un de mes combattans sur le terrain, si sur le terrain adverse il y a un combattant sur les zones épées, alors je ne peux target ceux là avant le héro, et un seul de mes héros / combattants peut faire une attaque par tour (1 seule attaque restante, comme l'invocation normale)
-        - Soit doit pas être si compliqué
+        - ça doit pas être si compliqué
+        - Je vais tester avec un customStartState en turn 2 où j'ai l'avantage puis le désavantage je teste le crash puis égalité
     - 
     - 
     - Next :

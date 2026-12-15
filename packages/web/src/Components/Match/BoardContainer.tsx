@@ -78,6 +78,7 @@ export default function BoardContainer({
             player == matchM.duel.currentPlayer
             && matchM.duel.currentPlayer == "p1"
             && (matchM.duel.turnPhase.name == "flip" && matchM.duel.turnPhase.data.remainingNormalSummons > 0)
+            || matchM._options.canSuummonFromAnywhere
         )
 
         const handContentJSX = (handContent.length == 0 ?
@@ -141,7 +142,7 @@ export default function BoardContainer({
                     ? zoneContent.slice(-7)
                     : zoneContent.toReversed();
 
-                const isDraggable = (matchM._options.canSuummonFromAnywhere)
+                const isDraggable = (matchM._options.canSuummonFromAnywhere || matchM._options.canAlwaysSummon)
 
                 const hasCard: boolean = zoneContent.length > 0;
                 const hasSeveralCards: boolean = zoneContent.length > 1;

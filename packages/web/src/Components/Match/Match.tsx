@@ -143,6 +143,11 @@ export default function Match() {
                             onClick={() => set_modalMatchCenter(prev => (prev.isOpen ? { ...prev, isHidden: !prev.isHidden } : prev))}
                         >{modalMatchCenter.isHidden ? "Retour au modal" : "Voir le plateau"}</button>
                     )}
+                    <button className="enableDebugOptions"
+                        onClick={()=> {matchM._options = {...matchM._options, debug: !matchM._options.debug, canAlwaysDraw: !matchM._options.debug, canAlwaysSummon: !matchM._options.debug, canSuummonFromAnywhere: !matchM._options.debug}; matchM._debug_enableDebugOptions(); matchM._emit()}}
+                        title="Pioche infinie, Déplacement de cartes libre"
+                    >{matchM._options.debug ? "Désactiver" : "Activer"} le mode créatif</button>
+
                 </>)
             }
         </div>
