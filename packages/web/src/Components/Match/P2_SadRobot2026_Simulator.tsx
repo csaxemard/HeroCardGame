@@ -27,7 +27,7 @@ export default function P2_SadRobot2026_Simulator({
                         cardToSummon.card.def += cardToSummon.card.def / 2
                     }
                     matchM.summonCard("p2", cardToSummon, "hero")
-                    rlog("Voici mon premier héros.")
+                    // rlog("Voici mon premier héros.")
                 }
             }
         }
@@ -38,7 +38,7 @@ export default function P2_SadRobot2026_Simulator({
                 await Utils.wait(waitingtime);
                 cardToSummon.isFaceDown = false
                 matchM.summonCard("p2", cardToSummon, zone)
-                rlog("J'invoque cette carte ! Mouahaha")
+                // rlog("J'invoque cette carte ! Mouahaha")
                 matchM.endCurrPhase()
             }
         }

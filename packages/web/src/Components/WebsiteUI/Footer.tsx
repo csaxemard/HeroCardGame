@@ -15,11 +15,16 @@ export default function Footer() {
 
 
 const StyledFooter = styled.footer`
-    margin-top: 50px;
-    padding: 15px;
+    /* prov */
+    position: absolute;
+    bottom: 0;
+    /* /prov */
+    
+    margin-top: var(--_50pxInCqw);
+    padding: var(--_15pxInCqw);
     width: 100%;
 
-    background-color: var(--bg);
+    /* background-color: var(--bg); */
 
     p {
         font-size: .8em;

@@ -19,10 +19,10 @@ export default function App() {
     const [appState, setAppState] = useState<AppState>({
         // Constantes :
         appTitleBase: "Hero Card Game",
-        appVersion: "0.3.23",
+        appVersion: "0.3.24",
         // Mutables :
         currentTheme: currentThemeInitialValue,
-        headerHeight: "70px",
+        headerHeight: "8cqh",
     });
     
     const utils = {

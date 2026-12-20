@@ -1,15 +1,44 @@
 #App.ClassicLayout {
     & > .adaptiveArea {
+        /* Vars */
+        --_1pxInCqw: .06cqw;
+        --_2pxInCqw: .12cqw;
+        --_5pxInCqw: .3cqw;
+        --_10pxInCqw: .61cqw;
+        --_12pxInCqw: .74cqw;
+        --_15pxInCqw: .92cqw;
+        --_18pxInCqw: 1.1cqw;
+        --_20pxInCqw: 1.22cqw;
+        --_24pxInCqw: 1.47cqw;
+        --_30pxInCqw: 1.84cqw;
+        --_36pxInCqw: 2.2cqw;
+        --_40pxInCqw: 2.45cqw;
+        --_45pxInCqw: 2.76cqw;
+        --_50pxInCqw: 3.06cqw;
+        --_55pxInCqw: 3.37cqw;
+        --_80pxInCqw: 4.9cqw;
+        --_300pxInCqw: 18.4cqw;
+
+        --_10pxInCqh: 1.1cqh;
+
+
+
+        position: relative;
         aspect-ratio: 1920 / 1080;
         width: min(100%, calc(100vh * 1920 / 1080));
         margin: auto;
         overflow: hidden;
         container-type: size;
+        /* X px en cqw = X / (adaptiveAreaWidth / 100) cqw */
+        /* X px en cqw = X / 16.3 cqw */
+        /* adaptiveAreaWidth : 1626; adaptiveAreaWidth / 100 = 16.3*/
+        /* adaptiveAreaHeight : 914.6; adaptiveAreaHeight / 100 = 9.1*/
 
         /* font-size: .98cqw; */
         font-size: 1cqw;
 
         background-color: var(--bg);
+        z-index: 1;
 
         display: flex;
         flex-direction: column;
@@ -17,5 +46,25 @@
         & > main {
             flex: 1;
         }
+
+        & > img.bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            z-index: -1;
+
+            opacity: .2;
+            filter: brightness(.5);
+
+            user-select: none;
+        }
+    }
+
+    & button {
+        padding: var(--_5pxInCqw);
+        border-radius: var(--_12pxInCqw);
     }
 }

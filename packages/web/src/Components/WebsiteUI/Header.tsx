@@ -14,13 +14,13 @@ import type { AppState } from "@/Types/GlobalApp";
  */
 export default function Header({ headerIsHiddenByDefault = false }) {
     // Functions :
-    function switchTheme() {
-        if (appState.currentTheme == "light") {
-            setAppState((prev: AppState): AppState => ({ ...prev, currentTheme: "dark" }))
-        } else {
-            setAppState((prev: AppState): AppState => ({ ...prev, currentTheme: "light" }))
-        }
-    }
+    // function switchTheme() {
+    //     if (appState.currentTheme == "light") {
+    //         setAppState((prev: AppState): AppState => ({ ...prev, currentTheme: "dark" }))
+    //     } else {
+    //         setAppState((prev: AppState): AppState => ({ ...prev, currentTheme: "light" }))
+    //     }
+    // }
 
     function openDrawer(event: React.SyntheticEvent) {
         // Hide all navDrawers
@@ -54,7 +54,7 @@ export default function Header({ headerIsHiddenByDefault = false }) {
     }
 
     function hideHeader() {
-        setAppState((prev: AppState): AppState => ({ ...prev, headerHeight: (headerIsHidden ? "70px" : "0px") }))
+        setAppState((prev: AppState): AppState => ({ ...prev, headerHeight: (headerIsHidden ? "8cqh" : "0cqh") }))
         set_headerIsHidden(!headerIsHidden)
     }
 
@@ -116,15 +116,15 @@ export default function Header({ headerIsHiddenByDefault = false }) {
                 </button>
 
                 <nav className={`navbar ${mobileMenuOpen ? 'open' : ''}`}>
-                    <button className="charAsIcon themeSwitch" type="button" role="switch"
+                    {/* <button className="charAsIcon themeSwitch" type="button" role="switch"
                         onClick={switchTheme}
                         title="Activer / Désactiver le mode sombre">
                         {appState.currentTheme == "light" ? "🌙" : "🔆"}
-                    </button>
+                    </button> */}
 
                     <div className="navDrawer-container" onMouseLeave={closeDrawer} onMouseEnter={openDrawer}>
                         <NavLink to={"/debug/match"} className="navDrawerHandle navLink">
-                            <span className="category">Debug (Match)</span>
+                            <span className="category">Match</span>
                             <span className="charAsIcon dropdownIcon"> ▿</span>
                         </NavLink>
                         <ul className={`navDrawer hidden`}>
@@ -138,12 +138,12 @@ export default function Header({ headerIsHiddenByDefault = false }) {
                     {/* <NavLink to={"/match"} className="navLink navDrawerItem" onClick={closeMobileMenu}>Match</NavLink> */}
                     <NavLink to="/" className="navLink navDrawerItem" onClick={closeMobileMenu}>Accueil</NavLink>
 
-                    <div className="hideHeaderBtnPlaceholder"></div>
+                    {/* <div className="hideHeaderBtnPlaceholder"></div> */}
+            <button className={"fullscreen charAsIcon" + (fullscreenIsOn ? " fullscreen" : "")} title="Activer / Désactiver le mode plein écran" onClick={() => toggleFullscreen()}>{fullscreenIsOn ? "◱" : "⛶"}</button>
                     <div className="hideHeaderBtnPlaceholder"></div>
                 </nav >
             </header >
             <button className={"hideHeader charAsIcon" + (headerIsHidden ? " headerIsHidden" : "")} title="Afficher / Masquer le bandeau de navigation" onClick={() => hideHeader()}>{headerIsHidden ? "▽" : "△"}</button>
-            <button className={"fullscreen charAsIcon" + (fullscreenIsOn ? " fullscreen" : "")} title="Activer / Désactiver le mode plein écran" onClick={() => toggleFullscreen()}>{fullscreenIsOn ? "◱" : "⛶"}</button>
         </div>
     )
 }

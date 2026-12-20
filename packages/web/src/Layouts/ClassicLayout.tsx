@@ -38,7 +38,10 @@ export default function ClassicLayout({ headerIsHiddenByDefault = false, hideFoo
                 {children}
                 {!hideFooter && <Footer />}
                 <SvgSprites />
+
+                <img className="bg" src="/images/bg-dew.jpg" alt="Background image, a picture of mount st helens" draggable="false" />
             </div>
+
         </div>
     )
 }
