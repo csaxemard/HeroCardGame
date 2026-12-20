@@ -17,6 +17,7 @@
         --_50pxInCqw: 3.06cqw;
         --_55pxInCqw: 3.37cqw;
         --_80pxInCqw: 4.9cqw;
+        --_90pxInCqw: 5.52cqw;
         --_300pxInCqw: 18.4cqw;
 
         --_10pxInCqh: 1.1cqh;
@@ -66,5 +67,41 @@
     & button {
         padding: var(--_5pxInCqw);
         border-radius: var(--_12pxInCqw);
+    }
+}
+
+
+/* Responsive */
+
+#App.ClassicLayout {
+    @media (max-width: 1000px) and (min-height: 700px) {
+        &:not(:has(.View.DebugMatch)) > .adaptiveArea {
+            /* position: absolute;
+            rotate: 90deg;
+            width: 100vh;
+            height: 100vw;
+            top: 50%;
+            left: 50%;
+            translate: -50% -50%;
+            scale: .9; */
+            position: relative;
+            &::before {
+                content: "Nous vous recommandons de tourner votre appareil pour avoir un affichage plus confortable";
+                position: absolute;
+                height: 20%;
+                width: 50%;
+                z-index: 1;
+                translate: 50% 200%;
+            
+                font-size: 2em;
+                text-align: center;
+                background-color: var(--bg);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                border: 1cqw solid var(--bgTop2);
+                border-radius: var(--_12pxInCqw);
+            }
+        }
     }
 }

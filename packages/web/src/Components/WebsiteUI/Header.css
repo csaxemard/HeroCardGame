@@ -41,7 +41,7 @@
     header {
         width: 100%;
         height: var(--headerHeight);
-        padding: 5cqh var(--_24pxInCqw);
+        padding: 0 var(--_24pxInCqw);
 
         /* background-color: var(--bg); */
         box-shadow: var(--shadow);

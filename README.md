@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.24
+v0.3.25
 
 
 
