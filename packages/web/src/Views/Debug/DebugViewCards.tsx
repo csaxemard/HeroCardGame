@@ -79,7 +79,7 @@ export default function DebugViewCards() {
     // Change default rendered card (for oneByOne viewMode)
     useLayoutEffect(() => {
         // set_options(prev => ({ ...prev, cardId: 1 }))
-        set_options(prev => ({ ...prev, viewMode: "allTypesAndCategories" }))
+        set_options(prev => ({ ...prev, viewMode: "oneByOne" }))
     }, [])
 
     // Override default card artwork for test cards, (for allTypesAndCategories viewMode)

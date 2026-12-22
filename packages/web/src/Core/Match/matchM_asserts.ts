@@ -1,15 +1,24 @@
 import type { CardInstance, DuelData, Players, TurnPhasesNames, ZonesNames } from "@/Types/Match";
 import type MatchManager from "./matchManager";
 import _board_queries from "./matchM_queries/board_queries";
+import { monsterZones } from "./match_constants";
 
 export type TurnPhaseForName<Name extends TurnPhasesNames> =
     Extract<DuelData["turnPhase"], { name: Name }>;
 
 export interface MatchMAsserts {
+    /**
+     * - Assert current match phase is duel
+     * - #### (Private for matchManager modules) Accès autorisé uniquement aux modules situés dans `@/Core/Match/`
+     * */
     _assertMatchPhaseIsDuel(
         matchM: MatchManager
     ): asserts matchM is MatchManager & { _duel: DuelData },
 
+    /** 
+     * - Assert current match phase is duel + Expected turn phase is current turn phase
+     * - #### (Private for matchManager modules) Accès autorisé uniquement aux modules situés dans `@/Core/Match/`
+     * */
     _assertTurnPhase<Name extends TurnPhasesNames>(
         matchM: MatchManager,
         expectedPhase: Name
@@ -18,16 +27,28 @@ export interface MatchMAsserts {
         duel: DuelData & { turnPhase: TurnPhaseForName<Name> };
     },
 
+    /** 
+     * - Returns true if this turn phase is allowed to end
+     * - #### (Private for matchManager modules) Accès autorisé uniquement aux modules situés dans `@/Core/Match/`
+     * */
     _checkCanSwitchTurnPhase(
         matchM: MatchManager,
         phase: TurnPhasesNames,
     ): boolean,
 
+    /**
+     * - Retourne true si on a le droit de piocher
+     * - #### (Private for matchManager modules) Accès autorisé uniquement aux modules situés dans `@/Core/Match/`
+     */
     _checkCanDraw(
         matchM: MatchManager,
         player: Players,
     ): boolean,
 
+    /**
+     * - Retourne true si on a le droit de faire une invocation
+     * - #### (Private for matchManager modules) Accès autorisé uniquement aux modules situés dans `@/Core/Match/`
+     */
     _checkCanSummon(
         matchM: MatchManager,
         summoningPlayer: Players,
@@ -35,29 +56,28 @@ export interface MatchMAsserts {
         targetZone: ZonesNames,
     ): boolean,
 
-    _checkCanAttack(
+    /**
+     * - Retourne true si on a le droit de faire une attaque
+     * - #### (Private for matchManager modules) Accès autorisé uniquement aux modules situés dans `@/Core/Match/`
+     */
+    _checkIsAttackValid(
         matchM: MatchManager,
-        attackingPlayer: Players,
+        attackingCard: CardInstance,
+        defendingCard: CardInstance,
     ): boolean,
 }
 
 
 
 const _matchM_asserts: MatchMAsserts = {
-    /**
-     * - Assert current match phase is duel
-     * - #### (Private for matchManager modules) Accès autorisé uniquement aux modules situés dans `@/Core/Match/`
-     * */
+
     _assertMatchPhaseIsDuel: (
         matchM: MatchManager
     ): asserts matchM is MatchManager & { _duel: DuelData } => {
         if (matchM.matchPhase !== "duel") throw new Error(`[duel_actions.qqch] Nécessite match phase duel`)
     },
 
-    /** 
-     * - Assert current match phase is duel + Expected turn phase is current turn phase
-     * - #### (Private for matchManager modules) Accès autorisé uniquement aux modules situés dans `@/Core/Match/`
-     * */
+
     _assertTurnPhase: <Name extends TurnPhasesNames>(
         matchM: MatchManager, expectedPhase: Name
     ): asserts matchM is MatchManager & {
@@ -69,10 +89,7 @@ const _matchM_asserts: MatchMAsserts = {
         if (matchM.duel.turnPhase.name !== expectedPhase) throw new Error(`La phase actuelle (${matchM.duel.turnPhase.name}) n'est pas celle attendue (${expectedPhase})`);
     },
 
-    /** 
-     * - Returns true if this turn phase is allowed to end
-     * - #### (Private for matchManager modules) Accès autorisé uniquement aux modules situés dans `@/Core/Match/`
-     * */
+
     _checkCanSwitchTurnPhase: (
         matchM: MatchManager,
         phase: TurnPhasesNames,
@@ -107,9 +124,6 @@ const _matchM_asserts: MatchMAsserts = {
 
     },
 
-    /**
-     * - Retourne true si on a le droit de piocher
-     */
     _checkCanDraw(
         matchM,
         player,
@@ -117,19 +131,16 @@ const _matchM_asserts: MatchMAsserts = {
         // Il faut qu'on soit en duel, et que ce soit le currentPlayer qui demmande à draw
         if (matchM.matchPhase != "duel") return false
         if (player != matchM.duel.currentPlayer) return false
-        
+
         // il faut être en phase de draw
         if (matchM.duel.turnPhase.name != "draw") return false
-        
+
         // Il faut qu'il reste des cartes dans le deck et qu'on ait encore des drawsRemaining
         if (matchM.board[player].deck.length == 0 || matchM.duel.turnPhase.data.drawsRemaining <= 0) return false
 
         return true
     },
 
-    /**
-     * - Retourne true si on a le droit de faire une invocation
-     */
     _checkCanSummon(
         matchM,
         summoningPlayer,
@@ -159,7 +170,6 @@ const _matchM_asserts: MatchMAsserts = {
                 break;
             case "flip":
                 // Si phase flip, il faut aussi qu'on summon de la hand, vers une zone monstre vide, et qu'il nous reste des invocations normales
-                const monsterZones: ZonesNames[] = ["swordL", "swordR", "archerL", "archerR", "shield", "field"]
                 const canSummon_flip = (
                     cardLocation.zone == "hand"
                     && monsterZones.includes(targetZone)
@@ -178,20 +188,13 @@ const _matchM_asserts: MatchMAsserts = {
         return false
     },
 
-    /**
-     * - Retourne true si on a le droit de faire une invocation
-     */
-    _checkCanAttack(
+    _checkIsAttackValid(
         matchM,
         attackingPlayer,
     ) {
-        // prov
-        // Il faut qu'on soit en duel, et que c'est le currentPlayer qui demmande à attaquer et qu'on soit en battle phase
-        if (matchM.matchPhase != "duel") return false
-        if (matchM.duel.turnPhase.name != "battle") return false
-        if (attackingPlayer != matchM.duel.currentPlayer) return false
-
-        return true
+        matchM
+        attackingPlayer
+        throw new Error("Fonction non implémentée");
     },
 
 }

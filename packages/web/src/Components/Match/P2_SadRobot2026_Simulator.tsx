@@ -1,12 +1,16 @@
+import { canFightCategories } from "@/Core/CardGameElements/cardGameElements_constants";
+import { canAttackZones, canGetAttackedZones, monsterZones } from "@/Core/Match/match_constants";
 import type MatchManager from "@/Core/Match/matchManager"
+import type { CardInstance } from "@/Types/Match";
 import Utils from "@/utils";
-import { useEffect, useSyncExternalStore } from "react"
+import { useEffect, useRef, useSyncExternalStore } from "react"
 
 export default function P2_SadRobot2026_Simulator({
     matchM,
 }: {
     matchM: MatchManager,
 }) {
+    /** - Robot log */
     function rlog(text: string, centered?: boolean) {
         matchM._log("[SadRobot2026] " + text, centered)
     }
@@ -18,31 +22,73 @@ export default function P2_SadRobot2026_Simulator({
                 matchM.drawCard("p2")
                 rlog("Je pioche")
             } else {
-                const cardToSummon = matchM.board.p2.exDeck.find(c=> c.card.id == 169)!
+                const cardToSummon = matchM.board.p2.exDeck.find(c => c.card.id == 169)!
                 await Utils.wait(waitingtime);
                 if (matchM.checkCanSummon("p2", cardToSummon, "hero")) {
                     cardToSummon.isFaceDown = false;
                     if (cardToSummon.card.atk !== "?" && cardToSummon.card.atk != undefined && cardToSummon.card.def !== "?" && cardToSummon.card.def != undefined) {
-                        cardToSummon.card.atk -= cardToSummon.card.atk / 2
-                        cardToSummon.card.def += cardToSummon.card.def / 2
+                        cardToSummon.card.atk += cardToSummon.card.atk * 2
+                        cardToSummon.card.def -= cardToSummon.card.def / 2
                     }
                     matchM.summonCard("p2", cardToSummon, "hero")
-                    // rlog("Voici mon premier héros.")
+                    rlog("Voici mon héros")
                 }
             }
         }
         if (matchM.duel.turnPhase.name == "flip") {
-            const cardToSummon = matchM.board.p2.hand[Math.floor(Math. random() * matchM.board.p2.hand.length)]
-            const zone = "swordR"
-            if (matchM.checkCanSummon("p2", cardToSummon, zone)) {
-                await Utils.wait(waitingtime);
+            await Utils.wait(waitingtime);
+            const summonOptions = matchM.board.p2.hand.flatMap(card =>
+                monsterZones
+                    .filter(zone => matchM.checkCanSummon("p2", card, zone))
+                    .map(zone => ({ card, zone }))
+            );
+
+            if (summonOptions.length == 0) {
+                matchM.endCurrPhase()
+            } else {
+                const { card: cardToSummon, zone } = summonOptions[Math.floor(Math.random() * summonOptions.length)]
                 cardToSummon.isFaceDown = false
                 matchM.summonCard("p2", cardToSummon, zone)
-                // rlog("J'invoque cette carte ! Mouahaha")
+                rlog("J'invoque " + cardToSummon.card.name)
                 matchM.endCurrPhase()
             }
         }
         if (matchM.duel.turnPhase.name == "battle") {
+            const attackingCards: CardInstance[] = canAttackZones.map(zone => {
+                const zoneContent = matchM.board.p2[zone];
+                return zoneContent[zoneContent.length - 1]
+            }).filter(maybeCard => maybeCard != undefined && canFightCategories.includes(maybeCard.card.category))
+
+
+
+            for (const attackingCard of attackingCards) {
+                if (!matchM.duel.turnPhase.data.hasAttacked.includes(attackingCard.uuid)) {
+                    const potentialCardsToAttack: CardInstance[] = canGetAttackedZones.map(zone => {
+                        const zoneContent = matchM.board.p1[zone];
+                        return zoneContent[zoneContent.length - 1]
+                    }).filter((maybeCard): maybeCard is CardInstance => maybeCard != undefined && canFightCategories.includes(maybeCard.card.category) && maybeCard.card.def! < attackingCard.card.atk!)
+                    if (potentialCardsToAttack.length == 0) continue;
+
+                    const cardToAttack = potentialCardsToAttack[Math.floor(Math.random() * potentialCardsToAttack.length)]
+
+                    await Utils.wait(waitingtime);
+                    matchM.attack(attackingCard, cardToAttack)
+                    rlog("J'attaque " + cardToAttack.card.name + " avec " + attackingCard.card.name)
+                }
+            }
+
+            if (matchM.duel.winner == undefined) {
+                await Utils.wait(waitingtime);
+                rlog("Je termine mon tour")
+                matchM.endCurrPhase()
+            }
+        }
+        if (matchM.duel.turnPhase.name == "shift") {
+            if (matchM.duel.turn > 1) {
+                await Utils.wait(waitingtime);
+                matchM.endCurrPhase()
+            }
+
         }
     }
 
@@ -50,16 +96,27 @@ export default function P2_SadRobot2026_Simulator({
 
     // Logique
 
+    const isDoingSth = useRef(false)
+    const winnerHasWon = useRef(false)
+
+
     const waitingtime = matchM._options.debug ? .1 : 1
-    
+
     useSyncExternalStore(matchM.subscribe, () => matchM.observedVersion);
 
     useEffect(() => {
         if (matchM.matchPhase != "duel") return
-        if (matchM.duel.winner == "p2") matchM._log("[SadRobot2026] J'ai gagné >:)")
+        
+        if (matchM.duel.winner != undefined) {
+            if (matchM.duel.winner == "p2" && !winnerHasWon.current) matchM._log("[SadRobot2026] J'ai gagné >:)");
+            if (!winnerHasWon.current) winnerHasWon.current = true;
+            return;
+        };
 
+        if (isDoingSth.current) return
         if (matchM.duel.currentPlayer == "p2") {
-            doThings()
+            isDoingSth.current = true
+            doThings().finally(() => { isDoingSth.current = false })
         }
     }, [matchM.observedVersion])
 

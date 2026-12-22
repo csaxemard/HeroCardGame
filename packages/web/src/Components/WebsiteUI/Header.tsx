@@ -54,7 +54,7 @@ export default function Header({ headerIsHiddenByDefault = false }) {
     }
 
     function hideHeader() {
-        setAppState((prev: AppState): AppState => ({ ...prev, headerHeight: (headerIsHidden ? "10cqh" : "0cqh") }))
+        setAppState((prev: AppState): AppState => ({ ...prev, headerHeight: (headerIsHidden ? "8cqh" : "0cqh") }))
         set_headerIsHidden(!headerIsHidden)
     }
 

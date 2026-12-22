@@ -10,6 +10,7 @@ import type MatchManager from "../matchManager";
 import _duel_mutations from "../matchM_mutations/duel_mutations";
 import _board_queries from "../matchM_queries/board_queries";
 import _matchM_asserts from "../matchM_asserts";
+import { aliveZones } from "../match_constants";
 
 
 
@@ -127,7 +128,7 @@ const _duel_actions = {
                 // C'est l'appui sur le bouton "Phase suivante" qui appellera endAPhase(flip)
                 break;
             case "battle":
-                if (matchM.duel.turn == 1&& matchM.duel.currentPlayer == matchM.duel.firstPlayer) {
+                if (matchM.duel.turn == 1 && matchM.duel.currentPlayer == matchM.duel.firstPlayer) {
                     await Utils.wait(1);
                     await _duel_actions._endAPhase(matchM, "battle")
                 }
@@ -142,8 +143,10 @@ const _duel_actions = {
                     // On attend que le player appuie sur phase suivante
                     break;
                 } else if (halfHeroesOnPlayerBoard.length == 0) {
-                    matchM._log("Vous n'avez pas de demi-héros à déplacer")
-                } else matchM._log("On ne déplace pas de demi-héros au premier tour")
+                    // matchM._log("Vous n'avez pas de demi-héros à déplacer")
+                } else {
+                    // matchM._log("On ne déplace pas de demi-héros au premier tour")
+                }
                 await Utils.wait(1);
                 await _duel_actions._endAPhase(matchM, "shift")
                 break;
@@ -276,13 +279,44 @@ const _duel_actions = {
     },
 
     /**
-     * 
+     * - Attaque une carte avec une autre carte lors d'un duel
+     * - #### (Private for matchManager modules) Accès autorisé uniquement aux modules situés dans `@/Core/Match/`
      */
-    _attack: (matchM: MatchManager, attackingPlayer: Players, attackingCard: CardInstance, defendingCard: CardInstance) => {
-        matchM
-        attackingPlayer
-        attackingCard.card.atk
-        defendingCard.card.def
+    _attack: (matchM: MatchManager, attackingCard: CardInstance, defendingCard: CardInstance) => {
+        _matchM_asserts._assertTurnPhase(matchM, "battle")
+        if (attackingCard.card.atk == undefined || defendingCard.card.def == undefined) throw new Error("[_attack] L'une des cartes de l'attaque n'a pas de stats");
+        if (attackingCard.card.atk == "?" || defendingCard.card.def == "?") throw new Error("[_attack] L'une des cartes de l'attaque a une stat inconnue");
+
+        const [attackingCardLoc, defendingCardLoc] = [_board_queries._getCardLocation(matchM, attackingCard.uuid), _board_queries._getCardLocation(matchM, defendingCard.uuid)]
+        if (!attackingCardLoc || !defendingCardLoc) throw new Error("[_attack] L'une des cartes de l'attaque n'est pas sur le plateau");
+
+        // attack logic
+
+        if (!matchM._duel.turnPhase.data.hasAttacked.includes(attackingCard.uuid)) {
+            if (attackingCard.card.atk > defendingCard.card.def) {
+                _board_mutations._moveToGy(matchM, defendingCard)
+            } else if (attackingCard.card.atk == defendingCard.card.def) {
+                _board_mutations._moveToGy(matchM, defendingCard)
+                _board_mutations._moveToGy(matchM, attackingCard)
+            } else if (attackingCard.card.atk < defendingCard.card.def) {
+                _board_mutations._moveToGy(matchM, attackingCard)
+            }
+            matchM._duel.turnPhase.data.hasAttacked.push(attackingCard.uuid)
+
+            // check if win if a hero was in the attack
+
+            if ([attackingCard.card.category, defendingCard.card.category].includes("hero")) {
+                for (const player of ["p1", "p2"] as Players[]) {
+                    const aliveCards = aliveZones.flatMap(zone => matchM.board[player][zone])
+                    if (!aliveCards.some(card => card.card.category == "hero")) {
+                        _duel_actions._setWinner(matchM, player === "p1" ? "p2" : "p1", "noHeroLeft")
+                        break;
+                    }
+                }
+            }
+
+            matchM._emit();
+        }
     },
 
     /**

@@ -3,10 +3,13 @@
         /* Vars */
         --_1pxInCqw: .06cqw;
         --_2pxInCqw: .12cqw;
+        --_3pxInCqw: .18cqw;
+        --_4pxInCqw: .24cqw;
         --_5pxInCqw: .3cqw;
         --_10pxInCqw: .61cqw;
         --_12pxInCqw: .74cqw;
         --_15pxInCqw: .92cqw;
+        --_16pxInCqw: .98cqw;
         --_18pxInCqw: 1.1cqw;
         --_20pxInCqw: 1.22cqw;
         --_24pxInCqw: 1.47cqw;
@@ -35,8 +38,6 @@
         /* adaptiveAreaWidth : 1626; adaptiveAreaWidth / 100 = 16.3*/
         /* adaptiveAreaHeight : 914.6; adaptiveAreaHeight / 100 = 9.1*/
 
-        /* font-size: .98cqw; */
-        font-size: 1cqw;
 
         background-color: var(--bg);
         z-index: 1;
@@ -45,7 +46,9 @@
         flex-direction: column;
 
         & > main {
+            font-size: var(--_16pxInCqw);
             flex: 1;
+            min-height: 0;
         }
 
         & > img.bg {
@@ -64,6 +67,7 @@
         }
     }
 
+
     & button {
         padding: var(--_5pxInCqw);
         border-radius: var(--_12pxInCqw);
@@ -75,25 +79,18 @@
 
 #App.ClassicLayout {
     @media (max-width: 1000px) and (min-height: 700px) {
-        &:not(:has(.View.DebugMatch)) > .adaptiveArea {
-            /* position: absolute;
-            rotate: 90deg;
-            width: 100vh;
-            height: 100vw;
-            top: 50%;
-            left: 50%;
-            translate: -50% -50%;
-            scale: .9; */
+        &:has(.Home) > .adaptiveArea {
             position: relative;
+
             &::before {
-                content: "Nous vous recommandons de tourner votre appareil pour avoir un affichage plus confortable";
+                content: "Nous vous recommandons de tourner votre appareil pour un affichage plus confortable";
                 position: absolute;
                 height: 20%;
                 width: 50%;
                 z-index: 1;
                 translate: 50% 200%;
-            
-                font-size: 2em;
+
+                font-size: 2cqw;
                 text-align: center;
                 background-color: var(--bg);
                 display: flex;

@@ -53,7 +53,7 @@
 
     .matchSide {
         min-height: 0;
-            min-width: 0;
+        min-width: 0;
         height: 100%;
         width: 100%;
         max-height: 100%;
@@ -68,36 +68,36 @@
             gap: var(--adaptive20pxInCqw);
 
             .cardPreview {
-                    aspect-ratio: 5/7;
-                    width: 100%;
-                    max-height: 100%;
-                    max-width: 100%;
-            
-                    .noCard {
-                        width: 100%;
-                        height: 100%;
-                        border-radius: var(--adaptive12pxInCqw);
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
-                        border: 1px solid #fff9;
-                    }
-                }
-            
-                .matchActions {
+                aspect-ratio: 5/7;
+                width: 100%;
+                max-height: 100%;
+                max-width: 100%;
+
+                .noCard {
                     width: 100%;
                     height: 100%;
-                    display: grid;
-                    grid-template-columns: 1fr 1fr;
-                    grid-template-rows: repeat(5, 20%);
-                    gap: var(--adaptive20pxInCqw);
-            
-                    button {
-                        border-radius: var(--adaptive12pxInCqw);
-                        padding: var(--adaptive13pxInCqw);
-                        font-size: var(--adaptive18pxInCqw);
-                    }
+                    border-radius: var(--adaptive12pxInCqw);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    border: 1px solid #fff9;
                 }
+            }
+
+            .matchActions {
+                width: 100%;
+                height: 100%;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: repeat(5, 20%);
+                gap: var(--adaptive20pxInCqw);
+
+                button {
+                    border-radius: var(--adaptive12pxInCqw);
+                    padding: var(--adaptive13pxInCqw);
+                    font-size: var(--adaptive18pxInCqw);
+                }
+            }
         }
 
         &.right {
@@ -331,108 +331,17 @@
             display: flex;
             align-items: center;
             justify-content: center;
-
-            & > .CardContainer {
-                height: 100%;
-            }
-
-
-
-            &:not(.Comment-GridDisposition) {
-                &.hero {
-                    --gridRowStart: 3;
-                    --gridColStart: 4;
-                }
-
-                &.swordL {
-                    --gridRowStart: 3;
-                    --gridColStart: 6;
-                }
-
-                &.swordR {
-                    --gridRowStart: 3;
-                    --gridColStart: 2;
-                }
-
-                &.shield {
-                    --gridRowStart: 1;
-                    --gridColStart: 4;
-                }
-
-                &.archerL {
-                    --gridRowStart: 2;
-                    --gridColStart: 5;
-                }
-
-                &.archerR {
-                    --gridRowStart: 2;
-                    --gridColStart: 3;
-                }
-
-                &.field {
-                    --gridRowStart: 4;
-                    --gridColStart: 5;
-                }
-
-                &.deck {
-                    --gridRowStart: 1;
-                    --gridColStart: 1;
-                }
-
-                &.exDeck {
-                    --gridRowStart: 1;
-                    --gridColStart: 7;
-                }
-
-                &.gy {
-                    --gridRowStart: 3;
-                    --gridColStart: 1;
-                }
-
-                &.ban {
-                    --gridRowStart: 4;
-                    --gridColStart: 1;
-                }
-
-                &.exGy {
-                    --gridRowStart: 3;
-                    --gridColStart: 7;
-                }
-
-                &:not(.gy), &:not(.ban) {
-                    grid-row-end: span 2;
-                    aspect-ratio: 5/7;
-                }
-
-                &.gy, &.ban {
-                    grid-row-end: span 1;
-                    aspect-ratio: 5/3.25;
-                }
-
-                &.p2 {
-                    grid-row-start: var(--gridRowStart);
-                    grid-column-start: var(--gridColStart);
-
-                }
-
-                &.p1 {
-                    grid-row-start: calc(8 - var(--gridRowStart));
-                    grid-column-start: calc(8 - var(--gridColStart));
-
-                    &.gy {
-                        grid-row-start: 6;
-                    }
-
-                    &.ban {
-                        grid-row-start: 5;
-                    }
-                }
-            }
+            z-index: 30;
 
 
 
             &.p1 {
                 border-color: cornflowerblue;
+                z-index: 31;
+
+                &.hero {
+                    z-index: 32;
+                }
             }
 
             &.p2 {
@@ -441,6 +350,37 @@
                 }
 
                 border-color: darksalmon;
+            }
+
+            &.deck {
+                &.canDraw {
+                    cursor: pointer;
+
+                    &::before {
+                        /* Message cliquer pioche */
+                        content: "Piocher";
+                        position: absolute;
+                        height: 50%;
+                        aspect-ratio: 1/1;
+                        bottom: 12%;
+                        /* left: 50%; */
+                        /* transform: translateX(-50%); */
+
+                        border-radius: 100%;
+                        animation: slowBlink 2s ease infinite;
+                        z-index: 100;
+
+                        pointer-events: none;
+                        background-color: orange;
+                        border: var(--_3pxInCqw) solid white;
+                        box-shadow: var(--_3pxInCqw) var(--_3pxInCqw) var(--_5pxInCqw) #0006;
+
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                    }
+                }
             }
 
             &.hasNoCard {
@@ -455,18 +395,11 @@
             }
 
             &.hasCard {
-                &.gy, &.ban {
-                    .CardContainer {
-                        max-height: 100%;
-                        overflow: hidden;
-                    }
-
-                    /* filter: brightness(.5); */
-                }
 
                 &.deck, &.exDeck {
-                    & > .CardContainer > .Card {
+                    & > .CardContainer:nth-child(-n+7) > .Card {
                         /* J'arrive pas à donner le même border-radius que la Card au CardContainer, et ça abime le box-shadow, alors je vise la Card directement :( */
+
                         box-shadow: 0 0 var(--adaptive1pxInCqw) var(--adaptive1pxInCqw) #0006;
                     }
                 }
@@ -477,11 +410,11 @@
                     > .CardContainer {
                         &:nth-child(1) {
                             scale: .8;
-                            z-index: calc(50 + var(--nbCards));
+                            z-index: calc(60 + var(--nbCards));
                         }
 
                         &:nth-child(n+2) {
-                            z-index: calc(50 - var(--indexInZone));
+                            z-index: calc(60 - var(--indexInZone));
                         }
 
                         & > .Card {
@@ -491,6 +424,12 @@
                 }
 
                 &.deck, &.exDeck, &.gy, &.exGy, &.ban {
+                    > .CardContainer {
+                        &:nth-child(n) {
+                            z-index: calc(60 - var(--indexInZone));
+                        }
+                    }
+
                     /* Affiche les nombres de cartes sur les decks et cimetières */
 
                     &:hover::after, &.hovered::after {
@@ -504,7 +443,7 @@
                         position: absolute;
                         aspect-ratio: 1/1;
                         width: 30%;
-                        translate: 0 calc(-1 * var(--adaptive40pxInCqw));
+                        translate: 0 -140%;
                         z-index: 100;
 
                         border-radius: 100%;
@@ -528,14 +467,40 @@
 
                     &.gy, &.exGy, &.ban {
                         &::after {
-
                             translate: 0;
                         }
                     }
                 }
 
+                &.deck, &.exDeck, &.exGy {}
+
+                &.gy, &.ban {
+                    /* Test scroll cards */
+
+                    /* height: 100%; */
+                    /* padding: 2% 0; */
+                    /* overflow-x: auto;
+                    overflow-y: hidden; */
+
+                    /* scrollbar-width: thin; */
+
+                    /* display: flex;
+                    flex-direction: row-reverse;
+                    align-items: start;
+                    justify-content: end; */
+                    /* gap: var(--_5pxInCqw); */
+
+                    .CardContainer {
+                        /* height: 150%; */
+                        /* max-height: 100%; */
+                        /* overflow: hidden; */
+                        /* height: 200%; */
+                    }
+                }
+
                 & > .CardContainer {
                     position: absolute;
+                    z-index: 32;
                 }
             }
         }
@@ -599,10 +564,107 @@
             }
         }
     }
+
+
+    /* Board grid disposition */
+
+    & > .board > .zone {
+
+        &.hero {
+            --gridRowStart: 3;
+            --gridColStart: 4;
+        }
+
+        &.swordL {
+            --gridRowStart: 3;
+            --gridColStart: 6;
+        }
+
+        &.swordR {
+            --gridRowStart: 3;
+            --gridColStart: 2;
+        }
+
+        &.shield {
+            --gridRowStart: 1;
+            --gridColStart: 4;
+        }
+
+        &.archerL {
+            --gridRowStart: 2;
+            --gridColStart: 5;
+        }
+
+        &.archerR {
+            --gridRowStart: 2;
+            --gridColStart: 3;
+        }
+
+        &.field {
+            --gridRowStart: 4;
+            --gridColStart: 5;
+        }
+
+        &.deck {
+            --gridRowStart: 1;
+            --gridColStart: 1;
+        }
+
+        &.exDeck {
+            --gridRowStart: 1;
+            --gridColStart: 7;
+        }
+
+        &.gy {
+            --gridRowStart: 3;
+            --gridColStart: 1;
+        }
+
+        &.ban {
+            --gridRowStart: 4;
+            --gridColStart: 1;
+        }
+
+        &.exGy {
+            --gridRowStart: 3;
+            --gridColStart: 7;
+        }
+
+        &:not(.gy), &:not(.ban) {
+            grid-row-end: span 2;
+            aspect-ratio: 5/7;
+        }
+
+        &.gy, &.ban {
+            grid-row-end: span 1;
+            aspect-ratio: 5/3.25;
+        }
+
+        &.p2 {
+            grid-row-start: var(--gridRowStart);
+            grid-column-start: var(--gridColStart);
+
+        }
+
+        &.p1 {
+            grid-row-start: calc(8 - var(--gridRowStart));
+            grid-column-start: calc(8 - var(--gridColStart));
+
+            &.gy {
+                grid-row-start: 6;
+            }
+
+            &.ban {
+                grid-row-start: 5;
+            }
+        }
+    }
+
 }
 
 .CardContainer {
     /* position: relative; */
+    height: 100%;
     z-index: 50;
 
     &[draggable="true"] {

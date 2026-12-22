@@ -1,4 +1,4 @@
-import type { DefeatCauses, TurnPhasesNames } from "@/Types/Match";
+import type { DefeatCauses, TurnPhasesNames, ZonesNames } from "@/Types/Match";
 
 export const matchEndCauseMsg: Record<"win" | "lose", Record<DefeatCauses, string>> = {
     win: {
@@ -12,5 +12,13 @@ export const matchEndCauseMsg: Record<"win" | "lose", Record<DefeatCauses, strin
         gaveUp: "Vous avez abandonné.",
     },
 }
+
+export const zones: ZonesNames[] = ["hero", "swordL", "swordR", "shield", "archerL", "archerR", "field", "deck", "exDeck", "gy", "exGy", "ban", "hand"]
+export const monsterZones: ZonesNames[] = ["swordL", "swordR", "archerL", "archerR", "shield", "field"]
+export const heroZones: ZonesNames[] = ["swordL", "swordR", "archerL", "archerR", "shield", "field"]
+
+export const aliveZones: ZonesNames[] = ["hero", "swordL", "swordR", "shield", "archerL", "archerR", "field", "deck", "exDeck", "hand"]
+export const canAttackZones: ZonesNames[] = ["hero", "swordL", "swordR", "archerL", "archerR"]
+export const canGetAttackedZones: ZonesNames[] = ["hero", "swordL", "swordR"]
 
 export const orderedTurnPhases: TurnPhasesNames[] = ["draw", "standby", "flip", "battle", "shift", "end"]

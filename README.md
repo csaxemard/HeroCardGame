@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.25
+v0.3.26
 
 
 
@@ -82,7 +82,7 @@ npm run dev:back       ->   start http://localhost:3000 && tsx watch src/index.t
 npm run build:back     ->   tsc
 npm run start:back     ->   node dist/index.js
 npm run dev:web        ->   vite
-npm run devHost:web    ->   vite --host   // Permet de lancer sur un mobile du réseau local
+npm run devHost:web    ->   vite --host
 npm run build:web      ->   tsc && vite build
 npm run dev:mobile     ->   expo start
 npm run build:mobile   ->   expo build
@@ -90,16 +90,16 @@ npm run build:shared   ->   tsc
 ```
 
 ### Instructions de commit
-- Commenter les options de devtools et options de debug (pour l'instant dans Match.tsx)
+- Commenter les options de devtools et options de debug
 - Incrémenter le numéro de version dans README.md et App.tsx
 - Vérifier tous les changements de fichiers, lancer le projet pour voir si rien n'a été oublié
 - `cd HeroCardGame` (racine du projet)
 - `npm run build:web`
 - `robocopy ./packages/web/dist ./herocardgame-web-static /mir /XD ".git"`
-    - Supprime le contenu de `./herocardgame-web-static` (sauf .git), le remplace par `./packages/web/dist`
+    - (Supprime le contenu de `./herocardgame-web-static` (sauf .git), le remplace par `./packages/web/dist`)
 - `start http://localhost:3000 && npx serve ./herocardgame-web-static`
-    - (Lancer ce dist en local pour tester une dernière fois)
-- `git commit -m "(SujetGlobal) Message. vX.Y.Z" && git pull && git push`
+    - (Lance à partir du dossier prod pour tester une dernière fois)
+- `git commit -m "(ModuleConcerné) Message. vX.Y.Z" && git pull && git push`
 - `cd ./herocardgame-web-static`
 - `git commit -m "vX.Y.Z" && git pull && git push` (le déploiement cloudflare est mis à jour automatiquement)
 
@@ -109,11 +109,13 @@ npm run build:shared   ->   tsc
 - (web) Thèmes : Les couleurs pour les thèmes sont définies dans web/src/themes.ts
     - Variables CSS injectées dynamiquement dans le head via loadThemesStyles() appelée dans main.tsx
     - Le thème est stocké dans localStorage, appliqué sur #app avec une classe ("dark" pour le thème sombre)
+- (web/styles)
+    - z-index les Composants ont leur z-index si besoin : Header 1000, Match CardContainer 50-100, Modals 300-350
 - (back) Routes : web: routes.tsx contient les routes web, il exporte le router et elles sont acccessibles avec router.routes
     - back:server.ts a une route catch all qui redirige vers web. Il sert aussi les fichiers statics de web/dist   (old)
 - (back) (old) Sert les fichiers statiques du build web en prod
     - Route catch-all pour SPA (retourne index.html)
-    - API simple avec /api/hello pour tests
+    - API simple avec /api/hello pour tests AJAX
     - Port 3000 en dev
 
 - (shared) Le workspace shared n'a pas besoin d'être compilé, ses fichiers sont importés tels quels par les autres packages
@@ -137,38 +139,26 @@ npm run build:shared   ->   tsc
 
 ### Tâches en cours
 - (Match) Faire un match simple
-    - Curent :
     - Battle : me permet d'attaquer le héro adverse avec soit mon héros, soit un de mes combattans sur le terrain, si sur le terrain adverse il y a un combattant sur les zones épées, alors je ne peux target ceux là avant le héro, et un seul de mes héros / combattants peut faire une attaque par tour (1 seule attaque restante, comme l'invocation normale)
         - ça doit pas être si compliqué
         - Je vais tester avec un customStartState en turn 2 où j'ai l'avantage puis le désavantage je teste le crash puis égalité
-    - 
-    - 
-    - Next :
-    - 
-    - Futures
-        - Battle : Bouton pour Héros tape héros, si héros adv def < héro atk, héros adv cimetière (skip flip)
-        - Shift : (Me permet de muter un demi-héros sur mon terrain du mode combattant vers le mode héros et inversement)
-        - Flip : Poser toutes les cartes que je veux de ma main
-        - Flip : Retourner une carte qui n'a pas été invoquée ce tour
-        - Flip : Invoquer spécialement un demi-héros de mon extra-deck
-        - 
-        - RClick card preview pour afficher modal card fullscreen
-        - Copier l'UI de dueling book (bouton Quitter le match, log à droite, profils)
-        - MatchManager : Functions add card should by default add at the end of zone array
-    - 
-    - Concept :
+
+### Tâches suivantes (mini mvp)
+- (Match) Faire un match simple
+- (Match) Battle : Bouton pour Héros tape héros, si héros adv def < héro atk, héros adv cimetière (skip flip)
+- Shift : (Me permet de muter un demi-héros sur mon terrain du mode combattant vers le mode héros et inversement)
+- Flip : Poser toutes les cartes que je veux de ma main
+- Flip : Retourner une carte qui n'a pas été invoquée ce tour
+- Flip : Invoquer spécialement un demi-héros de mon extra-deck
+- 
+- RClick card preview pour afficher modal card fullscreen
+- Copier l'UI de dueling book (bouton Quitter le match, log à droite, profils)
+- MatchManager : Functions add card should by default add at the end of zone array
+- 
     - Juste attaque et défense, on se tape dessus, une invocation normale par tour
     - Ajouter effet simple : Combat + ou - atk def
 
-### Tâches suivantes
-
-- (Match style) fix : Sur mobile le texte est trop petit, il s'appuie sur le width de mon écran et pas du sien.
-- (Match style) fix : le match log quand il a trop de messages ça fait grandir la taille de match qui dépasse son overflow (il le dépasse de la même taille que headerHeight d'ailleurs)
-- (Match) fix: Si un autre modal apparaît alors que modalMatchEnd est ouvert ça le remplace (eg : On abandonne pendant qu'on pioche les 4 premières cartes)
-- (Card game elements) fix : Card flickering on first rendering (because it waits for correct cardCurrentWidth to be computed).
-    - Maybe with css cqw as in Match.css ?
-
-### Tâches futures
+### Tâches futures (mvp)
 - (Back) Construire le back end
     - Mettre toutes les cartes dans une base de données au lieu de variables js
     - Serveur dédié
@@ -180,6 +170,11 @@ npm run build:shared   ->   tsc
     - Faire une liste de toutes les cartes en petit à droite, et à gauche la carte sur laquelle on a cliqué
     - Ajouter une option de tri de cartes, par ordre alphabétique, attaque, défense, par famille (ordre alphabétique), par type (eau etc), par role (héros, guerriers, )
     - Et une option de groupement de cartes, par famille, ou toutes mélangées
+- (Match) Ajouter liste des contrôles
+    - rclick card = card preview, rclick cardpreview = card fullscreen
+- (Match) Ajouter un "Comment jouer"
+
+### Tâches futures (QoL, apparence)
 - (Style) Ajouter du _style_ au site
     - Demander à Gricha le logo de hero pour le favicon
     - Faire une page d'accueil digne de ce nom
@@ -187,6 +182,7 @@ npm run build:shared   ->   tsc
     - Anim de mélange du deck
     - Choisir sleeves deck (main deck et extra deck) + Upload custom sleeves
     - Choisir icone de profil
+- (Style)
 - (Gameplay) Ajouter un tuto et des decks de structure
     - Et un mode solo
     - Et la liste des règles
@@ -194,8 +190,11 @@ npm run build:shared   ->   tsc
     - Option Nombre d'étoiles explicite
 - (MatchManager) config: Utiliser Zustand au lieu de mon système d'observer qui force des re-renders
     - C'est une bibliothèque qui fait exactement ça en arrière-plan mais qui le masque avec du sucre syntaxique
-- (Match) Ajouter liste des contrôles
-    - rclick card = card preview, rclick cardpreview = card fullscreen
+- (Card game elements) fix : Card flickering on first rendering (because it waits for correct cardCurrentWidth to be computed).
+    - Maybe with css cqw as in Match.css ?
+- (Match) style fix : Sur mobile le texte est trop petit, il s'appuie sur le width de mon écran et pas du sien.
+- (Match style) fix : Le match log quand il a trop de messages ça fait grandir la taille de match qui dépasse son overflow (il le dépasse de la même taille que headerHeight d'ailleurs)
+- (Match) fix: Si un autre modal apparaît alors que modalMatchEnd est ouvert ça le remplace (eg : On abandonne pendant qu'on pioche les 4 premières cartes)
 
 </details>
 

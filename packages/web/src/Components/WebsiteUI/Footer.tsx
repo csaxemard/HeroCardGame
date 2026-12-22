@@ -19,6 +19,8 @@ const StyledFooter = styled.footer`
     position: absolute;
     bottom: 0;
     /* /prov */
+
+    font-size: var(--_16pxInCqw);
     
     margin-top: var(--_50pxInCqw);
     padding: var(--_15pxInCqw);

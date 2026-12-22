@@ -27,7 +27,7 @@ type ModalMatchCenter = (
 export default function Match() {
     // --- Functions ---
 
-    function cardPreview_onContextMenuHandler(e: React.MouseEvent) {
+    function cardPreview_onRClickHandler(e: React.MouseEvent) {
         e.preventDefault()
         if (cardPreview?.card.id == undefined) return;
 
@@ -150,6 +150,8 @@ export default function Match() {
 
                 </>)
             }
+                <p style={{fontSize: ".8em", textAlign: "center"}}>Faites glisser une carte de votre main à une zone du plateau pour l'y invoquer pendant votre phase de flip</p>
+                <p style={{fontSize: ".8em", textAlign: "center"}}>Clic droit sur une carte pour afficher l'aperçu <br /><br /> Clic droit sur l'aperçu pour afficher la carte en plein écran</p>
         </div>
     }
 
@@ -170,7 +172,7 @@ export default function Match() {
         p1: {
             name: "Christian",
             deck: [31, 31, 31, 33, 33, 33, 16, 16, 16, 2, 2, 2, 32, 32, 32, 111, 111, 111, 243, 243, 243, 17, 83, 83, 83, 10, 161, 146, 146, 146,],
-            exDeck: [34, 34, 34, 82, 82, 82, 126, 126, 126, 264, 264, 264,]
+            exDeck: [260, 34, 177, 82, 82, 82, 126, 126, 126, 264, 264, 264,]
             // deck: [31, 31],
             // exDeck: [34]
         },
@@ -189,8 +191,8 @@ export default function Match() {
         testPlayersData.p1, testPlayersData.p2,
         // {canAlwaysDraw: true, canAlwaysSummon: true},
         // { debug: true, bypassDecideFirstPlayer: true, canAlwaysDraw: true, canAlwaysSummon: true },
-        {bypassDecideFirstPlayer: true},
         // {},
+        {bypassDecideFirstPlayer: true},
         /*
         {
             debug: true, bypassDecideFirstPlayer: true, noAnim: true, canAlwaysDraw: true, canAlwaysSummon: true, customStart: (matchM) => {
@@ -214,7 +216,8 @@ export default function Match() {
                     p1: {
                         ...matchM.board.p1,
                         hero: newHero ? [newHero] : [],
-                        swordR: newSword
+                        swordR: newSword,
+                        exDeck: matchM.board.p1.exDeck.filter(card => card != newHero )
                     },
                 }
             },
@@ -227,7 +230,7 @@ export default function Match() {
     useEffect(() => {
         if (matchM.matchPhase == "init") matchM.initMatch();
         if (matchM.matchPhase == "duel" && matchM.duel.winner != undefined) set_modalMatchCenter({ isOpen: true, isHidden: modalMatchCenter.isOpen && modalMatchCenter.modalType == "matchEnd" ? modalMatchCenter.isHidden : false, modalType: "matchEnd", data: {} });
-        else if (matchM.matchPhase == "duel" && matchM.duel.turn != 0 && matchM.duel.currentPlayer == "p1" && matchM.duel.turnPhase.name == "draw" && matchM.board[matchM.duel.currentPlayer].hero.length == 0) set_modalMatchCenter({ isOpen: true, isHidden: modalMatchCenter.isOpen && modalMatchCenter.modalType == "chooseCards" ? modalMatchCenter.isHidden : false, modalType: "chooseCards", data: {} });
+        else if (matchM.matchPhase == "duel" && matchM.duel.turn != 0 && matchM.duel.currentPlayer == "p1" && matchM.duel.turnPhase.name == "draw" && matchM.board[matchM.duel.currentPlayer].hero.length == 0 && matchM.duel.turnPhase.data.drawsRemaining == 0) set_modalMatchCenter({ isOpen: true, isHidden: modalMatchCenter.isOpen && modalMatchCenter.modalType == "chooseCards" ? modalMatchCenter.isHidden : false, modalType: "chooseCards", data: {} });
     }, [matchM.observedVersion])
 
 
@@ -240,7 +243,7 @@ export default function Match() {
     return (
         <div className="Match">
             <div className="matchSide left">
-                <div className="cardPreview" onContextMenu={cardPreview_onContextMenuHandler}>
+                <div className="cardPreview" onContextMenu={cardPreview_onRClickHandler}>
                     {cardPreview == undefined ?
                         <div className="noCard">Aperçu de carte</div>
                         : <Card card={cardPreview.card} appearanceOptions={{ canDescriptionOverflow: true }}></Card>}

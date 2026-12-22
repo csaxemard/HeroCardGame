@@ -138,9 +138,8 @@ export default function BoardContainer({
                 // Todo : Clamp à partir de la fin
                 // Todo : ne plus clap les cartes des decks, mais enleve la shadow au cartes en dessous de 7 (à tester)
                 const zoneContentClamped = ["deck", "exDeck"].includes(zoneName)
-                    // ? zoneContent.slice(-7)
-                    ? zoneContent.slice(-7)
-                    : zoneContent.toReversed();
+                    ? zoneContent
+                    : zoneContent;
 
                 const isDraggable = (matchM._options.canSuummonFromAnywhere || matchM._options.canAlwaysSummon)
 
@@ -148,11 +147,12 @@ export default function BoardContainer({
                 const hasSeveralCards: boolean = zoneContent.length > 1;
                 const dataNbCards = hasCard ? zoneContent.length : undefined    // data retourne un str, pour le content du before
                 const enableRandomRotate = ["deck", "exDeck"].includes(zoneName)
-
+                const canDraw = (zoneName == "deck" && player == "p1" && matchM.checkCanDraw("p1"))
                 const classes = (
                     `zone ${player} ${zoneName}`
                     + (hasCard ? " hasCard" : " hasNoCard")
                     + (hasCard && hasSeveralCards ? " hasSeveralCards" : "")
+                    + (canDraw ? " canDraw" : "")
                 )
 
                 const styles = hasCard ? { "--nbCards": `${zoneContent.length}`, } as CSSProperties : {}
@@ -194,12 +194,15 @@ export default function BoardContainer({
     }
 
     function createPhaseSwitchesJSX(): JSX.Element {
-        const canSwitchTurnPhase = matchM.checkCanSwitchTurnPhase(matchM.duel.turnPhase.name) && !["draw", "standby", "end"].includes(matchM.duel.turnPhase.name) && (matchM.duel.turn == 1 && !["battle", "shift"].includes(matchM.duel.turnPhase.name))
+        const canSwitchTurnPhase = (matchM.checkCanSwitchTurnPhase(matchM.duel.turnPhase.name)
+            && !["draw", "standby", "end"].includes(matchM.duel.turnPhase.name)
+            && (matchM.duel.turn !== 1 || !["battle", "shift"].includes(matchM.duel.turnPhase.name))
+        )
 
         return (
             matchM.matchPhase == "duel" ? (
-                <div className={"phaseSwitches" + (matchM.duel.currentPlayer == "p1" ? " p1" : " p2")}
-                    key={"phaseSwitches"}
+                <div className={"phaseSwitches animateFadeIn" + (matchM.duel.currentPlayer == "p1" ? " p1" : " p2")}
+                    key={"phaseSwitches-" + matchM.duel.currentPlayer}
                     onClick={(e) => phaseSwitches_onClickHandler(e)}
                 >
                     {orderedTurnPhases.map(phase => (

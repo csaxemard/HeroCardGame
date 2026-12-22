@@ -5,7 +5,7 @@
     width: 100%;
     height: 100%;
     padding: 5%;
-    z-index: 500;
+    z-index: 310;
 
     /* background-color: rgba(0, 0, 0, .3); */
     backdrop-filter: blur(.12cqw);
@@ -21,7 +21,7 @@
         height: 3.8cqw;
         top: 5.5cqh;
         right: 3cqw;
-        z-index: 120;
+        z-index: 1;
 
         border: .15cqw solid white;
         background-color: darkgoldenrod;

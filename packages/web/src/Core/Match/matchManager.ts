@@ -13,7 +13,7 @@ import Utils from "@/utils";
 
 interface Options {
     debug?: boolean,
-    noAnim?:boolean,
+    noAnim?: boolean,
     canAlwaysSummon?: boolean
     canAlwaysDraw?: boolean
     canSuummonFromAnywhere?: boolean
@@ -166,12 +166,12 @@ export default class MatchManager implements MatchMAssertsPublic {
 
         windowc.matchM = this;
 
-        windowc._board = this._board;
+        windowc.board = () => this.board;
+        windowc.duel = () => this.duel;
 
         windowc.d_flipZoneCards = (player: Players, zone: ZonesNames) => {
             _board_mutations._updateZoneContent(this, player, zone, (prevCardInstances) => (
                 prevCardInstances.map(cardinstance => {
-                    console.log('a')
                     cardinstance.isFaceDown = false
                     return cardinstance;
                 })
@@ -250,6 +250,11 @@ export default class MatchManager implements MatchMAssertsPublic {
      * - Change la phase du tour lors d'un duel
      */
     endCurrPhase = () => { _duel_actions._endAPhase(this, this.duel.turnPhase.name) }
+
+    /**
+     * - Attaque une carte avec une autre carte lors d'un duel
+     */
+    attack = (attackingCard: CardInstance, defendingCard: CardInstance) => { _duel_actions._attack(this, attackingCard, defendingCard) }
 
 
 

@@ -36,7 +36,8 @@
 /* Style */
 .Header {
     position: relative;
-    z-index: 200;
+    z-index: 1000;
+    font-size: var(--_16pxInCqw);
 
     header {
         width: 100%;
@@ -44,6 +45,7 @@
         padding: 0 var(--_24pxInCqw);
 
         /* background-color: var(--bg); */
+        /* background-color: #9991; */
         box-shadow: var(--shadow);
         transition: transform .5s, height .5s, padding .5s, opacity .2s, var(--transitionDefaults);
 
@@ -109,7 +111,7 @@
             gap: var(--_5pxInCqw);
 
             .themeSwitch {
-                font-size: large;
+                /* font-size: large; */
                 background-color: transparent;
                 transition: rotate .5s ease-out, var(--transitionDefaults);
                 filter: grayscale();
@@ -122,7 +124,7 @@
 
             .navDrawer-container {
                 position: relative;
-                z-index: 5;
+                z-index: 200;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
@@ -201,7 +203,6 @@
 
                 /* content prop */
                 color: var(--linkNav);
-                font-size: var(--linkNavFontSize);
                 text-decoration: none;
                 border-radius: var(--_50pxInCqw);
                 transition: var(--transitionDefaults), background-color .2s;
@@ -248,8 +249,6 @@
     
     button.fullscreen {
         /* position: absolute; */
-        top: var(--_18pxInCqw);
-        right: var(--_80pxInCqw);
         width: var(--_36pxInCqw);
         height: var(--_36pxInCqw);
         padding-top: calc(var(--_2pxInCqw) * var(--hideHeaderButtonPaddingTop));
@@ -257,7 +256,7 @@
     
         button.hideHeader {
             position: absolute;
-            top: 1.5cqw;
+            top: 1.0cqw;
             right: var(--_30pxInCqw);
             width: var(--_36pxInCqw);
             height: var(--_36pxInCqw);

@@ -64,6 +64,18 @@
             "type": "shell",
             "command": "npx tsx ${file}",
             "problemMatcher": [ ]
+        },
+        {
+            "label": "[Commit] Replace herocardgame-web-static with web dist (robocopy)",
+            "type": "shell",
+            "command": "cd ${workspaceFolder} && robocopy ./packages/web/dist ./herocardgame-web-static /mir /XD \".git\"",
+            "problemMatcher": [ ]
+        },
+        {
+            "label": "[Commit] Test serving herocardgame-web-static",
+            "type": "shell",
+            "command": "cd ${workspaceFolder} && start http://localhost:3000 && npx serve ./herocardgame-web-static",
+            "problemMatcher": [ ]
         }
     ],
 }

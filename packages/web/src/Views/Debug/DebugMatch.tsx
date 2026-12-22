@@ -3,8 +3,8 @@ import ClassicLayout from "@/Layouts/ClassicLayout";
 
 export default function DebugMatch() {
     return (
-        <ClassicLayout>
-            <main className="View DebugMatch" style={{ width: "100%", height: "100%", }}>
+        <ClassicLayout hideFooter>
+            <main className="View DebugMatch fullHeight" style={{ width: "100%", height: "100%", }}>
                 <Match>
                 </Match>
             </main>

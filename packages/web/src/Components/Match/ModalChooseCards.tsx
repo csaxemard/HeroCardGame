@@ -53,17 +53,14 @@ export default function ModalChooseCards({ matchM, cards, choiceText, cb_onCardC
             <p className="choiceText">{choiceText}</p>
 
             <div className="cardsList styledScrollbar" style={{ "--cardsWidth": cards.length <= 3 ? "30%" : "22%" } as CSSProperties} >
-                {chosenCard == undefined &&
-                    cards.map(cardInstance => (
-                        <div key={cardInstance.uuid} className="cardContainer"
-                            onClick={(e) => onCardClick(e, cardInstance)}
-                            onContextMenu={(e) => onCardRClick(e, cardInstance)}
-                        >
-                            <CardContainer matchM={matchM} cardUuid={cardInstance.uuid} zone="modalChooseCards" cardProps={{ card: cardInstance.card, isFaceDown: cardInstance.isFaceDown }} />
-                        </div>
-                    ))
-
-                }
+                {cards.map(cardInstance => (
+                    <div key={cardInstance.uuid} className="cardContainer"
+                        onClick={(e) => onCardClick(e, cardInstance)}
+                        onContextMenu={(e) => onCardRClick(e, cardInstance)}
+                    >
+                        <CardContainer matchM={matchM} cardUuid={cardInstance.uuid} zone="modalChooseCards" cardProps={{ card: cardInstance.card, isFaceDown: cardInstance.isFaceDown }} />
+                    </div>
+                ))}
             </div>
         </div>
     )
