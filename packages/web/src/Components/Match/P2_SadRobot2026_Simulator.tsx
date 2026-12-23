@@ -17,23 +17,26 @@ export default function P2_SadRobot2026_Simulator({
 
     async function doThings() {
         if (matchM.duel.turnPhase.name == "draw") {
-            if (matchM.checkCanDraw("p2")) {
-                await Utils.wait(waitingtime);
-                matchM.drawCard("p2")
-                rlog("Je pioche")
-            } else {
-                const cardToSummon = matchM.board.p2.exDeck.find(c => c.card.id == 169)!
-                await Utils.wait(waitingtime);
-                if (matchM.checkCanSummon("p2", cardToSummon, "hero")) {
-                    cardToSummon.isFaceDown = false;
-                    if (cardToSummon.card.atk !== "?" && cardToSummon.card.atk != undefined && cardToSummon.card.def !== "?" && cardToSummon.card.def != undefined) {
-                        cardToSummon.card.atk += cardToSummon.card.atk * 2
-                        cardToSummon.card.def -= cardToSummon.card.def / 2
+            setTimeout(async () => {
+                if (matchM.checkCanDraw("p2")) {
+                    await Utils.wait(waitingtime);
+                    matchM.drawCard("p2")
+                    rlog("Je pioche")
+                } else {
+                    const cardToSummon = matchM.board.p2.exDeck.find(c => c.card.category == "hero") ?? (() => { throw new Error("Aucun héros n'a été trouvé dans l'exDeck de P2_Simulator") })()
+
+                    await Utils.wait(waitingtime);
+                    if (matchM.checkCanSummon("p2", cardToSummon, "hero")) {
+                        cardToSummon.isFaceDown = false;
+                        if (cardToSummon.card.atk !== "?" && cardToSummon.card.atk != undefined && cardToSummon.card.def !== "?" && cardToSummon.card.def != undefined) {
+                            cardToSummon.card.atk += cardToSummon.card.atk * 2
+                            cardToSummon.card.def -= cardToSummon.card.def / 2
+                        }
+                        matchM.summonCard("p2", cardToSummon, "hero")
+                        rlog("Voici mon héros")
                     }
-                    matchM.summonCard("p2", cardToSummon, "hero")
-                    rlog("Voici mon héros")
                 }
-            }
+            }, 100);
         }
         if (matchM.duel.turnPhase.name == "flip") {
             await Utils.wait(waitingtime);
@@ -59,11 +62,14 @@ export default function P2_SadRobot2026_Simulator({
                 return zoneContent[zoneContent.length - 1]
             }).filter(maybeCard => maybeCard != undefined && canFightCategories.includes(maybeCard.card.category))
 
-
-
             for (const attackingCard of attackingCards) {
                 if (!matchM.duel.turnPhase.data.hasAttacked.includes(attackingCard.uuid)) {
-                    const potentialCardsToAttack: CardInstance[] = canGetAttackedZones.map(zone => {
+                    const heroIsProtected = (["swordL", "swordR"] as const).some(zone =>
+                        matchM.board.p1[zone].some(ci => canFightCategories.includes(ci.card.category))
+                    )
+                    const potentialAttackZones = heroIsProtected ? canGetAttackedZones.filter(z => z !== "hero") : canGetAttackedZones
+            
+                    const potentialCardsToAttack: CardInstance[] = potentialAttackZones.map(zone => {
                         const zoneContent = matchM.board.p1[zone];
                         return zoneContent[zoneContent.length - 1]
                     }).filter((maybeCard): maybeCard is CardInstance => maybeCard != undefined && canFightCategories.includes(maybeCard.card.category) && maybeCard.card.def! < attackingCard.card.atk!)
@@ -88,7 +94,6 @@ export default function P2_SadRobot2026_Simulator({
                 await Utils.wait(waitingtime);
                 matchM.endCurrPhase()
             }
-
         }
     }
 
@@ -106,7 +111,7 @@ export default function P2_SadRobot2026_Simulator({
 
     useEffect(() => {
         if (matchM.matchPhase != "duel") return
-        
+
         if (matchM.duel.winner != undefined) {
             if (matchM.duel.winner == "p2" && !winnerHasWon.current) matchM._log("[SadRobot2026] J'ai gagné >:)");
             if (!winnerHasWon.current) winnerHasWon.current = true;
@@ -114,7 +119,7 @@ export default function P2_SadRobot2026_Simulator({
         };
 
         if (isDoingSth.current) return
-        if (matchM.duel.currentPlayer == "p2") {
+        if (matchM.duel.turn > 0 && matchM.duel.currentPlayer == "p2") {
             isDoingSth.current = true
             doThings().finally(() => { isDoingSth.current = false })
         }

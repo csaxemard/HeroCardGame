@@ -9,8 +9,7 @@ import type { PlayerData, Players, ZonesNames } from "@/Types/Match";
 import Utils from "@/utils";
 import { CardInstance } from "@/Core/Match/cardInstance";
 import MatchManager from "../matchManager";
-import _board_queries from "../matchM_queries/board_queries";
-import { heroCategories } from "@/Core/CardGameElements/cardGameElements_constants";
+import { heroesCategories } from "@/Core/CardGameElements/cardGameElements_constants";
 
 
 
@@ -44,56 +43,9 @@ const _board_mutations = {
         matchM._board = { ...matchM.board, [player]: { ...matchM.board[player], [zone]: newZoneContent } };
     },
 
-    /**
-     * - Supprime une carte d'une zone du board
-     * - ### Private for matchManager modules (Accès autorisé uniquement aux modules situés dans `@/Core/Match/`)
-    */
-    _removeCardFromZone: (
-        matchM: MatchManager,
-        zonePlayer: Players,
-        zone: ZonesNames,
-        /** Uuid de la CardInstance à enlever */ uuid: string,
-    ): void => {
-        // Validation
-
-        const cardExists = matchM.board[zonePlayer][zone].some(card => card.uuid === uuid);
-        if (!cardExists) throw new Error("Error: CardInstance doesn't exist in SourceZone\n");
-
-        // Logique
-
-        _board_mutations._updateZoneContent(matchM, zonePlayer, zone,
-            (prevCards) => prevCards.filter(card => card.uuid !== uuid),
-        );
-    },
-
-    /**
-     * - Ajoute une carte à une zone du board
-     * - Paramètre : indexInZone (Default 0)
-     *     - `indexInZone` ≥ 0 : Insertion à cette position (0 = début, 1 = après le 1er, …)  
-     *     - `indexInZone` < 0 : depuis la fin (-1 = en dernier, -2 = en avant-dernier, …)  
-     * - Note : La carte affichée au dessus de la pile d'une zone est zone[0]
-     * - ### Private for matchManager modules (Accès autorisé uniquement aux modules situés dans `@/Core/Match/`)
-     */
-    _addCardToZone: (
-        matchM: MatchManager,
-        zonePlayer: Players,
-        zone: ZonesNames,
-        /** - CardInstance à ajouter à la zone */ cardInstance: CardInstance,
-        /** - (Default 0)
-          * - `indexInZone` ≥ 0 : Insertion à cette position (0 = début, 1 = après le 1er, …)  
-          * - `indexInZone` < 0 : depuis la fin (-1 = en dernier, -2 = en avant-dernier, …) */
-        indexInZone: number = 0,
-    ): void => {
-        _board_mutations._updateZoneContent(matchM, zonePlayer, zone, (prevCards) => {
-            const newCards = [...prevCards];
-            const startIndex = indexInZone < 0 ? newCards.length + indexInZone + 1 : indexInZone;
-            newCards.splice(startIndex, 0, cardInstance);
-            return newCards;
-        });
-    },
-
     /** 
-     * - Déplace une carte d'une zone à une autre
+     * - Déplace une carte d'une zone à une autre.
+     * - Met aussi à jour zone et player sur la cardInstance
      * - Paramètre : indexInZone (Default 0)
      *     - `indexInZone` ≥ 0 : Insertion à cette position (0 = début, 1 = après le 1er, …)  
      *     - `indexInZone` < 0 : depuis la fin (-1 = en dernier, -2 = en avant-dernier, …)  
@@ -112,37 +64,67 @@ const _board_mutations = {
           * - `indexInZone` < 0 : depuis la fin (-1 = en dernier, -2 = en avant-dernier, …) */
         indexInZone: number = 0,
     ): void => {
-        // Validations
+        function removeCardFromZone(
+            matchM: MatchManager,
+            zonePlayer: Players,
+            zone: ZonesNames,
+            /** Uuid de la CardInstance à enlever */ uuid: string,
+        ): void {
+            // Validation
 
-        if (sourceZonePlayer === targetZonePlayer && sourceZone === targetZone) {
-            return;   // [_moveCardBetweenZones] La zone source est la même que la zone cible
+            const cardExists = matchM.board[zonePlayer][zone].some(card => card.uuid === uuid);
+            if (!cardExists) throw new Error("Error: CardInstance doesn't exist in SourceZone\n");
+
+            // Logique
+
+            _board_mutations._updateZoneContent(matchM, zonePlayer, zone,
+                (prevCards) => prevCards.filter(card => card.uuid !== uuid),
+            );
         }
 
+        function addCardToZone(
+            matchM: MatchManager,
+            zonePlayer: Players,
+            zone: ZonesNames,
+            /** - CardInstance à ajouter à la zone */ cardInstance: CardInstance,
+            /** - (Default 0)
+              * - `indexInZone` ≥ 0 : Insertion à cette position (0 = début, 1 = après le 1er, …)
+              * - `indexInZone` < 0 : depuis la fin (-1 = en dernier, -2 = en avant-dernier, …) */
+            indexInZone: number = 0,
+        ): void {
+            _board_mutations._updateZoneContent(matchM, zonePlayer, zone, (prevCards) => {
+                const newCards = [...prevCards];
+                const startIndex = indexInZone < 0 ? newCards.length + indexInZone + 1 : indexInZone;
+                newCards.splice(startIndex, 0, cardInstance);
+                return newCards;
+            });
+        }
+
+
+
+        if (sourceZonePlayer === targetZonePlayer && sourceZone === targetZone) return;   // La zone source est la même que la zone cible
+
         const cardExists = matchM.board[sourceZonePlayer][sourceZone].some(card => card.uuid === cardToMove.uuid);
-        if (!cardExists) {
-            throw new Error("[_moveCardBetweenZones] La carte n'existe pas dans la zone source");
-        };
+        if (!cardExists) throw new Error("[_moveCardBetweenZones] La carte n'existe pas dans la zone source");
 
-        // Logique
+        removeCardFromZone(matchM, sourceZonePlayer, sourceZone, cardToMove.uuid);
+        addCardToZone(matchM, targetZonePlayer, targetZone, cardToMove, indexInZone);
 
-        _board_mutations._removeCardFromZone(matchM, sourceZonePlayer, sourceZone, cardToMove.uuid);
-        _board_mutations._addCardToZone(matchM, targetZonePlayer, targetZone, cardToMove, indexInZone);
+        cardToMove.player = targetZonePlayer
+        cardToMove.zone = targetZone
     },
 
     /** 
-     * - Déplace une carte vers le cimetière ou l'extra cimetière
+     * - Déplace une carte vers le cimetière ou l'extra cimetière de son propriétaire
+     * - Met aussi à jour zone et player sur la cardInstance
      * - ### Private for matchManager modules (Accès autorisé uniquement aux modules situés dans `@/Core/Match/`)
      */
     _moveToGy: (
         matchM: MatchManager,
         card: CardInstance,
     ): void => {
-        const loc = _board_queries._getCardLocation(matchM, card.uuid)
-        if (!loc) throw new Error("[_moveToGy] La carte n'est pas sur le plateau");
-
-        _board_mutations._moveCardBetweenZones(matchM, loc.player, loc.zone, card.owner, heroCategories.includes(card.card.category) ? "exGy" : "gy", card, 0)
+        _board_mutations._moveCardBetweenZones(matchM, card.player, card.zone, card.owner, heroesCategories.includes(card.card.category) ? "exGy" : "gy", card)
     },
-
 
     /**
      * Retourne une carte face cachée ou face verso
@@ -155,10 +137,7 @@ const _board_mutations = {
     ): void => {
         if (cardToTurn.isFaceDown && turnDownOrUp == "down") throw new Error(`[_turnCardFaceDownOrUp] La carte est déjà face ${turnDownOrUp == "down" ? "verso" : "recto"}`);
 
-        const loc = _board_queries._getCardLocation(matchM, cardToTurn.uuid)
-        if (loc == undefined) throw new Error("[_turnCardFaceDownOrUp] La carte n'existe pas sur le plateau");
-
-        _board_mutations._updateZoneContent(matchM, loc.player, loc.zone, (prevCards) => {
+        _board_mutations._updateZoneContent(matchM, cardToTurn.player, cardToTurn.zone, (prevCards) => {
             return prevCards.map(card => (
                 (card.uuid == cardToTurn.uuid) ? { ...card, isFaceDown: turnDownOrUp == "down" } : card
             ));
@@ -167,18 +146,20 @@ const _board_mutations = {
 
     /**
      * - Déplace une carte du dessus du deck d'un joueur à sa main, et la retourne face recto si P1
+     * - Met aussi à jour zone et player sur la cardInstance
      * - ### Private for matchManager modules (Accès autorisé uniquement aux modules situés dans `@/Core/Match/`)
     */
     _drawCard: (
         matchM: MatchManager,
         player: Players,
-    ): void => {
+    ): CardInstance => {
         const deck = matchM.board[player].deck
         if (deck.length == 0) throw new Error("[_drawCard] Le deck est vide");
 
         const cardToDraw = deck[0]    // Note : La carte affichée au dessus de la pile d'une zone est zone[0]
         _board_mutations._moveCardBetweenZones(matchM, player, "deck", player, "hand", cardToDraw, -1)
         if (player == "p1") _board_mutations._turnCardFaceDownOrUp(matchM, cardToDraw, "up")
+        return cardToDraw
     },
 
     /**
@@ -203,15 +184,11 @@ const _board_mutations = {
         matchM: MatchManager,
         playersData: Record<Players, PlayerData>,
     ): void => {
-        const createCardInstancesFromDeck = (deck: number[], player: Players): CardInstance[] => {
-            return deck.map((cardId) => new CardInstance(cards[cardId], true, player))
-        }
-
         for (const player of Object.keys(playersData) as Players[]) {
             const playerData = playersData[player];
 
-            const deckCards = createCardInstancesFromDeck(playerData.deck, player)
-            const exDeckCards = createCardInstancesFromDeck(playerData.exDeck, player);
+            const deckCards = playerData.deck.map((id) => new CardInstance(cards[id], true, player, player, "deck"))
+            const exDeckCards = playerData.exDeck.map((id) => new CardInstance(cards[id], true, player, player, "exDeck"))
 
             _board_mutations._updateZoneContent(matchM, player, "deck", () => deckCards)
             _board_mutations._updateZoneContent(matchM, player, "exDeck", () => exDeckCards)

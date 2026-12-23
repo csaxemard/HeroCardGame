@@ -13,11 +13,11 @@ export const matchEndCauseMsg: Record<"win" | "lose", Record<DefeatCauses, strin
     },
 }
 
-export const zones: ZonesNames[] = ["hero", "swordL", "swordR", "shield", "archerL", "archerR", "field", "deck", "exDeck", "gy", "exGy", "ban", "hand"]
+export const zones: ZonesNames[] = ["hero", "swordL", "swordR", "archerL", "archerR", "shield", "field", "deck", "exDeck", "gy", "exGy", "ban", "hand"]
 export const monsterZones: ZonesNames[] = ["swordL", "swordR", "archerL", "archerR", "shield", "field"]
-export const heroZones: ZonesNames[] = ["swordL", "swordR", "archerL", "archerR", "shield", "field"]
 
-export const aliveZones: ZonesNames[] = ["hero", "swordL", "swordR", "shield", "archerL", "archerR", "field", "deck", "exDeck", "hand"]
+export const aliveZones: ZonesNames[] = ["hero", "swordL", "swordR", "archerL", "archerR", "shield", "field", "deck", "exDeck", "hand"]
+export const summonedZones: ZonesNames[] = ["hero", "swordL", "swordR", "archerL", "archerR", "shield", "field"]
 export const canAttackZones: ZonesNames[] = ["hero", "swordL", "swordR", "archerL", "archerR"]
 export const canGetAttackedZones: ZonesNames[] = ["hero", "swordL", "swordR"]
 

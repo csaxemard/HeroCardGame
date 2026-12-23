@@ -148,7 +148,7 @@
                 .navDrawer {
                     position: absolute;
                     top: var(--navDrawerTopOffset);
-                    padding: var(--_10pxInCqh) 0;
+                    padding: var(--_10pxInCqw) 0;
                     width: max-content;
                     max-width: var(--_300pxInCqw);
                     z-index: 5;

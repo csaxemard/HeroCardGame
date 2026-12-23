@@ -8,5 +8,7 @@ export const cardCollections: Record<CardCollectionsAcronyms, string> = {
     WOD: "Wings of Destiny",
 }
 
-export const heroCategories: CardCategories[] = ["hero", "halfHero", "darkHero", "multiHero"]
+export const heroesCategories: CardCategories[] = ["hero", "halfHero", "darkHero", "multiHero"]
+export const monstersCategories: CardCategories[] = ["artefact", "field", "fighter"]
+
 export const canFightCategories: CardCategories[] = ["hero", "halfHero", "darkHero", "multiHero", "fighter"]

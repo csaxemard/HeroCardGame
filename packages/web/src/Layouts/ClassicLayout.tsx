@@ -39,7 +39,7 @@ export default function ClassicLayout({ headerIsHiddenByDefault = false, hideFoo
                 {!hideFooter && <Footer />}
                 <SvgSprites />
 
-                <img className="bg" src="/images/bg-dew.jpg" alt="Background image, a picture of mount st helens" draggable="false" />
+                <img className="bg" src="/images/bg-dew.jpg" alt="Background image, a picture of mount st helens" draggable="false" onContextMenu={e => e.preventDefault()} />
             </div>
 
         </div>

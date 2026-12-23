@@ -1,5 +1,5 @@
 # Hero Card Game
-v0.3.26
+v0.3.27
 
 
 
@@ -138,27 +138,29 @@ npm run build:shared   ->   tsc
 
 
 ### Tâches en cours
-- (Match) Faire un match simple
-    - Battle : me permet d'attaquer le héro adverse avec soit mon héros, soit un de mes combattans sur le terrain, si sur le terrain adverse il y a un combattant sur les zones épées, alors je ne peux target ceux là avant le héro, et un seul de mes héros / combattants peut faire une attaque par tour (1 seule attaque restante, comme l'invocation normale)
-        - ça doit pas être si compliqué
-        - Je vais tester avec un customStartState en turn 2 où j'ai l'avantage puis le désavantage je teste le crash puis égalité
+- Interactions Battle P1 : 
+<!-- - On cardcontainer hover, in battle phase, if canAttack (not hasAttacked and canFightCategories), add a border to card -->
+<!-- - Drag and drop de la carte attaquante à la carte à attaquer pour lancer l'attaque -->
+<!-- - Icone sur les cartes attaquables quand on hover une carte qui peut attaquer -->
+<!-- - Icone qui indique qu'une carte à déjà attaqué si on la hover  -->
+<!-- - Interactions Battle P1 : Ajoute un trait rouge quand on drag -->
+<!-- - (BoardContainer) Ajoute icone invocation normale restante au lieu de log -->
 
 ### Tâches suivantes (mini mvp)
-- (Match) Faire un match simple
-- (Match) Battle : Bouton pour Héros tape héros, si héros adv def < héro atk, héros adv cimetière (skip flip)
-- Shift : (Me permet de muter un demi-héros sur mon terrain du mode combattant vers le mode héros et inversement)
-- Flip : Poser toutes les cartes que je veux de ma main
-- Flip : Retourner une carte qui n'a pas été invoquée ce tour
-- Flip : Invoquer spécialement un demi-héros de mon extra-deck
-- 
-- RClick card preview pour afficher modal card fullscreen
-- Copier l'UI de dueling book (bouton Quitter le match, log à droite, profils)
-- MatchManager : Functions add card should by default add at the end of zone array
-- 
-    - Juste attaque et défense, on se tape dessus, une invocation normale par tour
-    - Ajouter effet simple : Combat + ou - atk def
 
 ### Tâches futures (mvp)
+- (Match) Faire un match simple avec decks prédéfinis
+    - Flip : Invoquer spécialement un demi-héros de mon extra-deck
+    - Shift : (Me permet de muter un demi-héros du mode combattant vers le mode héros et inversement, une fois par tour)
+    - Flip : Poser toutes les cartes que je veux de ma main
+    - Flip : Retourner une carte qui n'a pas été invoquée ce tour
+    - Invocation : Restreindre en fonction du nombre d'étoiles (étoiles héros + étoiles invoqué <= 10, sinon on peut pas invoquer, seulement poser face cachée)
+    - Ajouter effet simple : Combat + ou - atk def (petit mouton)
+- Ajouter La page créer son deck
+    - D'abord stocker en localStorage pour transporter le deck vers la page de match
+    - Puis faire un backend + bdd avec CRUD user
+    - Chaque user a une liste de decks, des settings, un pseudo, une photo de profil, une adresse mail, un mot de passe
+    - Sauvegarder le deck en bdd user
 - (Back) Construire le back end
     - Mettre toutes les cartes dans une base de données au lieu de variables js
     - Serveur dédié
@@ -175,6 +177,7 @@ npm run build:shared   ->   tsc
 - (Match) Ajouter un "Comment jouer"
 
 ### Tâches futures (QoL, apparence)
+- (Gameplay) Peut-être clic au lieu de Rclick pour preview card, et pour le modalChooseCards double clic pour valider ou appui sur le bouton. A tester
 - (Style) Ajouter du _style_ au site
     - Demander à Gricha le logo de hero pour le favicon
     - Faire une page d'accueil digne de ce nom
@@ -182,7 +185,7 @@ npm run build:shared   ->   tsc
     - Anim de mélange du deck
     - Choisir sleeves deck (main deck et extra deck) + Upload custom sleeves
     - Choisir icone de profil
-- (Style)
+- (Gameplay) Ajouter ctrl z ctrl y et replay, saved in bdd
 - (Gameplay) Ajouter un tuto et des decks de structure
     - Et un mode solo
     - Et la liste des règles
@@ -195,6 +198,9 @@ npm run build:shared   ->   tsc
 - (Match) style fix : Sur mobile le texte est trop petit, il s'appuie sur le width de mon écran et pas du sien.
 - (Match style) fix : Le match log quand il a trop de messages ça fait grandir la taille de match qui dépasse son overflow (il le dépasse de la même taille que headerHeight d'ailleurs)
 - (Match) fix: Si un autre modal apparaît alors que modalMatchEnd est ouvert ça le remplace (eg : On abandonne pendant qu'on pioche les 4 premières cartes)
+- (Back/User) Connexion rapide via compte google
+- (Back/User) Oubli de mot de passe
+- (Bak/Security) Sécurité contre spam, contre bruteforce, contre hack compte admin
 
 </details>
 

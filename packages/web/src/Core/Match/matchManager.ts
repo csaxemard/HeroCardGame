@@ -14,12 +14,13 @@ import Utils from "@/utils";
 interface Options {
     debug?: boolean,
     noAnim?: boolean,
+    noWaitingTime?: boolean,
     canAlwaysSummon?: boolean
     canAlwaysDraw?: boolean
     canSuummonFromAnywhere?: boolean
     customStart?: undefined | ((matchM: MatchManager) => void),
     bypassValidatePlayersData?: boolean,
-    bypassDecideFirstPlayer?: boolean,
+    bypassDecideFirstPlayer?: Players,
     logAllEmits?: boolean,
 }
 
@@ -233,7 +234,7 @@ export default class MatchManager implements MatchMAssertsPublic {
      * - Pioche une carte
      * - Puis, si draw phase, goToNextPhase. Si pas de carte à piocher, défaite.
      */
-    drawCard = (player: Players) => { _duel_actions._drawCard(this, player) }
+    drawCard = async (player: Players): Promise<CardInstance | undefined> => { return await _duel_actions._drawCard(this, player) }
 
     /**
      * - Invoque un héros normal si la zone héros est vide
@@ -284,7 +285,7 @@ export default class MatchManager implements MatchMAssertsPublic {
     /**
      * - Helper to retrieve the zone and zonePlayer where a card is located on the board
      */
-    getCardLocation = (uuid: string): { player: Players, zone: ZonesNames } | undefined => { return _board_queries._getCardLocation(this, uuid) }
+    // getCardLocation = (uuid: string): { player: Players, zone: ZonesNames } | undefined => { return _board_queries._getCardLocation(this, uuid) }
 
     // Asserts
 

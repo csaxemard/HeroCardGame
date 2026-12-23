@@ -1,4 +1,4 @@
-#App.ClassicLayout {
+.ClassicLayout {
     & > .adaptiveArea {
         /* Vars */
         --_1pxInCqw: .06cqw;
@@ -6,13 +6,18 @@
         --_3pxInCqw: .18cqw;
         --_4pxInCqw: .24cqw;
         --_5pxInCqw: .3cqw;
+        --_8pxInCqw: .49cqw;
         --_10pxInCqw: .61cqw;
+        --_10_8pxInCqw: .66cqw;
         --_12pxInCqw: .74cqw;
+        --_13pxInCqw: .79cqw;
         --_15pxInCqw: .92cqw;
         --_16pxInCqw: .98cqw;
         --_18pxInCqw: 1.1cqw;
+        --_19_2pxInCqw: 1.17cqw;
         --_20pxInCqw: 1.22cqw;
         --_24pxInCqw: 1.47cqw;
+        --_25pxInCqw: 1.53cqw;
         --_30pxInCqw: 1.84cqw;
         --_36pxInCqw: 2.2cqw;
         --_40pxInCqw: 2.45cqw;
@@ -22,8 +27,6 @@
         --_80pxInCqw: 4.9cqw;
         --_90pxInCqw: 5.52cqw;
         --_300pxInCqw: 18.4cqw;
-
-        --_10pxInCqh: 1.1cqh;
 
 
 
@@ -67,10 +70,16 @@
         }
     }
 
+    /* Override defaults */
 
-    & button {
+    button {
         padding: var(--_5pxInCqw);
         border-radius: var(--_12pxInCqw);
+    }
+
+    .icon {
+        height: var(--_25pxInCqw);
+        width: var(--_25pxInCqw);
     }
 }
 

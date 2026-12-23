@@ -2,6 +2,7 @@ import type { Card_Type, CardCategories, CardTypes } from "@/Types/CardGameEleme
 import "./Card.css"
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type JSX } from "react";
 import { cards } from "@/Core/CardGameElements/allCards";
+import { heroesCategories, monstersCategories } from "@/Core/CardGameElements/cardGameElements_constants";
 
 
 
@@ -60,16 +61,16 @@ function Content({
     // --- Functions ---
 
     function createColorsCssVars(
-        monstresCategories: CardCategories[],
+        monstersCategories: CardCategories[],
         designElementsByTypes: Record<string, Record<CardTypes, string>>,
         otherDesignElementsColors: Record<any, any>
     ): CSSProperties {
         let cssVars_arrays: [string, string][] = [];
         cssVars_arrays.push(["--typeMainAccentColor", designElementsByTypes.mainAccentColors[card.type]])
-        if (monstresCategories.includes(card.category)) cssVars_arrays.push(
+        if (monstersCategories.includes(card.category)) cssVars_arrays.push(
             ["--outerBgColor", designElementsByTypes.outerBgColors[card.type]],
         )
-        if ([...monstresCategories, "halfHero", "multiHero"].includes(card.category)) cssVars_arrays.push(
+        if ([...monstersCategories, "halfHero", "multiHero"].includes(card.category)) cssVars_arrays.push(
             ["--innerBgColorGradientStart", designElementsByTypes.innerBgColorsGradientStart[card.type]],
             ["--innerBgColorGradientEnd", designElementsByTypes.innerBgColorsGradientEnd[card.type]],
         )
@@ -95,7 +96,7 @@ function Content({
     }
 
     function createCardInnerLayout(
-        monstresCategories: CardCategories[],
+        monstersCategories: CardCategories[],
         heroesCategories: CardCategories[],
         typesIcons: Record<CardTypes, string>,
     ): JSX.Element {
@@ -158,14 +159,14 @@ function Content({
             <div className="imgArea">
                 <img className="artwork" src={`/images/cardArtworks/${card.id}.jpg`} alt="work" draggable="false" />
 
-                {monstresCategories.includes(card.category) && reusableElements.starsContainer}
+                {monstersCategories.includes(card.category) && reusableElements.starsContainer}
 
                 {heroesCategories.includes(card.category) && showTechnicalMetadata && reusableElements.technicalMetadata}
             </div>
 
-            {monstresCategories.includes(card.category) && reusableElements.family}
+            {monstersCategories.includes(card.category) && reusableElements.family}
 
-            {[...monstresCategories, "halfHero", "multiHero"].includes(card.category) && <div className="descriptionContainer">
+            {[...monstersCategories, "halfHero", "multiHero"].includes(card.category) && <div className="descriptionContainer">
                 <div className="description">
                     {card.category == "fighter" && <div className="fighterInfos">
                         <p className="fighterLabel">COMBATTANT</p>
@@ -200,7 +201,7 @@ function Content({
                 </div>
             </div>}
 
-            {monstresCategories.includes(card.category) && showTechnicalMetadata && <div className="technicalMetadata">
+            {monstersCategories.includes(card.category) && showTechnicalMetadata && <div className="technicalMetadata">
                 <span className="cardReference">{[card.collection]}-FR{String(card.id).padStart(3, "0")}</span>
                 <span className="copyright">&copy; 2020 Gricha </span>
             </div>}
@@ -208,7 +209,7 @@ function Content({
 
 
         return <>
-            {(monstresCategories).includes(card.category)
+            {(monstersCategories).includes(card.category)
                 && <div className="innerBg">
                     {cardInnerLayout}
                 </div>
@@ -268,9 +269,6 @@ function Content({
 
     // --- JSX ---
 
-    const monstresCategories: CardCategories[] = ["artefact", "field", "fighter"]
-    const heroesCategories: CardCategories[] = ["hero", "darkHero", "halfHero", "multiHero"]
-
     let classes = ("Card" + (noMaxHeight ? " noMaxHeight" : ""));
     let styles: CSSProperties = { ...customStyle, ...cardCurrentWidthCssVars };
     let content: JSX.Element;
@@ -307,11 +305,11 @@ function Content({
 
         classes += ` ${card.category}`
 
-        styles = { ...styles, ...createColorsCssVars(monstresCategories, designElementsByTypes, otherDesignElementsColors) }
+        styles = { ...styles, ...createColorsCssVars(monstersCategories, designElementsByTypes, otherDesignElementsColors) }
 
 
         // Construction du layout selon les catégories de cartes
-        content = createCardInnerLayout(monstresCategories, heroesCategories, designElementsByTypes.icons);
+        content = createCardInnerLayout(monstersCategories, heroesCategories, designElementsByTypes.icons);
     }
 
 

@@ -1,52 +1,12 @@
 .Match {
-    /* Calcul dynamique des tailles en fonction de la largeur de adaptiveArea :
-            100 cqw = 100% du container width
-            1 cqw = adaptiveAreaFullscreenWidth / 100 = 16.3 px
-            adaptiveAreaFullscreenWidth = 1626.03 (height 946.51)
-            Formule : DesiredPx = DesiredPx / 1cqwInFullscreenInPx = X cqw
-            Eg : 16 px = 16 / 16.3 = 0.98 cqw
-            Donc : --adaptive16pxInCqw: calc(16 / 16.3 * 1cqw);
-            Usage: font-size: var(--adaptive16pxInCqw);
-        */
-    /* --adaptive1_5pxInCqw: calc(12 / 16.3 * 1cqw); */
-    --adaptive1pxInCqw: min(calc(1 / 16.3 * 1cqw), calc(1 / 9.46 * 1cqh));
-    --adaptive1_5pxInCqw: min(calc(1.5 / 16.3 * 1cqw), calc(1.5 / 9.46 * 1cqh));
-    --adaptive2pxInCqw: min(calc(2 / 16.3 * 1cqw), calc(2 / 9.46 * 1cqh));
-    --adaptive3pxInCqw: min(calc(3 / 16.3 * 1cqw), calc(3 / 9.46 * 1cqh));
-    --adaptive4pxInCqw: min(calc(3 / 16.3 * 1cqw), calc(3 / 9.46 * 1cqh));
-    --adaptive5pxInCqw: min(calc(5 / 16.3 * 1cqw), calc(5 / 9.46 * 1cqh));
-    --adaptive8pxInCqw: min(calc(8 / 16.3 * 1cqw), calc(8 / 9.46 * 1cqh));
-    --adaptive10_8pxInCqw: min(calc(10.8 / 16.3 * 1cqw), calc(10.8 / 9.46 * 1cqh));
-    --adaptive12pxInCqw: min(calc(12 / 16.3 * 1cqw), calc(12 / 9.46 * 1cqh));
-    --adaptive13pxInCqw: min(calc(13 / 16.3 * 1cqw), calc(13 / 9.46 * 1cqh));
-    --adaptive16pxInCqw: min(calc(16 / 16.3 * 1cqw), calc(16 / 9.46 * 1cqh));
-    --adaptive18pxInCqw: min(calc(18 / 16.3 * 1cqw), calc(18 / 9.46 * 1cqh));
-    --adaptive19_2pxInCqw: min(calc(19.2 / 16.3 * 1cqw), calc(19.2 / 9.46 * 1cqh));
-    --adaptive20pxInCqw: min(calc(20 / 16.3 * 1cqw), calc(20 / 9.46 * 1cqh));
-    --adaptive30pxInCqw: min(calc(30 / 16.3 * 1cqw), calc(30 / 9.46 * 1cqh));
-    --adaptive40pxInCqw: min(calc(40 / 16.3 * 1cqw), calc(40 / 9.46 * 1cqh));
-    --adaptive50pxInCqw: min(calc(50 / 16.3 * 1cqw), calc(50 / 9.46 * 1cqh));
-    font-size: var(--adaptive16pxInCqw);
-
-    /* New : */
-    /* aspect-ratio: 1920 / 1080; */
     position: relative;
     width: 100%;
     height: 100%;
     max-width: 100%;
     max-height: 100%;
-    margin: auto;
+    /* margin: auto; */
     overflow: hidden;
 
-    /* prev : */
-    /* width: 100vw;
-        height: calc(100vh - var(--headerHeight));
-        max-width: 100vw;
-        max-height: calc(100vh - var(--headerHeight)); */
-
-    font-size: var(--adaptive16pxInCqw);
-
-    /* padding: 0 .5%; */
     display: grid;
     grid-template-columns: 20% 60% 20%;
     grid-template-rows: 100%;
@@ -62,21 +22,28 @@
         padding: 2%;
 
         &.left {
-            display: flex;
+            /* display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: var(--adaptive20pxInCqw);
+            align-items: center; */
+            display: grid;
+            grid-template-rows: 51% 25% 24%;
+            overflow: hidden;
+
+            gap: var(--_20pxInCqw);
 
             .cardPreview {
                 aspect-ratio: 5/7;
                 width: 100%;
                 max-height: 100%;
                 max-width: 100%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
 
                 .noCard {
                     width: 100%;
                     height: 100%;
-                    border-radius: var(--adaptive12pxInCqw);
+                    border-radius: var(--_12pxInCqw);
                     display: flex;
                     justify-content: center;
                     align-items: center;
@@ -89,14 +56,20 @@
                 height: 100%;
                 display: grid;
                 grid-template-columns: 1fr 1fr;
-                grid-template-rows: repeat(5, 20%);
-                gap: var(--adaptive20pxInCqw);
+                grid-template-rows: repeat(2, 1fr);
+                gap: var(--_20pxInCqw);
+
+                user-select: none;
 
                 button {
-                    border-radius: var(--adaptive12pxInCqw);
-                    padding: var(--adaptive13pxInCqw);
-                    font-size: var(--adaptive18pxInCqw);
+                    border-radius: var(--_12pxInCqw);
+                    padding: var(--_13pxInCqw);
+                    font-size: var(--_18pxInCqw);
                 }
+            }
+            .instructions {
+                font-size: .9em;
+                line-height: 1;
             }
         }
 
@@ -134,7 +107,7 @@
             align-items: center;
 
             font-size: 1.2em;
-            font-size: var(--adaptive19_2pxInCqw);
+            font-size: var(--_19_2pxInCqw);
 
             & > .flexHori {
                 gap: 1.6em;
@@ -144,8 +117,8 @@
                     width: 7.5em;
                     /* height: 50px; */
                     height: 3.8em;
-                    border-radius: var(--adaptive12pxInCqw);
-                    font-size: var(--adaptive16pxInCqw);
+                    border-radius: var(--_12pxInCqw);
+                    font-size: var(--_16pxInCqw);
                 }
             }
 
@@ -165,7 +138,7 @@
                 position: absolute;
                 width: 100%;
                 height: 100%;
-                backdrop-filter: blur(var(--adaptive3pxInCqw));
+                backdrop-filter: blur(var(--_3pxInCqw));
 
                 display: flex;
                 align-items: center;
@@ -183,11 +156,12 @@
 
                 .message {
                     padding: 2%;
-                    border-radius: var(--adaptive12pxInCqw);
+                    border-radius: var(--_12pxInCqw);
                     background-color: var(--bgColoredPurpleTop1);
-                    border: var(--adaptive2pxInCqw) solid var(--bgColoredOrange);
-                    outline: var(--adaptive5pxInCqw) solid var(--bgColoredPurpleTop1);
-                    font-size: var(--adaptive19_2pxInCqw);
+                    border: var(--_2pxInCqw) solid var(--bgColoredOrange);
+                    outline: var(--_5pxInCqw) solid var(--bgColoredPurpleTop1);
+                    font-size: var(--_19_2pxInCqw);
+                    animation: var(--animateFadeInDownward);
 
                     p {
                         text-align: center;
@@ -212,13 +186,13 @@
     max-width: 100%;
     position: relative;
 
-    /* display: flex; */
     display: grid;
     grid-template-columns: 100%;
     grid-template-rows: 10% 80% 10%;
     align-items: center;
     justify-content: center;
     justify-items: center;
+
 
     .hand {
         --nb-cards: attr(data-nb-cards);
@@ -296,13 +270,14 @@
 
         position: relative;
         aspect-ratio: 38 / 29.5;
-        /* width: 100%; */
+        height: 100%;
         max-height: 100%;
         max-width: 100%;
 
         transition: var(--transitionDefaults), transform 1s ease-out, opacity 1s;
         padding: 1%;
-        font-size: var(--adaptive16pxInCqw);
+        font-size: var(--_16pxInCqw);
+        user-select: none;
 
         display: grid;
         grid-template-rows: repeat(8, 1fr);
@@ -332,8 +307,6 @@
             align-items: center;
             justify-content: center;
             z-index: 30;
-
-
 
             &.p1 {
                 border-color: cornflowerblue;
@@ -385,10 +358,8 @@
 
             &.hasNoCard {
                 padding: 5%;
-                border-radius: var(--adaptive10_8pxInCqw);
-                border-radius: var(--adaptive12pxInCqw);
-                border-width: var(--adaptive1_5pxInCqw);
-                border-width: 1.5px;
+                border-radius: var(--_12pxInCqw);
+                border-width: var(--_2pxInCqw);
                 border-style: dashed;
                 user-select: none;
                 text-align: center;
@@ -400,7 +371,7 @@
                     & > .CardContainer:nth-child(-n+7) > .Card {
                         /* J'arrive pas à donner le même border-radius que la Card au CardContainer, et ça abime le box-shadow, alors je vise la Card directement :( */
 
-                        box-shadow: 0 0 var(--adaptive1pxInCqw) var(--adaptive1pxInCqw) #0006;
+                        box-shadow: 0 0 var(--_1pxInCqw) var(--_1pxInCqw) #0006;
                     }
                 }
             }
@@ -418,7 +389,7 @@
                         }
 
                         & > .Card {
-                            box-shadow: 0 0 var(--adaptive1pxInCqw) var(--adaptive2pxInCqw) #0006;
+                            box-shadow: 0 0 var(--_1pxInCqw) var(--_2pxInCqw) #0006;
                         }
                     }
                 }
@@ -450,7 +421,7 @@
                         background-color: #fff9;
                         opacity: 0;
                         color: var(--textOpposite);
-                        font-size: var(--adaptive16pxInCqw);
+                        font-size: var(--_16pxInCqw);
                         font-weight: bold;
                         pointer-events: none;
                         transition: opacity .2s;
@@ -462,7 +433,7 @@
 
                     &.p2::after {
                         /* rotate: 180deg; */
-                        translate: 0 var(--adaptive40pxInCqw);
+                        translate: 0 var(--_40pxInCqw);
                     }
 
                     &.gy, &.exGy, &.ban {
@@ -503,6 +474,57 @@
                     z-index: 32;
                 }
             }
+
+            &.canAttack:hover, &.canAttack:active, &.canGetAttacked {
+                position: relative;
+                cursor: pointer;
+
+                &::before {
+                    /* Can attack icon */
+                    content: "⚔️";
+                    position: absolute;
+                    top: 14%;
+                    aspect-ratio: 1/1;
+                    height: 20%;
+                    z-index: 80;
+
+                    border-radius: 100%;
+                    pointer-events: none;
+                    background-color: white;
+                    border: var(--_2pxInCqw) solid cornflowerblue;
+
+                    animation: var(--animateFadeIn);
+                    animation-duration: .3s;
+
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                }
+
+                &.p2::before {
+                    top: 63%;
+                    border-color: #dd7373;
+                    border-color: #ff7605;
+                    outline: var(--_3pxInCqw) solid white;
+                    /* right: 57%; */
+                }
+
+                &.archerR::before, &.archerL::before {
+                    content: "🏹";
+                }
+
+                &.canAttackAndHasAttacked {
+                    cursor: unset;
+
+                    &::before {
+                        content: none;
+                    }
+                }
+
+                &.isHeroAndProtected::before {
+                    content: "🛡️";
+                }
+            }
         }
 
         .phaseSwitches {
@@ -530,14 +552,15 @@
             }
 
             .phaseSwitch, .nextPhase {
-                padding: var(--adaptive5pxInCqw);
-                border-radius: var(--adaptive12pxInCqw);
+                padding: var(--_5pxInCqw);
+                border-radius: var(--_12pxInCqw);
                 padding-block: 0;
                 padding-inline: 0;
                 overflow: hidden;
                 word-break: break-all;
-                border: var(--adaptive3pxInCqw) solid transparent;
-                font-size: var(--adaptive12pxInCqw);
+                border: var(--_3pxInCqw) solid transparent;
+
+                font-size: .8em;
                 transition: var(--transitionDefaults), border-color .2s ease-in;
 
                 &.isCurrentPhase {
@@ -563,8 +586,41 @@
                 grid-column-start: span 2;
             }
         }
-    }
 
+        .duelIcons {
+            height: 100%;
+            width: 100%;
+            min-width: 0;
+            min-height: 0;
+            grid-row-start: 8;
+            grid-column-start: 5;
+
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 5%;
+            padding: 0 10%;
+
+            .duelIcon {
+                width: 100%;
+                height: 100%;
+                min-width: 0;
+                min-height: 0;
+
+                animation: var(--animateFadeIn);
+                animation-duration: .3s;
+
+                display: flex;
+                justify-content: center;
+                align-items: center;
+
+                .icon {
+                    color: #fff9;
+                    width: 100%;
+                    height: 100%;
+                }
+            }
+        }
+    }
 
     /* Board grid disposition */
 
@@ -660,6 +716,20 @@
         }
     }
 
+    .attackLine {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 110;
+        pointer-events: none;
+
+        line {
+            stroke-width: var(--_3pxInCqw);
+            stroke: white;
+        }
+    }
 }
 
 .CardContainer {
@@ -689,8 +759,8 @@
     /* background: var(--bgColoredPurple); */
     /* background: var(--bgLowerTransparent1); */
     background: #0002;
-    border-radius: var(--adaptive12pxInCqw);
-    box-shadow: 0 var(--adaptive4pxInCqw) var(--adaptive12pxInCqw) rgba(0, 0, 0, 0.1);
+    border-radius: var(--_12pxInCqw);
+    box-shadow: 0 var(--_4pxInCqw) var(--_12pxInCqw) rgba(0, 0, 0, 0.1);
 
     display: grid;
     grid-template-rows: 8% 92%;
@@ -708,18 +778,18 @@
         /* border-bottom: 1px solid #3a3a4a; */
         border-bottom: 1px solid #fff3;
 
-        padding: var(--adaptive12pxInCqw) var(--adaptive16pxInCqw);
+        padding: var(--_12pxInCqw) var(--_16pxInCqw);
     }
 
     .messages {
         width: 100%;
         overflow-y: auto;
 
-        padding: var(--adaptive12pxInCqw);
-        padding-bottom: var(--adaptive12pxInCqw);
+        padding: var(--_12pxInCqw);
+        padding-bottom: var(--_12pxInCqw);
         /* display: flex;
         flex-direction: column; */
-        /* gap: var(--adaptive8pxInCqw); */
+        /* gap: var(--_8pxInCqw); */
 
         &::-webkit-scrollbar {
             width: 6px;
@@ -737,13 +807,13 @@
         }
 
         .message {
-            margin-bottom: var(--adaptive8pxInCqw);
+            margin-bottom: var(--_8pxInCqw);
             /* background: #2e2e39; */
             /* background: #2a2a3a; */
             /* background: var(--bgColoredPurpleTop1); */
             background: var(--bgHigherTransparent1);
             /* color: #e0e0e0; */
-            border-radius: var(--adaptive8pxInCqw);
+            border-radius: var(--_8pxInCqw);
             /* font-size: 13px; */
             line-height: 1.4;
             word-wrap: break-word;

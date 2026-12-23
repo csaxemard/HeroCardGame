@@ -1,8 +1,10 @@
 import type MatchManager from "@/Core/Match/matchManager";
 import type { CardInstance, Players, ZonesNames, ZonesReadableNames, ZoneContent, HalfBoardZones } from "@/Types/Match";
-import { type CSSProperties, type JSX, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type JSX, useEffect, useLayoutEffect, useRef, useState } from "react";
 import CardContainer from "./CardContainer";
-import { orderedTurnPhases } from "@/Core/Match/match_constants";
+import { canAttackZones, canGetAttackedZones, orderedTurnPhases, summonedZones } from "@/Core/Match/match_constants";
+import { canFightCategories } from "@/Core/CardGameElements/cardGameElements_constants";
+import { checkCardCanFight } from "@/Core/CardGameElements/cardGameElements_asserts";
 
 
 
@@ -11,24 +13,25 @@ import { orderedTurnPhases } from "@/Core/Match/match_constants";
  */
 export default function BoardContainer({
     matchM,
-    cb_onCardRClick = () => { }
+    cb_setCardPreview = () => { }
 }: {
     matchM: MatchManager,
-        /** - (Default empty function) */ cb_onCardRClick: ((cardInstance: CardInstance) => void)
+        /** - (Default empty function) Called on card RClick, onPointerEnterCard if any attackingCard */ cb_setCardPreview: ((cardInstance: CardInstance, /** - (Default false) */ bypassCheckIsFaceDown?: boolean) => void)
 }) {
     // Functions Handlers
 
     function zone_onDropHandler(player: Players, zone: ZonesNames) {
         if (draggedCard == undefined) return;
 
-        const cardLocation = matchM.getCardLocation(draggedCard.uuid)
-        if (cardLocation == undefined) return;
-
         const canSummon = matchM.checkCanSummon(player, draggedCard, zone)
         if (canSummon && zone != "hand") {
             matchM.summonCard(player, draggedCard, zone)
         } else if (matchM._options.canAlwaysSummon) {
-            matchM.moveCardBetweenZones(cardLocation.player, cardLocation.zone, player, zone, draggedCard)
+            matchM.moveCardBetweenZones(draggedCard.player, draggedCard.zone, player, zone, draggedCard)
+        } else {
+            if ((draggedCard.card.category != "field" && zone == "field")) alert("Cette carte ne peut pas être invoquée dans la zone terrain")
+            else if ((draggedCard.card.category == "field" && zone != "field")) alert("Cette carte ne peut être invoquée que dans la zone terrain")
+
         }
     }
 
@@ -42,11 +45,62 @@ export default function BoardContainer({
             )
 
             if (canDraw) matchM.drawCard(player)
+                .then((cardDrew) => { if (cardDrew) cb_setCardPreview(cardDrew, true) });
+
             else if (matchM._options.canAlwaysDraw) {
                 matchM.debug_drawCard(player)
                 return
             }
         }
+    }
+
+    function zone_onPointerDown(e: React.PointerEvent, player: Players, zone: ZonesNames, zoneContent: CardInstance[]) {
+        if (matchM.matchPhase != "duel") return
+        if (matchM.duel.turnPhase.name != "battle") return
+
+        if (zoneContent.length > 0) cb_setCardPreview(zoneContent[0])
+
+        const canAttack = (
+            player == matchM.duel.currentPlayer
+            && canAttackZones.includes(zone)
+            && zoneContent.length > 0
+            && canFightCategories.includes(zoneContent[0].card.category)
+            && checkCardCanFight(zoneContent[0].card)
+            && !matchM.duel.turnPhase.data.hasAttacked.includes(zoneContent[0].uuid)
+        )
+        if (!canAttack) return
+
+        const rect = e.currentTarget.getBoundingClientRect()
+        set_attackingCard({ cardI: zoneContent[0], coords: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } })
+    }
+
+    function zone_onPointerUp(player: Players, zone: ZonesNames, hasCard: boolean) {
+        if (matchM.matchPhase != "duel") return
+        if (matchM.duel.turnPhase.name != "battle") return
+        if (!attackingCard) return
+
+        const canGetAttacked = (
+            attackingCard.cardI.player != player
+            && hasCard
+            && canFightCategories.includes(matchM.board[player][zone][0].card.category)
+            && checkCardCanFight(matchM.board[player][zone][0].card)
+            && canGetAttackedZones.includes(zone)
+        );
+        const isHeroAndProtected = (
+            canGetAttacked
+            && zone == "hero"
+            && (["swordL", "swordR"] as const).some(zone =>
+                matchM.board[player][zone].some(ci => canFightCategories.includes(ci.card.category))
+            )
+        )
+        if (!canGetAttacked) return
+        if (isHeroAndProtected) {
+            alert("Le héros est protégé par une carte en zone épée")
+            return
+        }
+
+        const attackedCard = matchM.board[player][zone][0]
+        matchM.attack(attackingCard.cardI, attackedCard)
     }
 
     function phaseSwitches_onClickHandler(e: React.MouseEvent) {
@@ -89,15 +143,16 @@ export default function BoardContainer({
                     zone="hand"
                     draggable={areCardsDraggable}
                     indexInZone={index}
-                    callbackOnDragStart={() => set_draggedCard(cardInstance)}
+                    callbackOnDragStart={() => { cb_setCardPreview(cardInstance); set_draggedCard(cardInstance) }}
                     callbackOnDragEnd={() => set_draggedCard(undefined)}
-                    cb_onRClick={() => { cb_onCardRClick(cardInstance) }}
+                    cb_onRClick={() => { cb_setCardPreview(cardInstance) }}
                 />
             )
         );
 
         return (
             <div ref={player == "p1" ? handP1_ref : handP2_ref} className={`hand ${player}`}
+                data-player={player} data-zone={"hand"}
                 onDragOver={e => e.preventDefault()}
                 onDrop={() => zone_onDropHandler(player, "hand")}
                 onClick={() => zone_onClickHandler(player, "hand")}
@@ -106,6 +161,85 @@ export default function BoardContainer({
     }
 
     function createBoardJSX(): JSX.Element {
+        function createZoneJSX(zonePlayer: Players, zoneName: ZonesNames, zoneContent: CardInstance[]): JSX.Element {
+            const isDraggable = (matchM._options.canSuummonFromAnywhere || matchM._options.canAlwaysSummon)
+
+            const hasCard: boolean = zoneContent.length > 0;
+            const hasSeveralCards: boolean = zoneContent.length > 1;
+            const dataNbCards = hasCard ? zoneContent.length : undefined    // data retourne un str, pour le content du before
+            const enableRandomRotate = ["deck", "exDeck"].includes(zoneName)
+            const canDraw = (zoneName == "deck" && zonePlayer == "p1" && matchM.checkCanDraw("p1"))
+            const canAttack = (
+                matchM.matchPhase == "duel"
+                && matchM.duel.turnPhase.name == "battle"
+                && zonePlayer == matchM.duel.currentPlayer
+                && canAttackZones.includes(zoneName)
+                && hasCard
+                && canFightCategories.includes(zoneContent[0].card.category)
+                && checkCardCanFight(zoneContent[0].card)
+            )
+            const canAttackAndHasAttacked = canAttack && matchM.duel.turnPhase.data.hasAttacked.includes(zoneContent[0].uuid)
+            const canGetAttacked = (
+                matchM.matchPhase == "duel"
+                && matchM.duel.turnPhase.name == "battle"
+                && attackingCard != undefined
+                && attackingCard.cardI.player != zonePlayer
+                && hasCard
+                && canFightCategories.includes(zoneContent[0].card.category)
+                && checkCardCanFight(zoneContent[0].card)
+                && canGetAttackedZones.includes(zoneName)
+            );
+            const isHeroAndProtected = (
+                canGetAttacked
+                && zoneName == "hero"
+                && (["swordL", "swordR"] as const).some(zone =>
+                    matchM.board[zonePlayer][zone].some(ci => canFightCategories.includes(ci.card.category))
+                )
+            )
+
+            const classes = (
+                `zone ${zonePlayer} ${zoneName}`
+                + (hasCard ? " hasCard" : " hasNoCard")
+                + (hasCard && hasSeveralCards ? " hasSeveralCards" : "")
+                + (canDraw ? " canDraw" : "")
+                + (canGetAttacked ? " canGetAttacked" : "")
+                + (isHeroAndProtected ? " isHeroAndProtected" : "")
+                + (canAttack ? " canAttack" : "")
+                + (canAttackAndHasAttacked ? " canAttackAndHasAttacked" : "")
+            )
+
+            const styles = hasCard ? { "--nbCards": `${zoneContent.length}`, } as CSSProperties : {}
+
+            const contentJSX: JSX.Element[] | string = (hasCard ?
+                zoneContent.map((cardInstance, index) => (
+                    <CardContainer key={cardInstance.uuid} matchM={matchM} cardUuid={cardInstance.uuid}
+                        cardProps={{ card: cardInstance.card, isFaceDown: cardInstance.isFaceDown }}
+                        zone={zoneName}
+                        draggable={isDraggable}
+                        indexInZone={hasSeveralCards ? index : undefined}
+                        randomRotate={enableRandomRotate}
+                        callbackOnDragStart={() => { cb_setCardPreview(cardInstance); set_draggedCard(cardInstance) }}
+                        callbackOnDragEnd={() => set_draggedCard(undefined)}
+                        cb_onRClick={() => { cb_setCardPreview(cardInstance) }}
+                    />
+                )) : zonesReadableNames[zoneName]
+            );
+
+            return (
+                <div key={`${zonePlayer}-${zoneName}`} className={classes} style={styles}
+                    data-player={zonePlayer} data-zone={zoneName} data-nb-cards={dataNbCards}
+                    onDragOver={e => { if (draggedCard && draggedCard.player == zonePlayer || matchM._options.canAlwaysSummon) e.preventDefault() }}
+                    onDrop={() => zone_onDropHandler(zonePlayer, zoneName)}
+                    onClick={() => zone_onClickHandler(zonePlayer, zoneName)}
+                    onPointerDown={(e) => { zone_onPointerDown(e, zonePlayer, zoneName, zoneContent) }}
+                    onPointerEnter={() => { if (attackingCard && hasCard) cb_setCardPreview(zoneContent[0]) }}
+                // onTouchMove={e=> {e.preventDefault()}}
+                >{contentJSX}</div>
+            )
+        }
+
+
+
         let zonesJSX: JSX.Element[] = []
         const zonesReadableNames: Record<ZonesNames, ZonesReadableNames> = {
             hero: "Héros",
@@ -123,68 +257,29 @@ export default function BoardContainer({
             hand: "Main",
         }
 
-        /* Note : ordre d'affichage des cartes d'une zone
-            Chaque zone contient CardInstance[]
-            zone[0] est affiché derrière zone[1] qui est derrière ... zone[-1]
-            zone[-1] est affiché au dessus de la pile
-        */
+        /* Note (Ordre des cartes d'une pile) : zone[0] est au dessus, zone[-1] est en dessous */
 
         // Add zones
         for (const [player, halfBoardZones] of (Object.entries(matchM.board) as [Players, HalfBoardZones][])) {
             for (const [zoneName, zoneContent] of (Object.entries(halfBoardZones) as [ZonesNames, ZoneContent][])) {
                 if (zoneName == "hand") continue;
 
-                // Clamp le nombre de cartes à afficher si deck zone
-                // Todo : Clamp à partir de la fin
-                // Todo : ne plus clap les cartes des decks, mais enleve la shadow au cartes en dessous de 7 (à tester)
-                const zoneContentClamped = ["deck", "exDeck"].includes(zoneName)
-                    ? zoneContent
-                    : zoneContent;
-
-                const isDraggable = (matchM._options.canSuummonFromAnywhere || matchM._options.canAlwaysSummon)
-
-                const hasCard: boolean = zoneContent.length > 0;
-                const hasSeveralCards: boolean = zoneContent.length > 1;
-                const dataNbCards = hasCard ? zoneContent.length : undefined    // data retourne un str, pour le content du before
-                const enableRandomRotate = ["deck", "exDeck"].includes(zoneName)
-                const canDraw = (zoneName == "deck" && player == "p1" && matchM.checkCanDraw("p1"))
-                const classes = (
-                    `zone ${player} ${zoneName}`
-                    + (hasCard ? " hasCard" : " hasNoCard")
-                    + (hasCard && hasSeveralCards ? " hasSeveralCards" : "")
-                    + (canDraw ? " canDraw" : "")
-                )
-
-                const styles = hasCard ? { "--nbCards": `${zoneContent.length}`, } as CSSProperties : {}
-
-                const contentJSX: JSX.Element[] | string = (hasCard ?
-                    zoneContentClamped.map((cardInstance, index) => (
-                        <CardContainer key={cardInstance.uuid} matchM={matchM} cardUuid={cardInstance.uuid}
-                            cardProps={{ card: cardInstance.card, isFaceDown: cardInstance.isFaceDown }}
-                            zone={zoneName}
-                            draggable={isDraggable}
-                            indexInZone={hasSeveralCards ? index : undefined}
-                            randomRotate={enableRandomRotate}
-                            callbackOnDragStart={() => set_draggedCard(cardInstance)}
-                            callbackOnDragEnd={() => set_draggedCard(undefined)}
-                            cb_onRClick={() => { cb_onCardRClick(cardInstance) }}
-                        />
-                    )) : zonesReadableNames[zoneName]
-                );
-
-                zonesJSX.push(
-                    <div key={`${player}-${zoneName}`} className={classes} style={styles}
-                        data-nb-cards={dataNbCards}
-                        onDragOver={e => e.preventDefault()}
-                        onDrop={() => zone_onDropHandler(player, zoneName)}
-                        onClick={() => zone_onClickHandler(player, zoneName)}
-                    >{contentJSX}</div>
-                )
+                zonesJSX.push(createZoneJSX(player, zoneName, zoneContent))
             }
         }
 
-        // Add phase switches
         zonesJSX.push(createPhaseSwitchesJSX())
+        zonesJSX.push(
+            ["duel", "end"].includes(matchM.matchPhase) ? (
+                <div className="duelIcons" key={"duelIcons"}>
+                    {matchM.duel.turnPhase.name == "flip" && matchM.duel.currentPlayer == "p1" && matchM.duel.turnPhase.data.remainingNormalSummons > 0 &&
+                        <div className="duelIcon" title={"Invocations normales restantes : " + matchM.duel.turnPhase.data.remainingNormalSummons}>
+                            <svg className="icon"><use href="#remainingNormalSummons" /></svg>
+                        </div>
+                    }
+                </div>
+            ) : <></>
+        )
 
         return (
             <div className="board">
@@ -194,13 +289,18 @@ export default function BoardContainer({
     }
 
     function createPhaseSwitchesJSX(): JSX.Element {
-        const canSwitchTurnPhase = (matchM.checkCanSwitchTurnPhase(matchM.duel.turnPhase.name)
+
+        const halfHeroesOnPlayerBoard = summonedZones.flatMap(zone => matchM.board[matchM.duel.currentPlayer][zone])
+            .filter(ci => ci.card.category === "halfHero")
+        const isFirstTurnFirstPlayer = matchM.duel.turn === 1 && matchM.duel.currentPlayer === matchM.duel.firstPlayer
+        const canManuallySwitchTurnPhase = (matchM.checkCanSwitchTurnPhase(matchM.duel.turnPhase.name)
             && !["draw", "standby", "end"].includes(matchM.duel.turnPhase.name)
-            && (matchM.duel.turn !== 1 || !["battle", "shift"].includes(matchM.duel.turnPhase.name))
+            && !(isFirstTurnFirstPlayer && ["battle", "shift"].includes(matchM.duel.turnPhase.name))
+            && !(matchM.duel.turnPhase.name === "shift" && halfHeroesOnPlayerBoard.length === 0)
         )
 
         return (
-            matchM.matchPhase == "duel" ? (
+            ["duel", "end"].includes(matchM.matchPhase) ? (
                 <div className={"phaseSwitches animateFadeIn" + (matchM.duel.currentPlayer == "p1" ? " p1" : " p2")}
                     key={"phaseSwitches-" + matchM.duel.currentPlayer}
                     onClick={(e) => phaseSwitches_onClickHandler(e)}
@@ -212,11 +312,11 @@ export default function BoardContainer({
                                 + (matchM.duel.turnPhase.name == phase ? " isCurrentPhase" : "")
                             }
                         >
-                            {phase[0].toUpperCase() + phase.slice(1)}
+                            {phase == "standby" ? "Stand\nby" : phase[0].toUpperCase() + phase.slice(1)}
                         </button>
                     )
                     )}
-                    {matchM.duel.currentPlayer == "p1" && canSwitchTurnPhase &&
+                    {matchM.duel.currentPlayer == "p1" && canManuallySwitchTurnPhase &&
                         <button className="nextPhase">Phase suivante</button>
                     }
                 </div>
@@ -255,8 +355,10 @@ export default function BoardContainer({
     // --- Hooks ---
 
     const [draggedCard, set_draggedCard] = useState<CardInstance | undefined>()
+    const [attackingCard, set_attackingCard] = useState<{ cardI: CardInstance, coords: { x: number, y: number } } | undefined>()
 
-    // Ajuste l'overlap quand nouvelle carte ou window resized
+    // Ajuste l'overlap de la main quand nouvelle carte ou window resized
+
     const handP1_ref = useRef<HTMLDivElement>(null);
     const handP2_ref = useRef<HTMLDivElement>(null);
 
@@ -274,7 +376,35 @@ export default function BoardContainer({
         return () => observer.disconnect();
     }, [matchM.observedVersion]);
 
+    // Gère le pointerDown et pointerUp si on a une attackingCard sélectionnée
+    useLayoutEffect(() => {
+        if (!attackingCard) return
 
+        const onDocumentPointerUp = (event: PointerEvent) => {
+            const target = document.elementFromPoint(event.clientX, event.clientY)
+                ?.closest<HTMLElement>(".zone")
+
+            try {
+                if (target) {
+                    const player = target.dataset.player as Players | undefined
+                    const zone = target.dataset.zone as ZonesNames | undefined
+                    if (player && zone) {
+                        zone_onPointerUp(player, zone, matchM.board[player][zone].length > 0)
+                    }
+                }
+            } finally {
+                set_attackingCard(undefined)
+            }
+        }
+        const onDocumentPointerCancel = () => set_attackingCard(undefined)
+
+        document.addEventListener("pointerup", onDocumentPointerUp)
+        document.addEventListener("pointercancel", onDocumentPointerCancel)
+        return () => {
+            document.removeEventListener("pointerup", onDocumentPointerUp)
+            document.removeEventListener("pointercancel", onDocumentPointerCancel)
+        }
+    }, [attackingCard, matchM])
 
 
 
@@ -285,6 +415,28 @@ export default function BoardContainer({
             {createBoardJSX()}
 
             {createHandJSX("p1")}
+
+            {attackingCard != undefined && <AttackLine from={attackingCard.coords} />}
         </div>
     );
+}
+
+
+
+function AttackLine({ from }: { from: { x: number; y: number } }) {
+    const [to, setTo] = useState(from)
+
+    useEffect(() => {
+        const onMove = (e: PointerEvent) => setTo({ x: e.clientX, y: e.clientY })
+        window.addEventListener("pointermove", onMove)
+        return () => window.removeEventListener("pointermove", onMove)
+    }, [])
+
+    useEffect(() => setTo(from), [from])
+
+    return (
+        <svg className="attackLine">
+            <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
+        </svg>
+    )
 }

@@ -15,7 +15,7 @@ export type Players = "p2" | "p1";
 export type ZonesNames = "hero" | "swordL" | "swordR" | "shield" | "archerL" | "archerR" | "field" | "deck" | "exDeck" | "gy" | "exGy" | "ban" | "hand";
 export type ZonesReadableNames = "Héros" | "Épée" | "Bouclier" | "Archer" | "Terrain" | "Deck" | "Extra Deck" | "Cimetière" | "Extra Cimetière" | "Bannie" | "Main";
 export type ZoneContent = CardInstance[];
-export type HalfBoardZones = Record<ZonesNames, ZoneContent>;
+export type HalfBoardZones = Record<ZonesNames, CardInstance[]>;
 export type Board = Record<Players, HalfBoardZones>;
 
 export type CardsLocations = Map<string, { player: Players; zone: ZonesNames }>;
@@ -29,7 +29,7 @@ export interface PlayerData {
     exDeck: number[],
 }
 
-export type MatchPhasesNames = "init" | "decidingFirstPlayer" | "duel";
+export type MatchPhasesNames = "init" | "decidingFirstPlayer" | "duel" | "end";
 export type TurnPhasesNames = "draw" | "standby" | "flip" | "battle" | "shift" | "end";
 
 export type DecidingFirstPlayer_PhaseData = (

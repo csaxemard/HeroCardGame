@@ -70,13 +70,11 @@ export interface MatchMAsserts {
 
 
 const _matchM_asserts: MatchMAsserts = {
-
     _assertMatchPhaseIsDuel: (
         matchM: MatchManager
     ): asserts matchM is MatchManager & { _duel: DuelData } => {
         if (matchM.matchPhase !== "duel") throw new Error(`[duel_actions.qqch] Nécessite match phase duel`)
     },
-
 
     _assertTurnPhase: <Name extends TurnPhasesNames>(
         matchM: MatchManager, expectedPhase: Name
@@ -89,37 +87,41 @@ const _matchM_asserts: MatchMAsserts = {
         if (matchM.duel.turnPhase.name !== expectedPhase) throw new Error(`La phase actuelle (${matchM.duel.turnPhase.name}) n'est pas celle attendue (${expectedPhase})`);
     },
 
-
     _checkCanSwitchTurnPhase: (
         matchM: MatchManager,
         phase: TurnPhasesNames,
     ): boolean => {
         let canSwitchTurnPhase: boolean = true;
 
-        switch (phase) {
-            case "draw":
-                _matchM_asserts._assertTurnPhase(matchM, phase)
-                // Si tour 1, on ne pioche pas, on attend que le joueur invoque son premier héro normal. c'est summonCard qui appellera endAPhase("draw")
-                // Sinon, on attend que le joueur appuie sur la pioche. Et si déjà un héro, c'est draw qui appellera endAPhase("draw"), s'il n'y en a pas ce sera summonCard
-                if (matchM.duel.turn > 1 && matchM.duel.turnPhase.data.drawsRemaining > 0) canSwitchTurnPhase = false;
-                if (matchM.board[matchM.duel.currentPlayer].hero.length == 0) canSwitchTurnPhase = false;
-                break;
-            case "standby":
-                _matchM_asserts._assertTurnPhase(matchM, phase)
-                break;
-            case "flip":
-                _matchM_asserts._assertTurnPhase(matchM, phase)
-                break;
-            case "battle":
-                _matchM_asserts._assertTurnPhase(matchM, phase)
-                break;
-            case "shift":
-                _matchM_asserts._assertTurnPhase(matchM, phase)
-                break;
-            case "end":
-                _matchM_asserts._assertTurnPhase(matchM, phase)
-                break;
+        try {
+            switch (phase) {
+                case "draw":
+                    _matchM_asserts._assertTurnPhase(matchM, phase)
+                    // Si tour 1, on ne pioche pas, on attend que le joueur invoque son premier héro normal. c'est summonCard qui appellera endAPhase("draw")
+                    // Sinon, on attend que le joueur appuie sur la pioche. Et si déjà un héro, c'est draw qui appellera endAPhase("draw"), s'il n'y en a pas ce sera summonCard
+                    if (matchM.duel.turn > 1 && matchM.duel.turnPhase.data.drawsRemaining > 0) canSwitchTurnPhase = false;
+                    if (matchM.board[matchM.duel.currentPlayer].hero.length == 0) canSwitchTurnPhase = false;
+                    break;
+                case "standby":
+                    _matchM_asserts._assertTurnPhase(matchM, phase)
+                    break;
+                case "flip":
+                    _matchM_asserts._assertTurnPhase(matchM, phase)
+                    break;
+                case "battle":
+                    _matchM_asserts._assertTurnPhase(matchM, phase)
+                    break;
+                case "shift":
+                    _matchM_asserts._assertTurnPhase(matchM, phase)
+                    break;
+                case "end":
+                    _matchM_asserts._assertTurnPhase(matchM, phase)
+                    break;
+            }
+        } catch (error) {
+            return false
         }
+        
         return canSwitchTurnPhase
 
     },
@@ -151,12 +153,8 @@ const _matchM_asserts: MatchMAsserts = {
         if (matchM.matchPhase != "duel") return false
         if (summoningPlayer != matchM.duel.currentPlayer) return false
 
-        const cardLocation = _board_queries._getCardLocation(matchM, cardToSummon.uuid)
-
-        if (cardLocation == undefined) return false;
-
         // Il faut que la carte appartienne à celui qui demande le summon
-        if (cardLocation.player != summoningPlayer) return false;
+        if (cardToSummon.player != summoningPlayer) return false;
 
         switch (matchM.duel.turnPhase.name) {
             case "draw":
@@ -171,7 +169,7 @@ const _matchM_asserts: MatchMAsserts = {
             case "flip":
                 // Si phase flip, il faut aussi qu'on summon de la hand, vers une zone monstre vide, et qu'il nous reste des invocations normales
                 const canSummon_flip = (
-                    cardLocation.zone == "hand"
+                    cardToSummon.zone == "hand"
                     && monsterZones.includes(targetZone)
                     && matchM.board[summoningPlayer][targetZone].length == 0
                     && matchM.duel.turnPhase.data.remainingNormalSummons > 0
@@ -196,7 +194,6 @@ const _matchM_asserts: MatchMAsserts = {
         attackingPlayer
         throw new Error("Fonction non implémentée");
     },
-
 }
 
 

@@ -106,7 +106,7 @@ const _init_actions = {
 
         if (matchM._options.bypassDecideFirstPlayer) {
             matchM._matchPhase = "decidingFirstPlayer"
-            matchM._decidingFirstPlayer_phaseData = { step: "decided", firstPlayer: "p1" }
+            matchM._decidingFirstPlayer_phaseData = { step: "decided", firstPlayer: matchM._options.bypassDecideFirstPlayer }
             matchM._emit();
             
             _duel_actions._startDuel(matchM)

@@ -25,13 +25,13 @@ const _decidingFirstPlayer_actions = {
         matchM._decidingFirstPlayer_phaseData = { step: "miniGame" }
         matchM._emit();
 
-        await Utils.wait(2)
+        await Utils.wait(1)
         const firstPlayerDecider = tossACoin()
         matchM._decidingFirstPlayer_phaseData = { step: "waitingDecision", decider: firstPlayerDecider }
         matchM._emit();
 
         if (firstPlayerDecider == "p2") {
-            await Utils.wait(3)
+            await Utils.wait(1.5)
             _decidingFirstPlayer_actions._setFirstPlayer(matchM, tossACoin())
         }
     },
@@ -50,7 +50,7 @@ const _decidingFirstPlayer_actions = {
         matchM._decidingFirstPlayer_phaseData = { step: "decided", firstPlayer: player }
         matchM._emit();
 
-        await Utils.wait(3)
+        await Utils.wait(1.5)
 
         _duel_actions._startDuel(matchM)
     },

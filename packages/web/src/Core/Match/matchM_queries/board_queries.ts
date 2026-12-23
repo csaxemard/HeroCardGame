@@ -1,4 +1,4 @@
-import type { Board, Players, ZonesNames } from "@/Types/Match"
+import type { Board } from "@/Types/Match"
 import type { CardInstance } from "../cardInstance"
 import type MatchManager from "../matchManager"
 
@@ -24,14 +24,14 @@ const _board_queries = {
      * - Helper to retrieve the zone and zonePlayer where a card is located on the board
      * - ### Private for matchManager modules (Accès autorisé uniquement aux modules situés dans `@/Core/Match/`)
      */
-    _getCardLocation: (matchM: MatchManager, uuid: string): { player: Players, zone: ZonesNames } | undefined => {
-        for (const player of ["p1", "p2"] as Players[]) {
-            for (const zone of Object.keys(matchM._board[player]) as ZonesNames[]) {
-                if (matchM._board[player][zone].some(card => card.uuid === uuid))
-                    return { player, zone }
-            }
-        }
-    }
+    // _getCardLocation: (matchM: MatchManager, uuid: string): { player: Players, zone: ZonesNames } | undefined => {
+    //     for (const player of ["p1", "p2"] as Players[]) {
+    //         for (const zone of Object.keys(matchM._board[player]) as ZonesNames[]) {
+    //             if (matchM._board[player][zone].some(card => card.uuid === uuid))
+    //                 return { player, zone }
+    //         }
+    //     }
+    // }
 }
 
 export default _board_queries;
